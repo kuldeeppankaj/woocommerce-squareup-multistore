@@ -1,0 +1,137 @@
+/*
+ * Order review card: My Account order page and the Order Received page.
+ * Loaded on account pages and the Order Received endpoint only.
+ */
+
+.mor-card {
+	--mor-olive: var(--md-olive, #62652b);
+	--mor-olive-dark: var(--md-olive-dark, #4b4e20);
+	--mor-olive-soft: var(--md-olive-soft, #eef0dc);
+	--mor-line: var(--md-line, #e4dfd1);
+	--mor-muted: var(--md-muted, #5c5c52);
+	--mor-star: #d99a00;
+
+	display: flex;
+	align-items: center;
+	gap: 18px;
+	margin: 0 0 20px;
+	padding: 20px 24px;
+	background: var(--mor-olive-soft);
+	border: 1px solid var(--mor-line);
+	border-radius: 14px;
+	box-sizing: border-box;
+}
+
+.mor-card *,
+.mor-card *::before,
+.mor-card *::after {
+	box-sizing: border-box;
+}
+
+.mor-card--done {
+	background: #fff;
+	align-items: flex-start;
+}
+
+.mor-card__icon {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	border-radius: 50%;
+	background: #fff;
+	color: var(--mor-star);
+	font-size: 26px;
+	line-height: 1;
+}
+
+.mor-card__stars {
+	flex: 0 0 auto;
+	color: var(--mor-star);
+	font-size: 22px;
+	letter-spacing: 2px;
+	line-height: 1.3;
+}
+
+.mor-card__text {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.mor-card .mor-card__title {
+	margin: 0 0 4px;
+	font-size: 20px;
+	line-height: 1.2;
+}
+
+.mor-card__text p {
+	margin: 0;
+	color: var(--mor-muted);
+}
+
+.mor-card__text p + p {
+	margin-top: 6px;
+}
+
+.mor-card .mor-card__status {
+	font-size: 14px;
+	font-weight: 600;
+	color: #7a5b00;
+}
+
+.mor-card .mor-card__quote {
+	color: inherit;
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+}
+
+/* The parent theme paints buttons with ::before/::after layers and uppercases them: reset that here. */
+body .mor-card .mor-card__btn {
+	flex: 0 0 auto;
+	display: inline-block;
+	padding: 12px 26px;
+	border: 1px solid var(--mor-olive);
+	border-radius: 999px;
+	background: var(--mor-olive);
+	color: #fff;
+	font: inherit;
+	font-weight: 600;
+	line-height: 1.2;
+	text-transform: none;
+	text-decoration: none;
+	white-space: nowrap;
+	transition: background 0.15s ease;
+}
+
+body .mor-card .mor-card__btn::before,
+body .mor-card .mor-card__btn::after {
+	display: none;
+}
+
+body .mor-card .mor-card__btn:hover,
+body .mor-card .mor-card__btn:focus-visible {
+	background: var(--mor-olive-dark);
+	color: #fff;
+}
+
+@media (max-width: 600px) {
+	.mor-card--invite {
+		flex-wrap: wrap;
+	}
+
+	.mor-card--invite .mor-card__text {
+		flex: 1 1 calc(100% - 70px);
+	}
+
+	body .mor-card .mor-card__btn {
+		width: 100%;
+		text-align: center;
+	}
+
+	.mor-card--done {
+		flex-direction: column;
+		gap: 8px;
+	}
+}

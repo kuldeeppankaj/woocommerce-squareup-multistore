@@ -1,0 +1,194 @@
+/* Order screen: the basic order details box (General, Billing, Shipping), for every order.
+   Display only: no markup, field or behaviour is changed, so WooCommerce and other
+   plugins' fields inside the box keep working. */
+
+#woocommerce-order-data {
+	border: 1px solid #e3e1d8;
+	border-radius: 10px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+#woocommerce-order-data #order_data {
+	padding: 24px 28px 28px;
+}
+
+/* Heading and meta line */
+#woocommerce-order-data #order_data .woocommerce-order-data__heading {
+	font-size: 26px;
+	font-weight: 700;
+	line-height: 1.2;
+	color: #1d2327;
+}
+
+#woocommerce-order-data #order_data p.woocommerce-order-data__meta {
+	margin-top: 6px;
+	font-size: 14px;
+	line-height: 1.5;
+	color: #646970;
+}
+
+#woocommerce-order-data #order_data .order_data_header {
+	gap: 8px;
+	margin-bottom: 22px;
+}
+
+/* Three columns with a divider between them */
+#woocommerce-order-data #order_data .order_data_column_container {
+	display: flex;
+	align-items: stretch;
+	gap: 56px;
+}
+
+#woocommerce-order-data #order_data .order_data_column_container::before,
+#woocommerce-order-data #order_data .order_data_column_container::after {
+	display: none;
+}
+
+#woocommerce-order-data #order_data .order_data_column {
+	position: relative;
+	float: none;
+	flex: 1 1 0;
+	min-width: 0;
+	width: auto;
+	margin: 0;
+	padding: 0 20px 24px;
+	box-sizing: border-box;
+}
+
+#woocommerce-order-data #order_data .order_data_column:last-child {
+	padding-right: 20px;
+}
+
+#woocommerce-order-data #order_data .order_data_column:not(:last-child) {
+	margin-bottom: 0;
+}
+
+#woocommerce-order-data #order_data .order_data_column + .order_data_column::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: -28px;
+	border-left: 1px solid #e3e1d8;
+}
+
+/* Section header bar */
+#woocommerce-order-data #order_data .order_data_column > h3 {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin: 0 -20px 16px;
+	padding: 13px 20px;
+	background: #f5f4f0;
+	font-size: 17px;
+	font-weight: 700;
+	line-height: 1.3;
+	color: #1d2327;
+}
+
+#woocommerce-order-data #order_data .order_data_column > h3 a.edit_address {
+	float: none;
+	flex: 0 0 auto;
+	margin: 0 0 0 auto;
+	color: #1d2327;
+}
+
+/* Fields */
+#woocommerce-order-data #order_data .order_data_column .form-field {
+	margin-top: 14px;
+}
+
+#woocommerce-order-data #order_data .order_data_column .form-field label {
+	margin-bottom: 6px;
+	font-size: 14px;
+	font-weight: 500;
+	color: #1d2327;
+}
+
+#woocommerce-order-data #order_data .order_data_column .form-field input[type="text"],
+#woocommerce-order-data #order_data .order_data_column .form-field input[type="email"],
+#woocommerce-order-data #order_data .order_data_column .form-field input[type="tel"],
+#woocommerce-order-data #order_data .order_data_column .form-field input[type="number"],
+#woocommerce-order-data #order_data .order_data_column .form-field select,
+#woocommerce-order-data #order_data .order_data_column .form-field textarea {
+	min-height: 40px;
+	padding: 0 12px;
+	border: 1px solid #c9c7bd;
+	border-radius: 8px;
+	background-color: #fff;
+	font-size: 14px;
+	box-sizing: border-box;
+}
+
+#woocommerce-order-data #order_data .order_data_column .form-field textarea {
+	padding: 8px 12px;
+}
+
+#woocommerce-order-data #order_data .order_data_column .form-field input.hour,
+#woocommerce-order-data #order_data .order_data_column .form-field input.minute {
+	width: 4.5em;
+	padding: 0 8px;
+	text-align: center;
+}
+
+/* Select2 boxes: the status and the customer */
+#woocommerce-order-data #order_data .select2-container .select2-selection--single {
+	height: 40px;
+	border: 1px solid #c9c7bd;
+	border-radius: 8px;
+}
+
+#woocommerce-order-data #order_data .select2-container .select2-selection--single .select2-selection__rendered {
+	padding-left: 12px;
+	line-height: 38px;
+	font-size: 14px;
+}
+
+#woocommerce-order-data #order_data .select2-container .select2-selection--single .select2-selection__arrow {
+	height: 38px;
+}
+
+#woocommerce-order-data #order_data .order_data_column div.edit_address .select2-container .select2-selection--single {
+	height: 40px;
+}
+
+#woocommerce-order-data #order_data .order_data_column div.edit_address .select2-container .select2-selection--single .select2-selection__rendered {
+	line-height: 38px;
+}
+
+/* Read-only addresses */
+#woocommerce-order-data #order_data .order_data_column .address {
+	margin-top: 14px;
+	font-size: 14px;
+}
+
+#woocommerce-order-data #order_data .order_data_column .address p {
+	margin: 0 0 14px;
+	font-size: 14px;
+	line-height: 1.6;
+}
+
+#woocommerce-order-data #order_data .order_data_column .address strong {
+	margin-bottom: 4px;
+	color: #1d2327;
+}
+
+#woocommerce-order-data #order_data .order_data_column .address a {
+	color: #2271b1;
+}
+
+/* Narrow screens: one column, no dividers */
+@media (max-width: 960px) {
+	#woocommerce-order-data #order_data {
+		padding: 18px 16px 20px;
+	}
+
+	#woocommerce-order-data #order_data .order_data_column_container {
+		flex-direction: column;
+		gap: 22px;
+	}
+
+	#woocommerce-order-data #order_data .order_data_column + .order_data_column::before {
+		display: none;
+	}
+}

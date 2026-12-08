@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" fill="none" stroke="#B7BA9C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Placeholder botanical sketch. Replace this file with the final illustration. -->
+  <path d="M0 62 C70 78 140 70 215 112 S330 186 380 150"/>
+  <path d="M44 70 C24 36 58 14 86 38 C78 62 62 74 44 70Z"/><path d="M46 68 L82 40"/>
+  <path d="M96 78 C86 44 124 30 146 56 C138 80 116 88 96 78Z"/><path d="M98 76 L140 56"/>
+  <path d="M150 84 C146 52 186 44 204 70 C194 92 172 98 150 84Z"/><path d="M152 83 L198 70"/>
+  <path d="M70 76 C54 108 82 128 108 112 C108 94 92 80 70 76Z"/><path d="M72 79 L104 110"/>
+  <path d="M128 90 C120 122 152 138 174 118 C170 100 150 90 128 90Z"/><path d="M130 92 L170 118"/>
+  <circle cx="290" cy="150" r="64"/>
+  <path d="M290 86 C274 106 274 134 290 146"/>
+  <path d="M236 132 C250 128 262 134 270 146"/>
+  <path d="M338 120 C326 126 318 138 318 152"/>
+  <path d="M262 196 C276 206 296 208 312 200"/>
+  <path d="M290 86 l-9 -14 M290 86 l10 -13 M290 86 l0 -17"/>
+  <path d="M238 196 C214 188 200 204 206 224 C226 228 240 214 238 196Z"/><path d="M236 198 L208 222"/>
+  <path d="M330 206 C352 204 366 222 358 244 C338 246 326 230 330 206Z"/><path d="M332 208 L356 242"/>
+</svg>

@@ -1,0 +1,83 @@
+/**
+ * Admin styles for WooCommerce Square Multi-Store.
+ *
+ * Deliberately minimal: it leans on WordPress and WooCommerce admin styling
+ * rather than introducing a separate visual language.
+ */
+
+.wqms-status-panel {
+	max-width: 46em;
+}
+
+.wqms-environment {
+	display: inline-block;
+	margin: 0 0 1em;
+	padding: 0.35em 0.8em;
+	border-radius: 3px;
+	border-left: 4px solid #646970;
+	background: #f0f0f1;
+}
+
+.wqms-environment--sandbox {
+	border-left-color: #996800;
+	background: #fcf9e8;
+}
+
+.wqms-environment--production {
+	border-left-color: #00a32a;
+	background: #edfaef;
+}
+
+.wqms-status-table .description {
+	margin: 0.3em 0 0;
+}
+
+.wqms-url {
+	display: inline-block;
+	word-break: break-all;
+}
+
+.wqms-pill {
+	display: inline-block;
+	padding: 0.15em 0.7em;
+	border-radius: 10px;
+	font-size: 12px;
+	line-height: 1.8;
+	background: #f0f0f1;
+	color: #1d2327;
+}
+
+.wqms-pill--ok {
+	background: #edfaef;
+	color: #00611c;
+}
+
+.wqms-pill--warn {
+	background: #fcf9e8;
+	color: #664d03;
+}
+
+.wqms-pill--bad {
+	background: #fcf0f1;
+	color: #8a1f11;
+}
+
+/* Products list: "All stores" is the default state, so it reads quieter. */
+.wqms-availability-all {
+	color: #646970;
+	font-style: italic;
+}
+
+/* A product sold nowhere is worth an admin's attention, unlike "all stores". */
+.wqms-availability-none {
+	color: #b32d2e;
+	font-weight: 600;
+}
+
+.wqms-store-products .wqms-price-input {
+	width: 8em;
+}
+
+.wqms-store-switcher {
+	margin: 1em 0;
+}

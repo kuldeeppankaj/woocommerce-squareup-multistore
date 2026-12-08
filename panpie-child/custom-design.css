@@ -1,0 +1,3005 @@
+/*
+ * Manoush & Co - custom design layer (CSS only).
+ *
+ * Loaded after the parent and child style.css, so rules here win.
+ * Do not edit style.css for visual tweaks; add them here instead.
+ * Applies site-wide; page-specific rules are scoped by their own body class.
+ */
+
+/* ------------------------------------------------------------------
+ * Tokens
+ * ------------------------------------------------------------------ */
+:root {
+    --md-olive: #62652b;
+    --md-brand: #6b6e2d;
+    /* theme olive darkened to pass 4.5:1 with white text */
+    --md-brand-text: #5d6026;
+    /* olive for small text on white */
+    --md-on-dark: #c9cc7a;
+    /* olive accent readable on the dark sections */
+    --md-olive-dark: #4b4e20;
+    --md-olive-soft: #eef0dc;
+    --md-cream: #f5f1e8;
+    --md-line: #e4dfd1;
+    --md-ink: #1a1a1a;
+    --md-muted: #5c5c52;
+    --md-radius: 14px;
+    --md-radius-sm: 10px;
+    --md-shadow: 0 1px 2px rgba(26, 26, 26, .05), 0 6px 18px rgba(26, 26, 26, .06);
+    --md-shadow-hover: 0 2px 4px rgba(26, 26, 26, .06), 0 14px 30px rgba(26, 26, 26, .12);
+    --md-ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+/* ------------------------------------------------------------------
+ * Global polish (safe on every page)
+ * ------------------------------------------------------------------ */
+html {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+body[class] a:focus-visible,
+body[class] button:focus-visible,
+body[class] [tabindex]:focus-visible {
+    outline: 3px solid var(--md-olive);
+    outline-offset: 3px;
+}
+
+body[class] .isotope-classes-tab a.nav-item:focus-visible {
+    outline-offset: 2px;
+    border-radius: 999px;
+}
+
+body[class] .isotope-classes-tab a.nav-item:focus:not(:focus-visible) {
+    outline: 0;
+}
+
+/* ------------------------------------------------------------------
+ * Home: menu section (isotope grid)
+ * ------------------------------------------------------------------ */
+
+/* Isotope writes a fixed pixel height on the row. Because the columns are
+   flex items, that extra height was being spread across every row and left a
+   big empty gap under each card. Let the rows size to their content. */
+body[class] .food-menu-isotop .featuredContainer {
+    height: auto !important;
+    row-gap: 12px;
+}
+
+body[class] .food-menu-isotop .featuredContainer>.col {
+    display: flex;
+    /* Isotope positions are ignored (flex does the layout); make sure none of
+       its offsets or transforms can push a card out of its column. */
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    transform: none !important;
+    /* Isotope animated every card from its old spot to the new one, which made
+       the cards fly across the grid on each filter. Only fade now. Do not set
+       "transition: none": Isotope hides a card (display:none) when its
+       transitionend event fires, so with no transition the filter stops working. */
+    transition-property: opacity !important;
+    transition-duration: .3s !important;
+}
+
+/* A card that Isotope is hiding keeps taking up a grid slot until its fade ends
+   (about 0.3s). The new cards were therefore laid out after it, on the right or
+   a row lower, and jumped left when the old ones finally disappeared. Take the
+   outgoing cards out of the layout straight away so every card lands in its
+   final place from the first frame. Isotope marks them with inline opacity:0. */
+body[class] .food-menu-isotop .featuredContainer>.col[style*="opacity: 0;"] {
+    display: none !important;
+}
+
+/* Card */
+body[class] .panpie-style-style5 .featuredContainer .food-box {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+    margin-bottom: 0;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid var(--md-line);
+    border-radius: var(--md-radius);
+    box-shadow: var(--md-shadow);
+    transition: transform .35s var(--md-ease), box-shadow .35s var(--md-ease), border-color .35s var(--md-ease);
+}
+
+body[class] .panpie-style-style5 .featuredContainer .food-box:hover,
+body[class] .panpie-style-style5 .featuredContainer .food-box:focus-within {
+    transform: translateY(-4px);
+    border-color: rgba(98, 101, 43, .45);
+    box-shadow: var(--md-shadow-hover);
+}
+
+/* Same image shape for every dish, whatever the uploaded size is */
+body[class] .food-box .img-wrap {
+    margin: 0;
+    background: var(--md-cream);
+    border-radius: var(--md-radius-sm);
+    overflow: hidden;
+}
+
+body[class] .featuredContainer .food-box .img-wrap .item-img img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    height: auto;
+    margin: 0 !important;
+    /* theme adds mb-10, which showed a cream strip under the photo */
+    object-fit: cover;
+    border-radius: var(--md-radius-sm);
+    transition: transform .6s var(--md-ease);
+}
+
+body[class] .featuredContainer .food-box:hover .img-wrap .item-img img {
+    transform: scale(1.04);
+}
+
+/* Text block: title, two-line description, price pinned to the bottom */
+body[class] .panpie-style-style5 .food-box .item-content {
+    flex: 1 1 auto;
+    gap: 6px;
+    padding-top: 12px !important;
+}
+
+body[class] .featuredContainer h3.item-title {
+    font-size: 18px;
+    line-height: 1.25;
+    font-weight: 700;
+    color: var(--md-ink);
+}
+
+body[class] .featuredContainer h3.item-title a {
+    color: inherit;
+}
+
+body[class] .featuredContainer h3.item-title a:hover {
+    color: var(--md-olive);
+}
+
+body[class] .food-box .item-content>p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    color: var(--md-muted);
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+body[class] .panpie-style-style5 .food-box .item-content .entry-meta {
+    margin-top: auto !important;
+}
+
+body[class] .featuredContainer .food-box .item-content .entry-meta .woocommerce-Price-amount {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--md-olive);
+}
+
+/* Home page product cards: title, description and price are left-aligned
+   (the theme adds Bootstrap's .text-center with !important). */
+body.home .panpie-style-style5 .food-box .item-content,
+body.home .panpie-style-style5 .food-box .item-content .item-title,
+body.home .panpie-style-style5 .food-box .item-content>p,
+body.home .panpie-style-style5 .food-box .item-content .entry-meta,
+body.home .panpie-style-style5 .food-box .item-content .entry-meta>li {
+    text-align: left !important;
+}
+
+body.home .panpie-style-style5 .food-box .item-content .entry-meta {
+    justify-content: flex-start;
+}
+
+/* Category filter pills */
+body[class] .isotope-classes-tab {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+body[class] .isotope-classes-tab a.nav-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 22px;
+    margin: 0;
+    border: 1px solid var(--md-line);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--md-ink);
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    transition: background-color .25s var(--md-ease), color .25s var(--md-ease), border-color .25s var(--md-ease), transform .25s var(--md-ease);
+}
+
+body[class] .isotope-classes-tab a.nav-item:hover {
+    border-color: var(--md-olive);
+    color: var(--md-olive);
+}
+
+body[class] .isotope-classes-tab a.nav-item.current,
+body[class] .isotope-classes-tab a.nav-item.current:hover {
+    background: var(--md-olive);
+    border-color: var(--md-olive);
+    color: #fff;
+}
+
+body[class] .isotope-classes-tab a.nav-item:active {
+    transform: scale(.97);
+}
+
+/* The theme's ".nav-item.current" rule sets display:inline-block, a 30px line
+   height and a large drop shadow, which pushed the label to the top of the
+   pill. Match it with the same flex centring as the other pills. */
+body[class] .food-menu-isotop .isotope-classes-tab a.nav-item,
+body[class] .food-menu-isotop .isotope-classes-tab a.nav-item.current {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    line-height: 1;
+    padding: 0 22px;
+    margin: 0;
+}
+
+body[class] .food-menu-isotop .isotope-classes-tab a.nav-item.current {
+    background: var(--md-olive);
+    border-color: var(--md-olive);
+    color: #fff;
+    box-shadow: 0 6px 14px rgba(98, 101, 43, .28);
+}
+
+body[class] .food-menu-isotop .isotope-classes-tab {
+    margin-bottom: 32px;
+}
+
+/* ------------------------------------------------------------------
+ * Home: buttons and links
+ * ------------------------------------------------------------------ */
+
+/* "SEE MENU" pills inside the three olive category cards */
+body[class] .rtin-button .info-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 20px;
+    transition: background-color .25s var(--md-ease), transform .25s var(--md-ease);
+}
+
+body[class] .rtin-button .info-button:hover {
+    transform: translateY(-2px);
+}
+
+/* "Open in Maps" buttons in the locations cards */
+/* body[class] .elementor-button-link.elementor-size-sm {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 20px;
+    transition: background-color .25s var(--md-ease), transform .25s var(--md-ease), box-shadow .25s var(--md-ease);
+}
+
+body[class] .elementor-button-link.elementor-size-sm:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(98, 101, 43, .28);
+} */
+
+/* Reviews: keep the long quotes from touching the slider dots */
+body[class] .rtin-item .rtin-content p {
+    line-height: 1.6;
+}
+
+/* ------------------------------------------------------------------
+ * Home: colour contrast (WCAG AA)
+ * The theme olive (#7a7d36) gives 4.36:1 with white text; these use a
+ * slightly deeper olive so labels and buttons reach 4.5:1 or better.
+ * ------------------------------------------------------------------ */
+body[class] a.btn-fill-dark,
+body[class] .info-style5 .rtin-item .rtin-header,
+body[class] .free-delivery,
+body[class] .scrollup,
+body[class] a.scrollup.back-top,
+body[class] .cart-icon-num {
+    background-color: var(--md-brand);
+}
+
+body[class] .sec-title .sub-title,
+body[class] .subtitle {
+    color: var(--md-brand-text);
+}
+
+/* "What to Eat?" sat olive-on-black (about 2.6:1) */
+body[class] .elementor-element-4bae02cd .secondary-color {
+    color: var(--md-on-dark);
+}
+
+/* ------------------------------------------------------------------
+ * Footer
+ * ------------------------------------------------------------------ */
+body[class] footer a {
+    transition: color .2s var(--md-ease), opacity .2s var(--md-ease);
+}
+
+body[class] footer a:hover {
+    opacity: .85;
+}
+
+/* Footer menu links: comfortable touch size */
+/* body[class] footer .menu-item a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+} */
+
+
+/* ==================================================================
+ * Design layer v2 - home (warm bakery, editorial)
+ * Direction from the UI/UX skillset: Bakery/food = warm, premium,
+ * editorial; cream/cocoa neutrals with ONE muted olive accent.
+ * Rules applied: caps tracked 0.06-0.1em, headings tracked -0.02em,
+ * body leading 1.5-1.65, hover motion under 200ms, 44px targets.
+ * ================================================================== */
+:root {
+    --md-bg-warm: #faf6ee;
+    --md-ink-soft: #4a463c;
+    --md-footer: #1d1b16;
+}
+
+/* Section headings: tighter display type, tracked eyebrow with a rule */
+body[class] .sec-title .rtin-title {
+    font-size: clamp(32px, 3.6vw, 50px);
+    line-height: 1.1;
+    letter-spacing: -.02em;
+    color: var(--md-ink);
+}
+
+body[class] .sec-title .sub-title,
+body[class] .subtitle {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+
+body[class] .sec-title .sub-title::before,
+body[class] .subtitle::before {
+    content: "";
+    width: 28px;
+    height: 2px;
+    background: currentColor;
+    opacity: .55;
+}
+
+body[class] .sec-title.barhide .sub-title::after {
+    content: "";
+    width: 28px;
+    height: 2px;
+    background: currentColor;
+    opacity: .55;
+}
+
+/* Body copy. Colour only on light-background text widgets: .rtin-text and
+   .rtin-content p also sit on olive and dark sections, where the text is white. */
+body[class] .elementor-widget-text-editor p {
+    color: var(--md-ink-soft);
+}
+
+body[class] .elementor-widget-text-editor p,
+body[class] .rtin-text,
+body[class] .rtin-content p {
+    line-height: 1.65;
+}
+
+/* Menu section: warm paper background and calmer vertical rhythm */
+body[class] .elementor-element-88b6249 {
+    background: linear-gradient(180deg, var(--md-bg-warm) 0%, #fff 38%);
+    padding-top: clamp(64px, 8vw, 110px);
+    padding-bottom: clamp(56px, 7vw, 90px);
+}
+
+/* Buttons: one consistent size, tracking and press feedback */
+/* body[class] a.btn-fill-dark,
+body[class] .rtin-button .info-button,
+body[class] .elementor-button-link.elementor-size-sm {
+    min-height: 48px;
+    padding-inline: 28px;
+    border-radius: 999px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    transition: transform .16s var(--md-ease), box-shadow .16s var(--md-ease), background-color .16s var(--md-ease);
+} */
+
+body[class] a.btn-fill-dark:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(98, 101, 43, .32);
+}
+
+/* 
+body[class] a.btn-fill-dark:active,
+body[class] .rtin-button .info-button:active,
+body[class] .elementor-button-link.elementor-size-sm:active {
+    transform: translateY(0) scale(.98);
+} */
+
+/* Intro cards: soft lift on hover */
+body[class] .info-style5 .rtin-item {
+    transition: transform .2s var(--md-ease), box-shadow .2s var(--md-ease);
+}
+
+body[class] .info-style5 .rtin-item:hover {
+    transform: translateY(-6px);
+}
+
+/* Reviews: quote reads as an editorial pull-quote */
+body[class] .rtin-testimonial-2 .rtin-content p {
+    font-size: clamp(18px, 1.7vw, 22px);
+    line-height: 1.6;
+    font-style: italic;
+    color: var(--md-ink);
+}
+
+body[class] .rtin-testimonial-2 .rtin-title {
+    margin-top: 18px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--md-brand-text);
+}
+
+/* Locations: clean cards with a clear tap target */
+body[class] .elementor-element-d3a71d8 .e-con.e-child[class*="elementor-element-7af0aa7"],
+body[class] .elementor-element-d3a71d8 .e-con.e-child[class*="elementor-element-71190cf"],
+body[class] .elementor-element-d3a71d8 .e-con.e-child[class*="elementor-element-97d7401"] {
+    background: #fff;
+    border: 1px solid var(--md-line);
+    border-radius: 16px;
+    box-shadow: var(--md-shadow);
+    transition: transform .2s var(--md-ease), box-shadow .2s var(--md-ease), border-color .2s var(--md-ease);
+}
+
+body[class] .elementor-element-d3a71d8 .e-con.e-child[class*="elementor-element-7af0aa7"]:hover,
+body[class] .elementor-element-d3a71d8 .e-con.e-child[class*="elementor-element-71190cf"]:hover,
+body[class] .elementor-element-d3a71d8 .e-con.e-child[class*="elementor-element-97d7401"]:hover {
+    transform: translateY(-3px);
+    border-color: rgba(98, 101, 43, .5);
+    box-shadow: var(--md-shadow-hover);
+}
+
+/* Footer: softer black, tracked caps links, round social buttons */
+body[class] .footer-area {
+    background-color: var(--md-footer);
+}
+
+/* body[class] .footer-area .widget_nav_menu .menu a {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: #e9e4d6;
+} */
+
+body[class] .footer-area .widget_nav_menu .menu a:hover {
+    color: var(--md-on-dark);
+    opacity: 1;
+}
+
+body[class] .footer-area .footer-social a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    transition: background-color .16s var(--md-ease), transform .16s var(--md-ease);
+}
+
+body[class] .footer-area .footer-social a:hover {
+    background: rgba(255, 255, 255, .12);
+    transform: translateY(-2px);
+}
+
+body[class] .footer-area .copyright {
+    font-size: 13px;
+    letter-spacing: .02em;
+    color: #b9b4a5;
+    line-height: 1.4em;
+}
+
+
+/* Category image tiles (Burger / Meat and Cheese / Cappuccino): rounded, with a
+   bottom shade so the white label stays readable on any photo. */
+body[class] .image-style9 .rtin-image {
+    position: relative;
+    overflow: hidden;
+    border-radius: 18px;
+    box-shadow: var(--md-shadow);
+}
+
+body[class] .image-style9 .rtin-image::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(24, 20, 12, .68) 0%, rgba(24, 20, 12, .12) 55%, rgba(24, 20, 12, 0) 100%);
+    pointer-events: none;
+}
+
+body[class] .image-style9 .rtin-image img {
+    display: block;
+    width: 100%;
+    transition: transform .6s var(--md-ease);
+}
+
+body[class] .image-style9 .rtin-image:hover img {
+    transform: scale(1.05);
+}
+
+body[class] .image-style9 .rtin-title {
+    z-index: 2;
+    letter-spacing: -.01em;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, .45);
+}
+
+/* Footer: spacing instead of the "." separators */
+body[class] .footer-area .widget_nav_menu .menu li::after {
+    display: none;
+}
+
+body[class] .footer-area .widget_nav_menu .menu li {
+    margin: 0 18px;
+}
+
+
+/* ==================================================================
+ * Inner pages: banner, shop, single product, notices
+ * ================================================================== */
+
+/* Page banner title */
+body[class] .entry-banner .entry-title {
+    font-size: clamp(32px, 3.4vw, 46px);
+    line-height: 1.1;
+    letter-spacing: -.02em;
+    color: var(--md-ink);
+}
+
+/* Shop and category grids use the same card as the home menu. The Isotope
+   row height and flex row-gap fix is shared (see the home section). */
+body[class] .isotope-wrap .featuredContainer {
+    height: auto !important;
+    row-gap: 12px;
+}
+
+body[class] .isotope-wrap .featuredContainer>.col {
+    display: flex;
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    transform: none !important;
+}
+
+body[class] .shop-layout-4 .food-box {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+    margin-bottom: 0;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid var(--md-line);
+    border-radius: var(--md-radius);
+    box-shadow: var(--md-shadow);
+    transition: transform .2s var(--md-ease), box-shadow .2s var(--md-ease), border-color .2s var(--md-ease);
+}
+
+body[class] .shop-layout-4 .food-box:hover,
+body[class] .shop-layout-4 .food-box:focus-within {
+    transform: translateY(-4px);
+    border-color: rgba(98, 101, 43, .45);
+    box-shadow: var(--md-shadow-hover);
+}
+
+body[class] .shop-layout-4 .food-box .img-wrap {
+    margin: 0;
+    background: var(--md-cream);
+    border-radius: var(--md-radius-sm);
+    overflow: hidden;
+}
+
+body[class] .shop-layout-4 .food-box .img-wrap .item-img img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    height: auto;
+    margin: 0 !important;
+    object-fit: cover;
+    border-radius: var(--md-radius-sm);
+    transition: transform .6s var(--md-ease);
+}
+
+body[class] .shop-layout-4 .food-box:hover .img-wrap .item-img img {
+    transform: scale(1.04);
+}
+
+body[class] .shop-layout-4 .food-box .item-content {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+body[class] .shop-layout-4 .food-box .item-content>.entry-meta,
+body[class] .shop-layout-4 .food-box .item-content>form {
+    margin-top: auto !important;
+}
+
+body[class] .shop-layout-4 .food-box .item-title {
+    font-size: 17px;
+    line-height: 1.25;
+    font-weight: 700;
+}
+
+body[class] .shop-layout-4 .food-box .item-content select {
+    min-height: 30px;
+    padding: 0 6px;
+    border: 1px solid var(--md-line, #ded8c8);
+    border-radius: 6px;
+    background-color: #fff;
+    text-transform: capitalize;
+}
+
+/* Sorting dropdown and result count */
+body[class] .woocommerce-ordering select.orderby {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--md-line);
+    border-radius: 10px;
+    background-color: #fff;
+}
+
+body[class] .woocommerce-result-count {
+    color: var(--md-ink-soft);
+    font-weight: 600;
+}
+
+/* Sidebar widgets as quiet cards */
+body[class] .sidebar-widget-area .widget {
+    /* padding: 20px; */
+    /* margin-bottom: 20px; */
+    /* background: #fff; */
+    /* border: 1px solid var(--md-line); */
+    /* border-radius: var(--md-radius); */
+    /* box-shadow: var(--md-shadow); */
+}
+
+body[class] .sidebar-widget-area .widget .widgettitle {
+    font-size: 16px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+body[class] .sidebar-widget-area .widget_product_categories li a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+}
+
+body[class] .sidebar-widget-area .woocommerce-product-search input[type="search"] {
+    min-height: 48px;
+    border: 1px solid var(--md-line);
+    border-radius: 10px;
+}
+
+/* Pagination */
+.woocommerce nav.woocommerce-pagination {
+    padding-top: 30px;
+}
+
+body[class] .woocommerce-pagination .page-numbers li a,
+body[class] .woocommerce-pagination .page-numbers li span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 10px;
+}
+
+/* Single product */
+body[class].single-product .product_title {
+    font-size: clamp(28px, 3vw, 40px);
+    line-height: 1.1;
+    letter-spacing: -.02em;
+}
+
+body[class].single-product .summary .price {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--md-brand-text);
+}
+
+body[class].single-product form.cart .qty {
+    min-height: 48px;
+    border: 1px solid var(--md-line);
+    border-radius: 10px;
+}
+
+body[class].single-product form.cart .single_add_to_cart_button {
+    min-height: 48px;
+    padding-inline: 32px;
+    border-radius: 999px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    transition: transform .16s var(--md-ease), box-shadow .16s var(--md-ease);
+}
+
+body[class].single-product form.cart .single_add_to_cart_button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(98, 101, 43, .32);
+}
+
+/* Cart and checkout notices */
+body[class].woocommerce-cart .woocommerce-info,
+body[class].woocommerce-cart .woocommerce-message,
+body[class].woocommerce-checkout .woocommerce-info,
+body[class].woocommerce-checkout .woocommerce-message {
+    padding: 18px 20px 18px 52px;
+    background: var(--md-bg-warm);
+    border: 1px solid var(--md-line);
+    border-radius: 12px;
+    color: var(--md-ink);
+}
+
+body[class].woocommerce-cart .return-to-shop .button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding-inline: 28px;
+    border-radius: 999px;
+    font-weight: 700;
+    letter-spacing: .06em;
+}
+
+/* ------------------------------------------------------------------
+ * Tablet
+ * ------------------------------------------------------------------ */
+@media (max-width: 1024px) {
+    body[class] .food-menu-isotop .featuredContainer {
+        row-gap: 8px;
+    }
+}
+
+/* ------------------------------------------------------------------
+ * Mobile
+ * ------------------------------------------------------------------ */
+@media (max-width: 767px) {
+
+    /* Top bar on phones: store picker on its own row, then the Pickup / Delivery
+       switch on the left and the account button on the right, edge to edge. */
+    body[class] .topbar-style-1.trheader .header-top-bar {
+        padding: 8px 12px;
+        border-radius: 0;
+    }
+
+    body[class] .header-top-bar .top-bar-wrap {
+        align-items: stretch !important;
+        gap: 12px;
+    }
+
+    body[class] .header-top-bar .tophead-left,
+    body[class] .header-top-bar .tophead-right {
+        width: 100%;
+        min-width: 0;
+    }
+
+    body[class] .header-top-bar .tophead-right {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    body[class] .header-top-bar .wqms-store-dropdown__trigger {
+        font-size: 13px;
+    }
+
+    body[class] .wqms-mode-switch__option {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Two columns of cards: tighter padding and type so they breathe */
+    body[class] .panpie-style-style5 .featuredContainer .food-box {
+        padding: 8px;
+        border-radius: 12px;
+    }
+
+    body[class] .featuredContainer h3.item-title {
+        font-size: 16px;
+    }
+
+    body[class] .food-box .item-content>p {
+        font-size: 13px;
+    }
+
+    body[class] .featuredContainer .food-box .item-content .entry-meta .woocommerce-Price-amount {
+        font-size: 17px;
+    }
+
+    /* Filter pills: scroll sideways instead of stacking into 3 rows */
+    body[class] .isotope-classes-tab {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        padding: 4px 16px 10px;
+        margin-inline: -16px;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    body[class] .isotope-classes-tab::-webkit-scrollbar {
+        display: none;
+    }
+
+    body[class] .isotope-classes-tab a.nav-item {
+        flex: 0 0 auto;
+        padding: 0 18px;
+    }
+
+    body[class] .isotope-wrap .featuredContainer {
+        padding: 0 10px;
+    }
+}
+
+/* ------------------------------------------------------------------
+ * Touch screens: "Add to cart" only appeared on hover, so phone and tablet
+ * users never saw it. Show it as a compact button on the photo instead.
+ * ------------------------------------------------------------------ */
+@media (hover: none),
+(max-width: 767px) {
+
+    /* Pin the button as a full-width bar along the bottom of the photo. The theme centres it
+       with left/right:0 and top:50%, which beat the earlier right/bottom values and
+       left it hanging off the image. */
+    body[class] .food-box .img-wrap .btn-wrap {
+        position: absolute !important;
+        top: auto !important;
+        right: 0px !important;
+        bottom: 0px !important;
+        height: auto !important;
+        transform: none !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        text-align: center;
+        z-index: 3;
+        width: 100% !important;
+    }
+
+    body[class] .food-box .img-wrap .btn-wrap .cart-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 40px;
+        padding: 0 10px;
+        font-size: 12px;
+        white-space: nowrap;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, .22);
+    }
+
+    body[class] .food-box .img-wrap .btn-wrap .cart-btn i {
+        margin-right: 6px;
+    }
+}
+
+
+/* Shop on phones and tablets (the theme stacks the sidebar below 992px): the sidebar sat above the products and was about 1700px tall.
+   Categories become a swipeable chip row, the "best deals" promo is hidden, and
+   the products start after roughly one screen. */
+@media (max-width: 991px) {
+    body[class] .sidebar-widget-area .widget {
+        padding: 16px;
+        margin-bottom: 12px;
+        background: #fff;
+        border: 1px solid var(--md-line);
+        border-radius: var(--md-radius);
+        box-shadow: var(--md-shadow);
+    }
+
+    body[class] .sidebar-widget-area .widget_top_rated_products {
+        display: none;
+    }
+
+    body[class] .sidebar-widget-area .widget_product_categories ul.product-categories {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 8px;
+        margin: 0 -4px;
+        padding: 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    body[class] .sidebar-widget-area .widget_product_categories ul.product-categories::-webkit-scrollbar {
+        display: none;
+    }
+
+    body[class] .sidebar-widget-area .widget_product_categories li.cat-item {
+        flex: 0 0 auto;
+        margin: 0;
+        padding: 0;
+        border: 0;
+    }
+
+    body[class] .sidebar-widget-area .widget_product_categories li.cat-item a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 16px;
+        border: 1px solid var(--md-line);
+        border-radius: 999px;
+        background: #fff;
+        white-space: nowrap;
+    }
+
+    body[class] .sidebar-widget-area .widget_product_categories li.cat-item a::before,
+    body[class] .sidebar-widget-area .widget_product_categories li.cat-item .count {
+        display: none;
+    }
+}
+
+
+/* Shop sidebar categories: the theme's arrow icon is absolutely positioned at
+   the top of the row, so it floated above the label once the rows were 44px
+   tall. Centre it on the row. */
+body[class] .sidebar-widget-area .widget_product_categories li.cat-item a {
+    position: relative;
+    padding-left: 22px;
+}
+
+body[class] .sidebar-widget-area .widget_product_categories li.cat-item a::before {
+    top: 50%;
+    height: auto;
+    line-height: 1;
+    transform: translateY(-50%);
+}
+
+/* Sorting dropdown: native arrow overlapped the label and the 3px padding clipped
+   it. Use a custom chevron with proper padding. */
+body[class] .woocommerce-ordering select.orderby {
+    -webkit-appearance: none;
+    appearance: none;
+    min-width: 220px;
+    padding: 0 44px 0 16px;
+    line-height: 42px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    color: var(--md-ink);
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235d6026' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    background-size: 14px;
+}
+
+body[class] .woocommerce-ordering select.orderby:focus-visible {
+    outline: 3px solid var(--md-olive);
+    outline-offset: 2px;
+}
+
+/* Theme sets li{width:100%}; chips need their natural width to sit in one row */
+@media (max-width: 991px) {
+    body[class] .sidebar-widget-area .widget_product_categories li.cat-item {
+        width: auto !important;
+    }
+
+    body[class] .sidebar-widget-area .widget_product_categories li.cat-item a {
+        width: auto;
+        padding-left: 16px;
+    }
+}
+
+
+/* The child theme's style.css has ".woo-shop-top .top-right .sort-list select.orderby
+   { padding: 3px }", which is more specific than the sorting rule above and was
+   squeezing the label against the border. Match that specificity. */
+body[class] .woo-shop-top .top-right .sort-list select.orderby,
+body[class] .woocommerce-ordering select.orderby {
+    height: 48px;
+    min-height: 48px;
+    padding: 0 44px 0 16px;
+    line-height: 46px;
+    font-weight: 600;
+    letter-spacing: .04em;
+}
+
+
+/* Photo wrapper is inline-block, so the image sat on the text baseline and left
+   a 10px cream strip under every dish photo. */
+body[class] .food-box .img-wrap .item-img {
+    display: block;
+}
+
+/* Shop and category grids: the row only declares columns from the md breakpoint
+   up, so on phones the four cards shared one line (about 90px each). Two columns
+   on phones, three on small tablets. */
+@media (max-width: 575px) {
+    body[class] .isotope-wrap .featuredContainer>.col {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+}
+
+@media (min-width: 576px) and (max-width: 991px) {
+    body[class] .isotope-wrap .featuredContainer>.col {
+        flex: 0 0 33.3333%;
+        max-width: 33.3333%;
+    }
+}
+
+
+
+/* Specificity corrections found by inspecting computed styles: the theme styles
+   these three with longer selectors than the rules above, so they did not apply. */
+body[class] span.cart-icon-num,
+body[class] .cart-icon-area .cart-icon-num {
+    background-color: var(--md-brand);
+}
+
+body[class] .widget_price_filter .price_slider_amount .button {
+    min-height: 44px;
+    padding-inline: 22px;
+    border: 0;
+    border-radius: 999px;
+    background-color: var(--md-brand);
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+body[class] .footer-area .footer-social li a,
+body[class] .footer-area .footer-social a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    line-height: 1;
+}
+
+
+/* Contrast and touch size on remaining components found while inspecting each
+   page. The theme draws button fills with ::before / ::after layers, so the fill
+   colour has to be changed on the pseudo-element, not the button. */
+body[class] .button::after,
+body[class] a.btn-fill-dark::after {
+    background-color: var(--md-brand);
+}
+
+/* Login / register panel (WQMS plugin) */
+body[class] .wqms-auth__button {
+    background-color: var(--md-brand);
+}
+
+body[class] .wqms-auth__tab {
+    min-height: 44px;
+}
+
+body[class] .wqms-auth__tab:not(.is-active) {
+    color: #6b685c !important;
+}
+
+/* Catering page: popup close, step buttons, occasion cards, floating contact */
+body[class] .wqms-catering__close {
+    top: 8px;
+    right: 8px;
+    width: 24px;
+    height: 24px;
+}
+
+body[class] .wqms-catering__step,
+body[class] .wqms-contact-float__btn {
+    min-height: 44px;
+}
+
+body[class] .manoush-occ {
+    background-image: linear-gradient(rgba(0, 0, 0, .1), rgba(0, 0, 0, .1));
+}
+
+/* Mobile drawer: current page link is white on the theme olive */
+@media (max-width: 991px) {
+    body[class] .manoush--slide-nav ul.menu li[class*="current-menu"]>a {
+        background-color: var(--md-brand);
+    }
+}
+
+
+body[class] .wqms-catering__form input[type="number"] {
+    min-height: 44px;
+}
+
+
+/* Map-pin icon links (contact page) are 30px. Grow the tap area to 44px with an
+   invisible hit layer so the layout does not change. */
+body[class] a.elementor-icon {
+    position: relative;
+}
+
+body[class] a.elementor-icon::after {
+    content: "";
+    position: absolute;
+    inset: -7px;
+}
+
+
+/* Top bar controls (store picker, pickup/delivery switch, account) are 28-29px
+   tall. Touch devices up to tablet size get 44px targets. */
+@media (max-width: 1024px) {
+
+    body[class] .wqms-store-dropdown__trigger,
+    body[class] .wqms-mode-switch__option,
+    body[class] .wqms-account__toggle {
+        min-height: 44px;
+    }
+
+    body[class] .wqms-mode-switch__option {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+}
+
+/* Phones: the top bar controls are 34px tall (this comes after the 1024px rule so it wins). */
+@media (max-width: 767px) {
+
+    body[class] .wqms-store-dropdown__trigger,
+    body[class] .wqms-mode-switch__option,
+    body[class] .wqms-account__toggle {
+        min-height: 34px;
+    }
+}
+
+
+/* Small laptops / landscape tablets: the shop grid had 2 oversized cards per row
+   next to the sidebar. Three per row. */
+@media (min-width: 992px) and (max-width: 1199px) {
+    body[class] .isotope-wrap .featuredContainer>.col {
+        flex: 0 0 33.3333%;
+        max-width: 33.3333%;
+    }
+}
+
+
+/* ==================================================================
+ * Page rhythm: banner and content spacing (4/8-based scale)
+ * The theme stacked a 70px/90px banner padding on top of a 90px/50px
+ * content padding, so titles floated in ~160px of white on phones.
+ * ================================================================== */
+/* Above 1200px the header is position:absolute (167px tall) and sits on top of the
+   banner, so the banner's top padding must clear it: header height + 33px. At 1200px
+   and below it is in the normal flow (see the media query that follows). */
+body[class] .entry-banner .entry-banner-content {
+    padding: 166px 0 44px !important;
+}
+
+body[class].woocommerce-page .content-area,
+body[class] .content-area.shop-page {
+    padding-top: 20px !important;
+    padding-bottom: 80px !important;
+}
+
+/* Single product pages hide the banner title, so the banner only has to clear the
+   header; on phones and tablets the header is in the flow and it needs no space. */
+body[class].single-product .entry-banner .entry-banner-content {
+    padding: 157px 0 0 !important;
+}
+
+@media (max-width: 1200px) {
+    body[class] .entry-banner .entry-banner-content {
+        padding: 40px 0 48px !important;
+    }
+
+    body[class].single-product .entry-banner .entry-banner-content {
+        padding: 0 !important;
+    }
+}
+
+@media (max-width: 991px) {
+    body[class] .entry-banner .entry-banner-content {
+        padding: 48px 0 52px !important;
+    }
+
+    body[class].single-product .entry-banner .entry-banner-content {
+        padding: 0 !important;
+    }
+
+    body[class].woocommerce-page .content-area,
+    body[class] .content-area.shop-page {
+        padding-top: 48px !important;
+        padding-bottom: 64px !important;
+    }
+}
+
+@media (max-width: 767px) {
+    body[class] .entry-banner .entry-banner-content {
+        padding: 36px 0 40px !important;
+    }
+
+    body[class].single-product .entry-banner .entry-banner-content {
+        padding: 0 !important;
+    }
+
+    body[class].woocommerce-page .content-area,
+    body[class] .content-area.shop-page {
+        padding-top: 28px !important;
+        padding-bottom: 48px !important;
+    }
+}
+
+
+/* ==================================================================
+ * Cart
+ * ================================================================== */
+
+/* "Collecting from" banner (WQMS): the theme's 30px line height made it loose */
+body[class] .wqms-store-banner {
+    line-height: 1.5;
+}
+
+body[class] .wqms-store-banner__address,
+body[class] .wqms-store-banner__status,
+body[class] .wqms-store-banner__test {
+    line-height: 1.5;
+}
+
+/* Cart table and totals read as two matching cards */
+body[class].woocommerce-cart table.cart,
+body[class].woocommerce-cart .cart_totals table.shop_table {
+    border: 1px solid var(--md-line);
+    border-radius: var(--md-radius);
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+    background: #fff;
+}
+
+body[class].woocommerce-cart .cart_totals>h2 {
+    margin: 0 0 10px;
+    font-size: 24px;
+    letter-spacing: -.01em;
+}
+
+/* Proceed to checkout: full width, centred, same height as other primary buttons */
+body[class].woocommerce-cart .wc-proceed-to-checkout {
+    padding: 0;
+}
+
+body[class].woocommerce-cart .wc-proceed-to-checkout .checkout-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    float: none;
+    margin: 0;
+    min-height: 52px;
+    border-radius: 999px;
+    font-weight: 700;
+    letter-spacing: .06em;
+}
+
+@media (max-width: 767px) {
+
+    /* The remove "x" sat alone in a 55px row. Make it a labelled, right-aligned
+       action that is still a 44px target. */
+    body[class].woocommerce-cart table.shop_table_responsive tr td.product-remove {
+        display: flex !important;
+        align-items: center;
+        justify-content: flex-end;
+        min-height: 44px;
+        padding: 0 8px !important;
+        text-align: right !important;
+    }
+
+    body[class].woocommerce-cart td.product-remove a.remove {
+        display: inline-flex;
+        align-items: center;
+        width: auto;
+        height: 44px;
+        padding: 0 12px;
+        border-radius: 999px;
+        font-size: 18px;
+        line-height: 1;
+    }
+
+    body[class].woocommerce-cart td.product-remove a.remove::after {
+        content: "Remove";
+        margin-left: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: .02em;
+    }
+
+    body[class].woocommerce-cart table.cart td.actions .coupon,
+    body[class].woocommerce-cart table.cart td.actions .button {
+        width: 100%;
+    }
+}
+
+/* Cart: promo code field. One rounded field with "Apply" inside it on the right; WooCommerce
+   adds its error message ("Please enter a coupon code.") inside .coupon, so it flows below the field. */
+.woocommerce-cart .woocommerce .actions #coupon_code {
+    border-color: #ebebeb;
+    border-radius: 30px;
+    margin-right: 10px;
+    padding: 13px 19px;
+    width: 100% !important;
+}
+
+body[class].woocommerce-cart table.cart td.actions .coupon {
+    position: relative;
+    display: block;
+    float: none;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 280px;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+body[class].woocommerce-cart table.cart td.actions .coupon #coupon_code.input-text {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 48px;
+    margin: 0;
+    padding: 0 78px 0 18px;
+    border: 1.5px solid #6b6e2d !important;
+    border-radius: 12px;
+    background: #fff !important;
+    box-shadow: none;
+    outline: 0;
+    font-size: 15px;
+    color: #6b6e2d;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+body[class].woocommerce-cart table.cart td.actions .coupon #coupon_code.input-text:focus {
+    border-color: var(--md-brand, #62652b) !important;
+    box-shadow: 0 0 0 3px rgba(98, 101, 43, .18);
+}
+
+body[class].woocommerce-cart table.cart td.actions .coupon #coupon_code.input-text.has-error {
+    border-color: #b32d2e !important;
+}
+
+body[class].woocommerce-cart table.cart td.actions .coupon .button {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    width: auto;
+    height: 48px;
+    min-height: 0;
+    margin: 0;
+    padding: 0 18px;
+    border: 0 !important;
+    border-radius: 0 12px 12px 0;
+    background: none !important;
+    box-shadow: none !important;
+    color: var(--md-brand, #62652b);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+/* The theme paints its button fill with these layers: not wanted on a text link. */
+body[class].woocommerce-cart table.cart td.actions .coupon .button::before,
+body[class].woocommerce-cart table.cart td.actions .coupon .button::after {
+    display: none !important;
+}
+
+body[class].woocommerce-cart table.cart td.actions .coupon .button:hover,
+body[class].woocommerce-cart table.cart td.actions .coupon .button:focus {
+    background: none !important;
+    color: var(--md-brand, #62652b);
+    text-decoration: underline;
+}
+
+body[class].woocommerce-cart table.cart td.actions .coupon .coupon-error-notice {
+    margin: 0;
+    padding: 4px 0 0 12px;
+    border: 0;
+    background: none;
+    font-size: 12px;
+    line-height: 1.4;
+    color: #b32d2e;
+    text-align: left;
+}
+
+
+/* ==================================================================
+ * Checkout
+ * ================================================================== */
+
+/* style.css lays the classic checkout out as two equal grid columns at every
+   width. On phones that squeezed billing details to ~105px and pushed the order
+   review and "Place order" button off the right edge. Stack it below 992px and
+   let the columns shrink (minmax(0,1fr)) so long content cannot widen them. */
+body[class] form.checkout.woocommerce-checkout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 991px) {
+    body[class] form.checkout.woocommerce-checkout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+    }
+}
+
+/* ------------------------------------------------------------------
+ * Motion preferences
+ * ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+
+    body[class] *,
+    body[class] *::before,
+    body[class] *::after {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    body[class] .panpie-style-style5 .featuredContainer .food-box:hover,
+    body[class] .featuredContainer .food-box:hover .img-wrap .item-img img {
+        transform: none;
+    }
+}
+
+/* Sorting dropdown: the shop toolbar has overflow:hidden and the sort list is
+   shifted up 4px by the theme, which clipped the top border of the select. Stop clipping and
+   remove the shift. (Do not change its display: it lays out the two columns.) */
+body[class] .woo-shop-top {
+    overflow: visible;
+}
+
+body[class] .woo-shop-top .top-right .sort-list {
+    top: 0;
+}
+
+/* ==================================================================
+ * Header mini-cart dropdown
+ * The items were laid out with a left-floated 40px image, an inline quantity with
+ * padding-left:50px and an absolutely positioned "x", so the price wrapped under the
+ * thumbnail on some rows and sat beside the name on others, and the list scrolled
+ * together with the subtotal and buttons. Rebuilt as a grid:
+ *   [ image ] [ name / qty x price ] [ remove ]
+ * with the list scrolling on its own and the totals pinned underneath.
+ * ================================================================== */
+body[class]:not(.woocommerce-cart) .cart-icon-area .cart-icon-products {
+    width: 360px;
+    padding: 0;
+    border: 1px solid var(--md-line);
+    border-radius: 16px;
+    box-shadow: 0 18px 50px rgba(26, 26, 26, .18);
+    overflow: visible;
+    max-height: none;
+}
+
+body[class] .cart-icon-area .cart-icon-products .widget_shopping_cart {
+    padding: 22px 22px 20px;
+    margin: 0;
+}
+
+body[class] .cart-icon-area .cart-icon-products .widgettitle {
+    margin: 0 0 12px;
+    font-size: 22px;
+    line-height: 1.2;
+    letter-spacing: -.01em;
+}
+
+body[class] .cart-icon-area .cart-icon-products .widget_shopping_cart_content {
+    display: flex;
+    flex-direction: column;
+}
+
+body[class] .cart-icon-area .woocommerce-mini-cart {
+    max-height: min(44vh, 330px);
+    margin: 0;
+    padding: 0 8px 0 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--md-line) transparent;
+}
+
+body[class] .cart-icon-area .woocommerce-mini-cart-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) 32px;
+    grid-template-areas:
+        "img name remove"
+        "img qty  remove";
+    align-content: center;
+    column-gap: 12px;
+    row-gap: 2px;
+    min-height: 56px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--md-line);
+}
+
+body[class] .cart-icon-area .woocommerce-mini-cart-item::before,
+body[class] .cart-icon-area .woocommerce-mini-cart-item::after {
+    display: none;
+}
+
+body[class] .cart-icon-area .woocommerce-mini-cart-item:last-child {
+    border-bottom: 0;
+}
+
+/* The link wraps the image and the name; let both take part in the grid */
+body[class] .cart-icon-area .woocommerce-mini-cart-item>a:not(.remove) {
+    display: contents;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--md-ink);
+}
+
+body[class] .cart-icon-area .woocommerce-mini-cart-item img {
+    grid-area: img;
+    float: none;
+    width: 56px !important;
+    height: 56px !important;
+    margin: 0;
+    border-radius: 10px;
+    object-fit: cover;
+    background: var(--md-cream);
+}
+
+body[class] .cart-icon-area .woocommerce-mini-cart-item .quantity {
+    grid-area: qty;
+    display: block;
+    padding: 0;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--md-muted);
+}
+
+body[class] .cart-icon-area .woocommerce-mini-cart-item .quantity .woocommerce-Price-amount {
+    font-weight: 700;
+    color: var(--md-brand-text);
+}
+
+body[class] .cart-icon-area .woocommerce-mini-cart-item a.remove {
+    grid-area: remove;
+    position: static;
+    align-self: center;
+    justify-self: end;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    border-radius: 50%;
+    font-size: 18px;
+    line-height: 1;
+    color: var(--md-muted) !important;
+    transition: background-color .16s var(--md-ease), color .16s var(--md-ease);
+}
+
+body[class] .cart-icon-area .woocommerce-mini-cart-item a.remove:hover {
+    background: #f3e3df;
+    color: #8a2c20 !important;
+}
+
+/* Subtotal and buttons stay visible under the scrolling list */
+body[class] .cart-icon-area .woocommerce-mini-cart__total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 14px 0;
+    padding: 14px 0 0;
+    border-top: 1px solid var(--md-line);
+    font-size: 15px;
+}
+
+body[class] .cart-icon-area .woocommerce-mini-cart__total .amount {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--md-ink);
+}
+
+body[class] .cart-icon-area .woocommerce-mini-cart__total small,
+body[class] .cart-icon-area .woocommerce-mini-cart__total .woocommerce-Price-taxLabel {
+    font-size: 12px;
+    color: var(--md-muted);
+}
+
+body[class] .cart-icon-area .woocommerce-mini-cart__buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 0;
+}
+
+body[class] .cart-icon-area .woocommerce-mini-cart__buttons .button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 46px;
+    margin: 0;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+/* WooCommerce adds clearfix pseudo-elements to these lists; inside a grid they become
+   empty grid items and add a blank row under the buttons. */
+body[class] .cart-icon-area .woocommerce-mini-cart__buttons::before,
+body[class] .cart-icon-area .woocommerce-mini-cart__buttons::after {
+    display: none;
+}
+
+/* ==================================================================
+ * Mini-cart position
+ * .cart-icon-area stretches to the full header height (111px) while the cart icon is
+ * 49px, and the dropdown opened at top:100% of that area, leaving a ~31px gap under
+ * the icon. Anchor it to the icon instead (centre of the area + half the icon + 14px).
+ * The area stays hoverable across the gap, so the dropdown does not close.
+ * ================================================================== */
+body[class] .cart-icon-area .cart-icon-products {
+    top: calc(50% + 50px);
+}
+
+body[class] .cart-icon-area:hover .cart-icon-products {
+    top: calc(50% + 39px);
+}
+
+/* ==================================================================
+ * Single product page (PDP)
+ * Template chain, all in the parent theme and not overridden in the child theme:
+ *   woocommerce/single-product/related.php
+ *     -> panpie_wc_product_slider()  (inc/woo-functions.php)
+ *       -> wc-template-parts/content-product-slider.php
+ * That template prints .owl-wrap.woo-related after the floated gallery and summary
+ * without clearing them, so "Related Products" started at the top of the page, beside
+ * the photo. Fixed with a child override of related.php (wrapper section that clears
+ * the floats); the heading and the arrows are laid out in one row below.
+ * ================================================================== */
+/* Wrapper added by woocommerce/single-product/related.php in this child theme: a block
+   that clears the floated gallery and summary. */
+body[class] .manoush-related-products {
+    clear: both;
+    padding-top: 32px;
+}
+
+body[class] .manoush-related-products .woo-related {
+    margin-top: 0;
+    padding-top: 0;
+}
+
+/* Fallback if the override is ever removed: clear the parent markup directly. */
+body[class].single-product .woo-related {
+    clear: both;
+}
+
+body[class] .woo-related .section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: auto;
+    margin: 0 0 28px;
+}
+
+body[class] .woo-related .section-title .clear,
+body[class] .woo-related .section-title .owl-custom-nav-bar {
+    display: none;
+}
+
+body[class] .woo-related .section-title .sec-title {
+    float: none;
+    margin: 0;
+}
+
+body[class] .woo-related .section-title .rtin-title {
+    margin: 0;
+    font-size: clamp(28px, 3vw, 40px);
+    line-height: 1.1;
+    letter-spacing: -.02em;
+}
+
+body[class] .woo-related .section-title .owl-custom-nav {
+    position: static;
+    float: none;
+    display: flex;
+    gap: 8px;
+    margin: 0;
+}
+
+body[class] .woo-related .section-title .owl-custom-nav>div {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    border: 1px solid var(--md-line);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--md-ink);
+    cursor: pointer;
+    transition: background-color .16s var(--md-ease), color .16s var(--md-ease), border-color .16s var(--md-ease);
+}
+
+body[class] .woo-related .section-title .owl-custom-nav>div:hover {
+    border-color: var(--md-brand);
+    background: var(--md-brand);
+    color: #fff;
+}
+
+/* Gallery: one cream tile that is exactly as tall as the photo (no grey strip below) */
+/* The theme rule is ".woocommerce div.product div.images .woocommerce-product-gallery__image"
+   (30px padding, white, and a 15px bottom margin on :first-child), so match its depth. */
+body[class].single-product div.product div.images .woocommerce-product-gallery__image,
+body[class].single-product div.product div.images .woocommerce-product-gallery__image:first-child {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border-radius: var(--md-radius);
+    background: var(--md-cream);
+}
+
+body[class].single-product .woocommerce-product-gallery__image img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+}
+
+/* Related products carousel: Owl's .owl-stage-outer is overflow:hidden and the cards
+   touched its edges, so their shadow was cut off flat along the bottom and sides, and
+   the hover lift was clipped at the top. Give the clipping box room around the cards
+   (padding) and cancel it with an equal negative margin so the layout does not move.
+   The side padding stays below the 30px card gap, so the next card is never revealed. */
+body[class] .woo-related .owl-stage-outer {
+    padding: 12px 20px 36px;
+    margin: -12px -20px -36px;
+}
+
+/* ==================================================================
+ * Footer 2 layout: links + digital partner (left), divider, social (right),
+ * rule, centred copyright. Fonts/colours come from the existing brand layer.
+ * ================================================================== */
+body[class] footer .footer-top-area.manoush-footer2 {
+    padding: 32px 15px 24px;
+}
+
+body[class] .manoush-footer2__main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+}
+
+body[class] .manoush-footer2 .widgettitle {
+    display: none;
+}
+
+body[class] .manoush-footer2 .widget ul.menu {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+body[class] .manoush-footer2 .widget ul.menu>li {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+}
+
+body[class] .manoush-footer2 .widget ul.menu>li a {
+    padding-left: 0;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: .03em;
+    text-transform: none;
+    color: #fff;
+    text-transform: uppercase;
+    line-height: 1.4em;
+}
+
+body[class] .manoush-footer2 .widget ul.menu>li a::before {
+    display: none;
+}
+
+/* No separator between menu items, just a small gap */
+body[class] .manoush-footer2 .widget ul.menu>li::after {
+    display: none !important;
+    content: none !important;
+}
+
+body[class] .manoush-footer2 .widget ul.menu {
+    gap: 8px 22px;
+}
+
+body[class] .manoush-footer2__partner {
+    margin: 0;
+    font-size: 13px;
+    color: #b9b4a5;
+    line-height: 1.4em;
+    text-align: left;
+}
+
+body[class] .manoush-footer2__partner-name {
+    margin-left: 6px;
+    color: #b9b4a5;
+    font-weight: 700;
+}
+
+body[class] .manoush-footer2__partner-name:hover {
+    opacity: .8;
+}
+
+/* Social column with a thin divider on its left */
+/* body[class] .manoush-footer2__social {
+    flex: 0 0 auto;
+    padding: 6px 0 6px 60px;
+    border-left: 1px solid rgba(255, 255, 255, .22);
+} */
+
+body[class] .manoush-footer2__social .widget {
+    margin: 0;
+    float: none;
+    width: auto;
+}
+
+body[class] .manoush-footer2__social ul.footer-social {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+body[class] .manoush-footer2__social li {
+    margin: 0;
+}
+
+body[class] .manoush-footer2 .manoush-footer2__social li a {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+    border: 1px solid rgba(255, 255, 255, .8);
+}
+
+body[class] .manoush-footer2__bottom {
+    margin-top: 36px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, .22);
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+@media (max-width: 767px) {
+    body[class] .manoush-footer2__main {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    body[class] .manoush-footer2 .widget ul.menu {
+        justify-content: center;
+    }
+
+    body[class] .manoush-footer2__social {
+        padding: 18px 0 0;
+        margin-right: 0;
+        border-left: 0;
+        border-top: 1px solid rgba(255, 255, 255, .22);
+        width: 100%;
+    }
+
+    body[class] .manoush-footer2__social ul.footer-social {
+        justify-content: center;
+    }
+}
+
+/* Header cart: the " – " separator was removed from the markup, keep a small gap before the price */
+body[class] .info-menu-bar .cart-icon-area>a .woocommerce-Price-amount {
+    margin-left: 6px;
+}
+
+/* ==========================================================================
+   Single product: quantity stepper + Add to Cart button
+   ========================================================================== */
+body.single-product.woocommerce div.product form.cart:not(.variations_form):not(.grouped_form),
+body.single-product.woocommerce div.product form.cart .woocommerce-variation-add-to-cart {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+}
+
+body.single-product.woocommerce div.product form.cart div.quantity {
+    display: inline-flex;
+    align-items: stretch;
+    margin: 0;
+    height: 48px;
+    border: 2px solid #9a9b7c;
+    border-radius: 12px;
+    background: #fff;
+    overflow: hidden;
+}
+
+body.single-product.woocommerce div.product form.cart div.quantity .minus,
+body.single-product.woocommerce div.product form.cart div.quantity .plus {
+    width: 36px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: #fff;
+    color: #111;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color .2s ease;
+}
+
+body.single-product.woocommerce div.product form.cart div.quantity .minus:hover,
+body.single-product.woocommerce div.product form.cart div.quantity .plus:hover {
+    background: var(--md-olive-soft);
+}
+
+body.single-product.woocommerce div.product form.cart div.quantity .qty {
+    top: -2px;
+    width: 46px;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-left: 2px solid #d4d3c7;
+    border-right: 2px solid #d4d3c7;
+    border-radius: 0;
+    background: #fff;
+    color: #111;
+    font-size: 18px;
+    line-height: 1;
+    font-weight: 700;
+    text-align: center;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+body.single-product.woocommerce div.product form.cart div.quantity .qty::-webkit-inner-spin-button,
+body.single-product.woocommerce div.product form.cart div.quantity .qty::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+body.single-product.woocommerce div.product form.cart .single_add_to_cart_button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    height: 48px;
+    margin: 0;
+    padding: 0 20px 0 46px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--md-olive);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+}
+
+body.single-product.woocommerce div.product form.cart .single_add_to_cart_button::before {
+    content: "";
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 2h3l2.7 12.4a2 2 0 0 0 2 1.6h9.6a2 2 0 0 0 2-1.5L22 6H5'/%3E%3Ccircle cx='9.5' cy='20' r='1.5'/%3E%3Ccircle cx='18' cy='20' r='1.5'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 2h3l2.7 12.4a2 2 0 0 0 2 1.6h9.6a2 2 0 0 0 2-1.5L22 6H5'/%3E%3Ccircle cx='9.5' cy='20' r='1.5'/%3E%3Ccircle cx='18' cy='20' r='1.5'/%3E%3C/svg%3E") center / contain no-repeat;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+body.single-product.woocommerce div.product form.cart .single_add_to_cart_button:hover {
+    background: var(--md-olive-dark);
+    color: #fff;
+}
+
+@media (max-width: 480px) {
+    body.single-product.woocommerce div.product form.cart .single_add_to_cart_button {
+        flex: 1 1 auto;
+        padding: 0 24px;
+        font-size: 16px;
+    }
+}
+
+/* Cart page: same quantity stepper */
+body.woocommerce-cart .woocommerce-cart-form div.quantity {
+    display: inline-flex;
+    align-items: stretch;
+    margin: 0;
+    height: 48px;
+    border: 2px solid #9a9b7c;
+    border-radius: 12px;
+    background: #fff;
+    overflow: hidden;
+    margin: 0 auto;
+}
+
+body.woocommerce-cart .woocommerce-cart-form div.quantity .minus,
+body.woocommerce-cart .woocommerce-cart-form div.quantity .plus {
+    width: 36px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: #fff;
+    color: #111;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color .2s ease;
+}
+
+body.woocommerce-cart .woocommerce-cart-form div.quantity .minus:hover,
+body.woocommerce-cart .woocommerce-cart-form div.quantity .plus:hover {
+    background: var(--md-olive-soft);
+}
+
+body.woocommerce-cart .woocommerce-cart-form div.quantity .qty {
+    top: 0px;
+    width: 46px;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-left: 2px solid #d4d3c7;
+    border-right: 2px solid #d4d3c7;
+    border-radius: 0;
+    background: #fff;
+    color: #111;
+    font-size: 18px;
+    line-height: 1;
+    font-weight: 700;
+    text-align: center;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+body.woocommerce-cart .woocommerce-cart-form div.quantity .qty::-webkit-inner-spin-button,
+body.woocommerce-cart .woocommerce-cart-form div.quantity .qty::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Cart updates automatically when quantity changes - the manual button is not needed. */
+body.woocommerce-cart .woocommerce-cart-form button[name="update_cart"] {
+    display: none !important;
+}
+
+body.woocommerce-cart .woocommerce-cart-form div.quantity .minus:disabled,
+body.woocommerce-cart .woocommerce-cart-form div.quantity .plus:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+/* ==========================================================================
+   Cart table: simple header band, round thumbnails, trash icon in last column
+   ========================================================================== */
+body.woocommerce-cart .woocommerce-cart-form table.cart thead th {
+    background: var(--md-cream);
+    color: var(--md-ink);
+    font-weight: 700;
+}
+
+body.woocommerce-cart .woocommerce-cart-form table.cart td.product-thumbnail {
+    width: 96px;
+    padding-right: 0;
+}
+
+body.woocommerce-cart .woocommerce-cart-form table.cart td.product-thumbnail img {
+    display: block;
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+body.woocommerce-cart .woocommerce-cart-form table.cart td.product-remove,
+body.woocommerce-cart .woocommerce-cart-form table.cart th.product-remove {
+    width: 70px;
+    text-align: center;
+}
+
+body.woocommerce-cart .woocommerce-cart-form table.cart td.product-remove>a.remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin: 0 auto;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--md-olive);
+    font-size: 0;
+    line-height: 1;
+    transition: background-color .2s ease, color .2s ease;
+}
+
+body.woocommerce-cart .woocommerce-cart-form table.cart td.product-remove>a.remove:hover,
+body.woocommerce-cart .woocommerce-cart-form table.cart td.product-remove>a.remove:focus {
+    background: #fbe4e2 !important;
+    color: var(--md-olive) !important;
+}
+
+body.woocommerce-cart .woocommerce-cart-form table.cart td.product-remove>a.remove .manoush-trash {
+    display: block;
+}
+
+@media (max-width: 767px) {
+
+    /* WooCommerce's stacked mobile layout: keep the delete icon tidy. */
+    body.woocommerce-cart .woocommerce-cart-form table.cart td.product-remove {
+        width: auto;
+        text-align: right;
+    }
+}
+
+/* ==================================================================
+ * Mini-cart refinements: compact rows, light green hover, trash icon, button pair
+ * ================================================================== */
+body[class] .cart-icon-area .woocommerce-mini-cart-item {
+    grid-template-columns: 46px minmax(0, 1fr) 30px;
+    column-gap: 10px;
+    row-gap: 0;
+    min-height: 0;
+    padding: 8px 8px 8px 6px;
+    border-radius: 10px;
+    transition: background-color .18s var(--md-ease);
+}
+
+body[class] .cart-icon-area .woocommerce-mini-cart-item:hover {
+    background: var(--md-olive-soft);
+}
+
+body[class] .cart-icon-area .woocommerce-mini-cart-item>a:not(.remove) {
+    font-size: 14px;
+}
+
+body[class] .cart-icon-area .woocommerce-mini-cart-item img {
+    width: 46px !important;
+    height: 46px !important;
+    border-radius: 8px;
+}
+
+body[class] .cart-icon-area .woocommerce-mini-cart-item .quantity {
+    font-size: 13px;
+}
+
+/* Trash icon instead of the "x" */
+body[class] .cart-icon-area .woocommerce-mini-cart-item a.remove {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    font-size: 0;
+    color: var(--md-olive) !important;
+}
+
+body[class] .cart-icon-area .woocommerce-mini-cart-item a.remove .manoush-trash {
+    display: block;
+}
+
+html body[class] .cart-icon-area .cart-icon-products .woocommerce-mini-cart-item a.remove:hover,
+html body[class] .cart-icon-area .cart-icon-products .woocommerce-mini-cart-item a.remove:focus {
+    background: rgba(0, 0, 0, .06) !important;
+    color: var(--md-olive) !important;
+}
+
+html body[class] .cart-icon-area .cart-icon-products .woocommerce-mini-cart-item a.remove:hover .manoush-trash,
+html body[class] .cart-icon-area .cart-icon-products .woocommerce-mini-cart-item a.remove:focus .manoush-trash {
+    stroke: var(--md-olive);
+}
+
+/* Mini-cart subtotal: push the amount to the right */
+body[class] .cart-icon-area .woocommerce-mini-cart__total span.woocommerce-Price-amount.amount {
+    margin-left: auto;
+}
+
+/* ==================================================================
+ * Top bar, 768px - 1024px
+ * One tidy row: even side gutters, the store picker shrinks (with "...") instead of
+ * pushing the right-hand group, and the right-hand group never wraps. The active
+ * Pickup / Delivery pill is no longer scaled, which made it stick out of the switch.
+ * ================================================================== */
+@media (min-width: 768px) and (max-width: 1024px) {
+    body[class] .topbar-style-1.trheader .header-top-bar {
+        padding: 10px 20px;
+        margin: 0;
+    }
+
+    body[class] .header-top-bar>.container {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    body[class] .header-top-bar .top-bar-wrap {
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    body[class] .header-top-bar .tophead-left {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    body[class] .header-top-bar .wqms-store-dropdown {
+        max-width: 100%;
+    }
+
+    body[class] .header-top-bar .wqms-store-dropdown__trigger {
+        max-width: 100%;
+        padding: 0.3rem 0.5rem;
+        font-size: 14px;
+    }
+
+    body[class] .header-top-bar .wqms-store-dropdown__label {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    body[class] .header-top-bar .wqms-store-dropdown__value {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    body[class] .header-top-bar .tophead-right {
+        flex: 0 0 auto;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 10px;
+    }
+
+    body[class] .header-top-bar .wqms-mode-switch__option {
+        white-space: nowrap;
+    }
+
+    body[class] .header-top-bar .wqms-mode-switch__option.is-active,
+    body[class] .header-top-bar .wqms-mode-switch__option.is-active:hover {
+        transform: none;
+    }
+
+    body[class] .header-top-bar ul.tophead-social {
+        flex: 0 0 auto;
+        margin: 0 !important;
+        gap: 10px;
+    }
+
+    /* Same height for the Pickup / Delivery switch and the account button */
+    body[class] .header-top-bar .wqms-mode-switch {
+        height: 38px;
+        box-sizing: border-box;
+    }
+
+    body[class] .header-top-bar .wqms-mode-switch__option {
+        min-height: 0;
+        height: 100%;
+        padding-top: 0;
+        padding-bottom: 0;
+    }
+
+    body[class] .header-top-bar .wqms-account .wqms-account__toggle {
+        box-sizing: border-box;
+        height: 38px;
+        padding-top: 0;
+        padding-bottom: 0;
+    }
+
+    body[class] .header-top-bar .wqms-account .wqms-account__avatar {
+        width: 28px;
+        height: 28px;
+    }
+}
+
+/* ==================================================================
+ * Product cards (RT Woo Layout, home page): Add to cart + quantity stepper
+ * Markup: inc/card-cart.php. The stepper stays hidden until the product is in the cart.
+ * ================================================================== */
+body[class] .food-box .item-content .mcc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding-top: 8px;
+    justify-content: space-between;
+}
+
+body[class] .mcc-actions .mcc-add {
+    display: inline-flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
+    height: 30px;
+    margin: 0;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--md-olive);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    line-height: 1;
+    text-decoration: none;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .2s ease, opacity .2s ease;
+}
+
+body[class] .mcc-actions .mcc-add:hover,
+body[class] .mcc-actions .mcc-add:focus-visible {
+    background: var(--md-olive-dark);
+    color: #fff;
+}
+
+body[class] .mcc-actions .mcc-add--off {
+    background: #d9d6c9;
+    color: var(--md-muted);
+    cursor: default;
+}
+
+body[class] .mcc-actions .mcc-icon {
+    flex: 0 0 auto;
+    width: 15px;
+    height: 15px;
+}
+
+/* Quantity stepper: [ - | 1 | + ] */
+body[class] .mcc-actions .mcc-qty {
+    display: inline-flex;
+    align-items: stretch;
+    height: 30px;
+    border: 1.5px solid var(--md-olive);
+    border-radius: 8px;
+    background: #faf8f1;
+    overflow: hidden;
+}
+
+body[class] .mcc-actions .mcc-qty[hidden] {
+    display: none;
+}
+
+body[class] .mcc-actions .mcc-minus,
+body[class] .mcc-actions .mcc-plus {
+    width: 24px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #111;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color .2s ease;
+}
+
+body[class] .mcc-actions .mcc-minus:hover,
+body[class] .mcc-actions .mcc-plus:hover {
+    background: var(--md-olive-soft);
+}
+
+body[class] .mcc-actions .mcc-input {
+    width: 30px;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-left: 1.5px solid #d4d3c7;
+    border-right: 1.5px solid #d4d3c7;
+    border-radius: 0;
+    background: transparent;
+    color: #111;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    box-shadow: none;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+body[class] .mcc-actions .mcc-input::-webkit-inner-spin-button,
+body[class] .mcc-actions .mcc-input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Request running: buttons are locked for a moment */
+body[class] .mcc-actions.is-busy .mcc-add,
+body[class] .mcc-actions.is-busy .mcc-qty {
+    opacity: .6;
+    pointer-events: none;
+}
+
+body[class] .mcc-actions .mcc-msg {
+    flex: 1 0 100%;
+    margin: 0;
+    padding: 0;
+    color: #8a2c20;
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+body[class] .mcc-actions .mcc-msg[hidden] {
+    display: none;
+}
+
+/* Narrow cards: keep button and stepper on one row, slightly smaller still */
+@media (max-width: 767px) {
+    body[class] .mcc-actions .mcc-add {
+        height: 32px;
+        padding: 0 8px;
+        font-size: 11px;
+    }
+
+    body[class] .mcc-actions .mcc-qty {
+        height: 32px;
+    }
+
+    body[class] .mcc-actions .mcc-minus,
+    body[class] .mcc-actions .mcc-plus {
+        width: 22px;
+    }
+
+    body[class] .mcc-actions .mcc-input {
+        width: 28px;
+    }
+}
+
+/* Product cards: push the meta (price) block to the bottom of the card */
+body[class] .panpie-style-style5 .food-box .item-content .entry-meta {
+    margin-top: auto !important;
+    /* padding-top: 6px; */
+}
+
+/* Menu page cards (shop-layout-4): even spacing around title, price and the add-to-cart row */
+body[class] .shop-layout-4 .food-box .item-content .entry-meta {
+    margin: auto 0 0 !important;
+    padding: 0;
+}
+
+body[class] .shop-layout-4 .food-box .item-content .mcc-actions {
+    width: 100%;
+    gap: 8px;
+    margin: 6px 0 0;
+    padding: 10px 0 0 0;
+}
+
+body[class] .shop-layout-4 .food-box .item-content .mcc-actions .mcc-msg {
+    flex: 1 0 100%;
+}
+
+/* The label is never cut: the button keeps its full width, and when the card is too
+   narrow for both, the quantity box drops to its own row below it. */
+body[class] .shop-layout-4 .food-box .item-content .mcc-actions .mcc-add {
+    flex: 1 0 auto;
+    padding: 0 12px;
+    overflow: visible;
+}
+
+body[class] .shop-layout-4 .food-box .item-content .mcc-actions .mcc-qty .mcc-input {
+    flex: 1 1 auto;
+    min-width: 30px;
+    width: auto;
+}
+
+body[class] .shop-layout-4 .food-box .item-content .mcc-actions .mcc-qty .mcc-minus,
+body[class] .shop-layout-4 .food-box .item-content .mcc-actions .mcc-qty .mcc-plus {
+    flex: 0 0 auto;
+    width: 36px;
+}
+
+/* Menu page cards: one row. The button shows only the cart icon (there is no room for the text);
+   the quantity box takes the rest of the row. */
+/* body[class] .shop-layout-4 .food-box .item-content .mcc-actions {
+    flex-wrap: nowrap;
+    align-items: center;
+} */
+
+body[class] .shop-layout-4 .food-box .item-content .mcc-actions .mcc-msg {
+    flex: 1 0 100%;
+}
+
+body[class] .shop-layout-4 .food-box .item-content .mcc-actions .mcc-add:not(.mcc-add--off) {
+    flex: 0 0 auto;
+    width: 48px;
+    padding: 0;
+}
+
+body[class] .shop-layout-4 .food-box .item-content .mcc-actions .mcc-add:not(.mcc-add--off) span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+body[class] .shop-layout-4 .food-box .item-content .mcc-actions .mcc-add.is-added {
+    background: var(--md-olive-dark);
+}
+
+body[class] .shop-layout-4 .food-box .item-content .mcc-actions .mcc-qty {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+
+/* Menu page cards: compact quantity box (does not stretch across the row) */
+body[class] .shop-layout-4 .food-box .item-content .mcc-actions .mcc-qty {
+    flex: 0 0 auto;
+    width: 104px;
+    min-width: 0;
+}
+
+body[class] .shop-layout-4 .food-box .item-content .mcc-actions .mcc-qty .mcc-minus,
+body[class] .shop-layout-4 .food-box .item-content .mcc-actions .mcc-qty .mcc-plus {
+    width: 30px;
+}
+
+.shop-layout-4 .food-box .item-content .entry-meta .item-price {
+    padding: 0;
+}
+
+/* Menu page cards: text-only "Add to cart" button (no icon), compact quantity box, one row */
+body[class] .shop-layout-4 .food-box .item-content .mcc-actions {
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+body[class] .shop-layout-4 .food-box .item-content .mcc-actions .mcc-add:not(.mcc-add--off) {
+    flex: 1 0 auto;
+    width: auto;
+    padding: 0 10px;
+    font-size: 11px;
+    letter-spacing: .02em;
+}
+
+body[class] .shop-layout-4 .food-box .item-content .mcc-actions .mcc-add:not(.mcc-add--off) .mcc-icon {
+    display: none;
+}
+
+body[class] .shop-layout-4 .food-box .item-content .mcc-actions .mcc-add:not(.mcc-add--off) span {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+}
+
+body[class] .shop-layout-4 .food-box .item-content .mcc-actions .mcc-qty {
+    width: 84px;
+}
+
+body[class] .shop-layout-4 .food-box .item-content .mcc-actions .mcc-qty .mcc-minus,
+body[class] .shop-layout-4 .food-box .item-content .mcc-actions .mcc-qty .mcc-plus {
+    width: 26px;
+}
+
+/* Single product page: "added to your cart" notice with one clean outline
+   (WooCommerce's 3px top border, the theme's border and any wrapper decoration were stacking and getting clipped). */
+body[class].single-product .woocommerce-notices-wrapper {
+    margin: 0 0 20px;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    box-shadow: none;
+    background: none;
+    overflow: visible;
+}
+
+body[class].single-product .woocommerce-notices-wrapper .woocommerce-message,
+body[class].single-product .woocommerce-notices-wrapper .woocommerce-info,
+body[class].single-product .woocommerce-message,
+body[class].single-product .woocommerce-info {
+    margin: 0 0 12px;
+    padding: 12px 14px 12px 40px;
+    border: 1px solid #7a7d36 !important;
+    border-radius: 10px;
+    outline: 0;
+    box-shadow: none;
+    background: #f5f5ea;
+    overflow: visible;
+}
+
+body[class].single-product .woocommerce-message::after,
+body[class].single-product .woocommerce-info::after {
+    display: none;
+}
+
+
+/* Related products: more room above the title, a calmer card (grid gap is set in woocommerce/single-product/related.php) */
+body[class] .woo-related .food-box {
+    padding: 10px 10px 14px;
+}
+
+body[class] .woo-related .food-box .item-content {
+    gap: 8px;
+    padding: 18px 6px 4px !important;
+}
+
+body[class] .woo-related .food-box .item-title {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.3;
+}
+
+body[class] .woo-related .food-box .item-content .woocommerce-Price-amount {
+    font-size: 18px;
+}
+
+body[class] .woo-related .food-box .item-content .mcc-actions {
+    margin-top: 8px;
+}
+
+/* The card gap is now 14px, so the clipping box needs less side room. */
+body[class] .woo-related .owl-stage-outer {
+    padding: 12px 12px 36px;
+    margin: -12px -12px -36px;
+}
+
+
+/* ==========================================================================
+   Single product page: reference design
+   notice bar, photo left / details right, title, olive price, category,
+   ingredients, allergen box, quantity + Add to Cart on one row
+   ========================================================================== */
+
+/* Notice bar: soft green, check icon, dark "View cart" pill */
+body[class].single-product .woocommerce-message {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 28px;
+    padding: 12px 16px 12px 52px;
+    border: 1px solid rgba(98, 101, 43, .28) !important;
+    border-radius: 12px;
+    background: #eef0e1;
+    color: #111;
+    font-size: 16px;
+    line-height: 1.35;
+}
+
+body[class].single-product .woocommerce-message::before {
+    left: 16px;
+    color: var(--md-olive) !important;
+    font-size: 20px;
+}
+
+body[class].single-product .woocommerce-message a.button.wc-forward {
+    order: 2;
+    margin-left: auto;
+    padding: 12px 22px;
+    border-radius: 999px;
+    background: var(--md-olive-dark);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .03em;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+body[class].single-product .woocommerce-message a.button.wc-forward:hover {
+    background: var(--md-olive);
+    color: #fff;
+}
+
+/* Photo: rounded cream tile */
+body[class].single-product div.product div.images .woocommerce-product-gallery__image,
+body[class].single-product div.product div.images .woocommerce-product-gallery__image:first-child {
+    border-radius: 20px;
+}
+
+body[class].single-product .woocommerce-product-gallery__image img {
+    border-radius: 20px;
+}
+
+/* Details column */
+body[class].single-product div.product div.summary {
+    padding-left: 24px;
+}
+
+body[class].single-product div.product .summary .product_title {
+    margin: 0 0 14px;
+    font-size: clamp(30px, 3.6vw, 48px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -.02em;
+    color: #111;
+}
+
+body[class].single-product div.product .summary .price {
+    margin: 0 0 18px;
+    font-size: clamp(26px, 2.6vw, 36px);
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--md-olive);
+}
+
+body[class].single-product div.product .summary .product_meta {
+    margin: 0 0 14px;
+    color: #4a4a4a;
+    font-size: 18px;
+}
+
+body[class].single-product div.product .summary .product_meta .posted_in a {
+    color: var(--md-olive);
+    font-weight: 700;
+}
+
+body[class].single-product div.product .summary .wqms-product-ingredients {
+    margin: 0 0 18px;
+    color: #111;
+    font-size: 18px;
+    line-height: 1.45;
+}
+
+body[class].single-product div.product .summary .wqms-product-ingredients strong {
+    font-weight: 500;
+}
+
+/* Allergen box: .wqms-product-disclaimer in style.css (label colour below) */
+body[class].single-product div.product .summary .wqms-product-disclaimer strong {
+    color: var(--md-olive);
+    font-weight: 800;
+}
+
+/* Quantity left, button right, same height */
+body.single-product.woocommerce div.product form.cart:not(.variations_form):not(.grouped_form) {
+    gap: 20px;
+}
+
+body.single-product.woocommerce div.product form.cart div.quantity,
+body.single-product.woocommerce div.product form.cart .single_add_to_cart_button {
+    height: 52px;
+}
+
+body.single-product.woocommerce div.product form.cart .single_add_to_cart_button {
+    padding: 0 30px 0 56px;
+}
+
+/*
+Table design
+*/
+table.wqms-catering__table {
+    margin: 0px;
+}
+
+@media (max-width: 767px) {
+    body[class].single-product div.product div.summary {
+        padding-left: 0;
+        margin-top: 20px;
+    }
+
+    body[class].single-product .woocommerce-message {
+        flex-wrap: wrap;
+        font-size: 15px;
+    }
+}
+
+
+/* Related products: larger title, bold price, tighter spacing between title, price and the button row */
+body[class] .woo-related .food-box .item-content {
+    gap: 2px;
+}
+
+body[class] .woo-related .food-box .item-title {
+    font-size: 19px;
+    line-height: 1.25;
+}
+
+body[class] .woo-related .food-box .item-content .entry-meta {
+    margin: 0 !important;
+}
+
+body[class] .woo-related .food-box .item-content .woocommerce-Price-amount {
+    font-size: 19px;
+    font-weight: 800;
+}
+
+body[class] .woo-related .food-box .item-content .mcc-actions {
+    margin-top: 6px;
+}
+
+
+/* ==========================================================================
+   Single product: "Additional information" (and other tabs) as accordion cards
+   Markup: parent product-tab-accordian.php (.card > .card-header > a.card-link, .card-body)
+   ========================================================================== */
+body[class] .single-product-tab-accordion .card {
+    margin: 0 0 16px;
+    border: 1px solid #dcdad0;
+    border-radius: 16px;
+    background: #fff;
+    overflow: hidden;
+}
+
+body[class] .single-product-tab-accordion .card-header {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: #ecede0;
+}
+
+body[class] .single-product-tab-accordion .card-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 24px;
+    color: #2d2f0e;
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.2;
+    text-decoration: none;
+}
+
+/* Info icon */
+body[class] .single-product-tab-accordion .card-link::before {
+    content: "";
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-5'/%3E%3Cpath d='M12 8h.01'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-5'/%3E%3Cpath d='M12 8h.01'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Chevron: up when open, down when collapsed */
+body[class] .single-product-tab-accordion .card-link::after {
+    content: "";
+    margin-left: auto;
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 15l-6-6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 15l-6-6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+    transition: transform .2s ease;
+}
+
+body[class] .single-product-tab-accordion .card-link.collapsed::after {
+    transform: rotate(180deg);
+}
+
+body[class] .single-product-tab-accordion .card-body {
+    padding: 22px 24px 24px;
+}
+
+/* The tab repeats its own title inside the body: the header already shows it */
+body[class] .single-product-tab-accordion .card-body > h2:first-child {
+    display: none;
+}
+
+/* Attributes table: label cell + value cell inside one rounded box */
+body[class] .single-product-tab-accordion table.shop_attributes {
+    width: 100%;
+    margin: 0;
+    border: 1px solid #dcdad0;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+body[class] .single-product-tab-accordion table.shop_attributes th,
+body[class] .single-product-tab-accordion table.shop_attributes td {
+    padding: 16px 24px;
+    border: 0;
+    border-top: 1px solid #dcdad0;
+    background: #fff;
+    color: #111;
+    font-size: 18px;
+    font-style: normal;
+    line-height: 1.4;
+    text-align: left;
+    vertical-align: middle;
+}
+
+body[class] .single-product-tab-accordion table.shop_attributes tr:first-child th,
+body[class] .single-product-tab-accordion table.shop_attributes tr:first-child td {
+    border-top: 0;
+}
+
+body[class] .single-product-tab-accordion table.shop_attributes th {
+    width: 220px;
+    border-right: 1px solid #dcdad0;
+    background: #f4f4ea;
+    font-weight: 800;
+}
+
+body[class] .single-product-tab-accordion table.shop_attributes td p {
+    margin: 0;
+    padding: 0;
+}
+
+body[class] .single-product-tab-accordion table.shop_attributes td a {
+    color: inherit;
+}
+
+@media (max-width: 575px) {
+    body[class] .single-product-tab-accordion .card-link {
+        padding: 14px 16px;
+        font-size: 18px;
+    }
+
+    body[class] .single-product-tab-accordion .card-body {
+        padding: 16px;
+    }
+
+    body[class] .single-product-tab-accordion table.shop_attributes th {
+        width: 110px;
+    }
+
+    body[class] .single-product-tab-accordion table.shop_attributes th,
+    body[class] .single-product-tab-accordion table.shop_attributes td {
+        padding: 12px 14px;
+        font-size: 16px;
+    }
+}

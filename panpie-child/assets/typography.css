@@ -1,0 +1,39 @@
+/* Site-wide typography: Barlow for headings, Inter for body text.
+   Loaded after the parent theme, Elementor and plugin styles. Icon fonts
+   (Font Awesome, eicons, etc.) are deliberately not targeted. */
+
+:root {
+	--manoush-font-heading: 'Barlow', sans-serif;
+	--manoush-font-body: 'Inter', sans-serif;
+}
+
+/* Elementor global fonts (kit variables) */
+body[class*="elementor-kit-"],
+[class*="elementor-kit-"] {
+	--e-global-typography-primary-font-family: 'Barlow';
+	--e-global-typography-secondary-font-family: 'Barlow';
+	--e-global-typography-text-font-family: 'Inter';
+	--e-global-typography-accent-font-family: 'Inter';
+}
+
+/* Body text */
+body,
+p, li, td, th, dd, dt, blockquote, address, figcaption, label, legend,
+input, textarea, select, option, button,
+.woocommerce, .woocommerce-page,
+.select2-container, .select2-results__option,
+.elementor-widget-text-editor, .elementor-widget-container {
+	font-family: var(--manoush-font-body);
+}
+
+/* Headings */
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6,
+.entry-title, .page-title, .widget-title, .section-title,
+.elementor-heading-title,
+.woocommerce-loop-product__title,
+.woocommerce div.product .product_title,
+.woocommerce-Tabs-panel h2,
+.cart_totals h2, .cross-sells h2, .related.products > h2 {
+	font-family: var(--manoush-font-heading);
+}

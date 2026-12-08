@@ -1,0 +1,122 @@
+/*
+ * Checkout loader: the site logo flips instead of WooCommerce's grey spinner.
+ *
+ * WooCommerce darkens ("blocks") the checkout with a .blockUI.blockOverlay while it
+ *   - places the order   (overlay is a direct child of form.checkout), and
+ *   - refreshes totals or payment methods (overlays on the order review and payment boxes).
+ * Both get the flipping logo. Placing the order also gets a full-screen veil and a short message, because the
+ * form is tall and its centre can be off-screen.
+ *
+ * The logo URL and the message come from inc/checkout.php as custom properties:
+ *   --manoush-loader-logo: url(...)   --manoush-loader-text: "..."
+ * Loaded only on the checkout page.
+ */
+
+body.woocommerce-checkout {
+	--manoush-loader-size: 48px;
+	--manoush-loader-ink: #4b4e20;
+}
+
+/* ---------- The veil ---------- */
+
+/* Placing the order: cover the whole screen, whatever the scroll position. */
+body.woocommerce-checkout form.checkout > .blockUI.blockOverlay {
+	position: fixed !important;
+	top: 0 !important;
+	right: 0 !important;
+	bottom: 0 !important;
+	left: 0 !important;
+	width: auto !important;
+	height: auto !important;
+	z-index: 100000 !important;
+	background: rgba(253, 251, 246, 0.9) !important;
+	opacity: 1 !important;
+	cursor: wait !important;
+}
+
+/* Refreshing totals or payment methods: a soft veil over just that box. */
+body.woocommerce-checkout .blockUI.blockOverlay {
+	background: rgba(253, 251, 246, 0.82) !important;
+	opacity: 1 !important;
+	border-radius: inherit;
+}
+
+/* ---------- The flipping logo ---------- */
+
+body.woocommerce-checkout .blockUI.blockOverlay::before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: var(--manoush-loader-size);
+	height: var(--manoush-loader-size);
+	margin: calc(var(--manoush-loader-size) / -2) 0 0 calc(var(--manoush-loader-size) / -2);
+	font-size: inherit;
+	background: var(--manoush-loader-logo, none) center / contain no-repeat;
+	animation: manoush-logo-flip 1.6s ease-in-out infinite;
+	transform-origin: 50% 50%;
+	will-change: transform;
+}
+
+body.woocommerce-checkout form.checkout > .blockUI.blockOverlay::before {
+	--manoush-loader-size: 96px;
+	margin-top: calc(var(--manoush-loader-size) / -2 - 14px);
+}
+
+/* The message under the logo (placing the order only). */
+body.woocommerce-checkout form.checkout > .blockUI.blockOverlay::after {
+	content: var(--manoush-loader-text, "");
+	position: absolute;
+	top: 50%;
+	left: 0;
+	right: 0;
+	margin-top: 46px;
+	padding: 0 20px;
+	text-align: center;
+	font-family: Barlow, sans-serif;
+	font-size: 20px;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	color: var(--manoush-loader-ink);
+}
+
+/* One full turn, then a short rest: reads as a coin flip, not a spinner. */
+@keyframes manoush-logo-flip {
+	0% {
+		transform: perspective(500px) rotateY(0deg);
+	}
+
+	65%,
+	100% {
+		transform: perspective(500px) rotateY(360deg);
+	}
+}
+
+/* People who ask for less motion get a gentle pulse instead of a flip. */
+@media (prefers-reduced-motion: reduce) {
+	body.woocommerce-checkout .blockUI.blockOverlay::before {
+		animation: manoush-logo-pulse 1.6s ease-in-out infinite;
+	}
+
+	@keyframes manoush-logo-pulse {
+		0%,
+		100% {
+			opacity: 0.45;
+		}
+
+		50% {
+			opacity: 1;
+		}
+	}
+}
+
+@media (max-width: 600px) {
+	body.woocommerce-checkout form.checkout > .blockUI.blockOverlay::before {
+		--manoush-loader-size: 80px;
+	}
+
+	body.woocommerce-checkout form.checkout > .blockUI.blockOverlay::after {
+		font-size: 17px;
+	}
+}

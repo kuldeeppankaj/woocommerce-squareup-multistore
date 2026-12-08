@@ -1,0 +1,541 @@
+/*
+ * Manoush & Co — Order Received (thank-you) page.
+ * Loaded only on the Order Received endpoint for pickup orders.
+ */
+
+/* Hide the theme's "Checkout" page title on the Order Received page. */
+body.woocommerce-order-received .entry-title {
+    display: none;
+}
+
+.manoush-thankyou-wrapper {
+    --mt-bg: #F8F7F4;
+    --mt-panel: #F3EFE6;
+    --mt-card: #ffffff;
+    --mt-border: #E6E1D6;
+    --mt-olive: #556B2F;
+    --mt-olive-soft: #E9EDDD;
+    --mt-text: #1b1b18;
+    --mt-muted: #6b6a63;
+
+    background: var(--mt-bg);
+    padding: 50px 20px;
+    color: var(--mt-text);
+    border-radius: 20px;
+}
+
+.manoush-thankyou {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.manoush-thankyou *,
+.manoush-thankyou *::before,
+.manoush-thankyou *::after {
+    box-sizing: border-box;
+}
+
+.manoush-thankyou .manoush-icon {
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+}
+
+/* ---------- Title ---------- */
+
+.manoush-thankyou__title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+.manoush-thankyou__check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    background: var(--mt-olive);
+    color: #fff;
+    font-size: 34px;
+    flex-shrink: 0;
+}
+
+.manoush-thankyou__title h1 {
+    margin: 0 0 4px;
+    font-size: 32px;
+    line-height: 1.2;
+    font-weight: 700;
+    color: var(--mt-text);
+}
+
+.manoush-thankyou__title p {
+    margin: 0;
+    color: var(--mt-muted);
+    font-size: 17px;
+}
+
+/* ---------- Meta row ---------- */
+
+.manoush-thankyou__meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    margin: 0 0 18px;
+    padding: 0;
+    list-style: none;
+    background: var(--mt-card);
+    border: 1px solid var(--mt-border);
+    border-radius: 14px;
+}
+
+.manoush-thankyou__meta li {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    margin: 0;
+    padding: 22px 28px;
+}
+
+.manoush-thankyou__meta li + li {
+    border-left: 1px solid var(--mt-border);
+}
+
+.manoush-thankyou__meta-label {
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--mt-muted);
+}
+
+.manoush-thankyou__meta strong {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--mt-text);
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Status text + progress panel ---------- */
+
+.manoush-thankyou__status {
+    margin-bottom: 18px;
+    padding: 28px 24px 30px;
+    border-radius: 18px;
+    background: var(--mt-card);
+    border: 1px solid var(--mt-border);
+}
+
+.manoush-timer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    margin-bottom: 26px;
+}
+
+.manoush-timer__text {
+    max-width: 440px;
+}
+
+.manoush-timer__eyebrow {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--mt-olive);
+}
+
+.manoush-timer__headline {
+    display: block;
+    margin: 4px 0 6px;
+    font-size: 42px;
+    line-height: 1.1;
+    font-weight: 700;
+    color: var(--mt-text);
+    transition: color 0.4s ease;
+}
+
+.manoush-timer__message {
+    margin: 0;
+    font-size: 17px;
+    color: var(--mt-muted);
+}
+
+/* ---------- Progress steps (horizontal) ---------- */
+
+.manoush-steps {
+    display: flex;
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+}
+
+.manoush-steps__item {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    text-align: center;
+}
+
+/* Connector from this step's icon to the next one. */
+.manoush-steps__item:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 27px;
+    left: 50%;
+    width: 100%;
+    border-top: 2px dashed #cfc9bb;
+    z-index: 0;
+}
+
+.manoush-steps__item.is-done:not(:last-child)::after {
+    border-top: 2px solid var(--mt-olive);
+}
+
+.manoush-steps__icon {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    border: 2px solid var(--mt-border);
+    background: var(--mt-card);
+    color: var(--mt-muted);
+    font-size: 24px;
+}
+
+.manoush-steps__item.is-done .manoush-steps__icon,
+.manoush-steps__item.is-current .manoush-steps__icon {
+    border-color: var(--mt-olive);
+    background: var(--mt-olive);
+    color: #fff;
+}
+
+.manoush-steps__item.is-current .manoush-steps__icon {
+    box-shadow: 0 0 0 6px rgba(85, 107, 47, 0.16);
+}
+
+.manoush-steps__label {
+    font-size: 16px;
+    color: var(--mt-text);
+}
+
+.manoush-steps__item.is-current .manoush-steps__label {
+    font-weight: 700;
+    color: var(--mt-olive);
+}
+
+.manoush-steps__item.is-todo .manoush-steps__label {
+    color: var(--mt-muted);
+}
+
+/* ---------- Cards grid ---------- */
+
+.manoush-thankyou__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.manoush-thankyou__side {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.manoush-card {
+    background: var(--mt-card);
+    border: 1px solid var(--mt-border);
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+/* Extra specificity: style.css restyles every h2 on the Order Received page. */
+.manoush-thankyou .manoush-card .manoush-card__title {
+    margin: 0;
+    text-align: left;
+    padding: 16px 24px;
+    background: var(--mt-panel);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--mt-text);
+}
+
+.manoush-card__body {
+    padding: 20px 24px;
+}
+
+.manoush-card__row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.manoush-card__grow {
+    flex: 1;
+    min-width: 0;
+}
+
+.manoush-card__avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: var(--mt-panel);
+    color: var(--mt-muted);
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+.manoush-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: var(--mt-panel);
+    color: var(--mt-muted);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.manoush-badge--paid {
+    background: var(--mt-olive-soft);
+    color: var(--mt-olive);
+}
+
+.manoush-badge .manoush-icon {
+    font-size: 18px;
+}
+
+.manoush-contact {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    min-width: 0;
+}
+
+.manoush-contact li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 6px;
+    overflow-wrap: anywhere;
+}
+
+.manoush-contact li:last-child {
+    margin-bottom: 0;
+}
+
+.manoush-contact .manoush-icon {
+    font-size: 17px;
+    color: var(--mt-muted);
+}
+
+/* ---------- Order items table ---------- */
+
+.manoush-items {
+    width: 100%;
+    margin: 0;
+    border: 0;
+    border-collapse: collapse;
+}
+
+.manoush-items th,
+.manoush-items td {
+    padding: 14px 0;
+    border: 0;
+    border-bottom: 1px solid var(--mt-border);
+    background: none;
+    text-align: left;
+    font-size: 16px;
+    color: var(--mt-text);
+}
+
+.manoush-items thead th {
+    padding-top: 0;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--mt-muted);
+}
+
+.manoush-items th:last-child,
+.manoush-items td:last-child {
+    text-align: right;
+}
+
+.manoush-items tfoot th {
+    font-weight: 400;
+}
+
+.manoush-items tfoot tr:last-child th,
+.manoush-items tfoot tr:last-child td {
+    border-bottom: 0;
+}
+
+.manoush-items__row--order_total th,
+.manoush-items__row--order_total td {
+    font-weight: 700;
+}
+
+.manoush-items__row--order_total td {
+    color: var(--mt-olive);
+    font-size: 18px;
+}
+
+.manoush-items__qty {
+    margin-left: 4px;
+    color: var(--mt-muted);
+}
+
+.manoush-items .wc-item-meta {
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+    color: var(--mt-muted);
+}
+
+.manoush-items .wc-item-meta li,
+.manoush-items .wc-item-meta p {
+    display: inline;
+    margin: 0;
+}
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 900px) {
+    .manoush-thankyou__meta {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .manoush-thankyou__meta li {
+        padding: 16px 20px;
+    }
+
+    .manoush-thankyou__meta li + li {
+        border-left: 0;
+    }
+
+    .manoush-thankyou__meta li:nth-child(even) {
+        border-left: 1px solid var(--mt-border);
+    }
+
+    .manoush-thankyou__meta li:nth-child(n + 3) {
+        border-top: 1px solid var(--mt-border);
+    }
+
+    .manoush-thankyou__grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 720px) {
+    .manoush-thankyou-wrapper {
+        padding: 24px 16px 40px;
+    }
+
+    .manoush-thankyou__title {
+        flex-direction: column;
+        gap: 12px;
+        text-align: center;
+    }
+
+    .manoush-thankyou__title h1 {
+        font-size: 26px;
+    }
+
+    .manoush-thankyou__title p {
+        font-size: 16px;
+    }
+
+    .manoush-timer__headline {
+        font-size: 34px;
+    }
+
+    /* Progress bar turns vertical. */
+    .manoush-steps {
+        flex-direction: column;
+        max-width: 320px;
+        margin: 0 auto;
+    }
+
+    .manoush-steps__item {
+        flex-direction: row;
+        gap: 16px;
+        padding-bottom: 26px;
+        text-align: left;
+    }
+
+    .manoush-steps__item:last-child {
+        padding-bottom: 0;
+    }
+
+    .manoush-steps__icon {
+        width: 44px;
+        height: 44px;
+        font-size: 20px;
+    }
+
+    .manoush-steps__item:not(:last-child)::after {
+        top: 22px;
+        left: 21px;
+        width: 0;
+        height: 100%;
+        border-top: 0;
+        border-left: 2px dashed #cfc9bb;
+    }
+
+    .manoush-steps__item.is-done:not(:last-child)::after {
+        border-top: 0;
+        border-left: 2px solid var(--mt-olive);
+    }
+}
+
+@media (max-width: 420px) {
+    .manoush-thankyou__meta {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .manoush-thankyou__meta li:nth-child(even) {
+        border-left: 0;
+    }
+
+    .manoush-thankyou__meta li + li {
+        border-top: 1px solid var(--mt-border);
+    }
+
+    .manoush-card__title,
+    .manoush-card__body {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+
+    .manoush-card__row {
+        flex-wrap: wrap;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .manoush-timer__headline {
+        transition: none;
+    }
+}

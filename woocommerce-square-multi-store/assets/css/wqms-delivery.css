@@ -1,0 +1,363 @@
+/**
+ * Pickup / delivery switch and the delivery buttons.
+ *
+ * Colours are custom properties on the component roots, so a theme can
+ * override them without touching this file.
+ *
+ * @package WooCommerce_Square_Multi_Store
+ */
+
+/* ---------------------------------------------------------------------------
+ * The mode switch
+ * ------------------------------------------------------------------------ */
+
+.wqms-mode-switch {
+	--wqms-switch-bg: #edeef1;
+	--wqms-switch-active-bg: #0f3ca0;
+	--wqms-switch-active-fg: #ffffff;
+	--wqms-switch-fg: #1f2937;
+
+	display: inline-flex;
+	align-items: stretch;
+	padding: 0;
+	border-radius: 999px;
+	background: var(--wqms-switch-bg);
+	box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+	max-width: 100%;
+}
+
+.wqms-mode-switch__option {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	flex: 1 1 50%;
+	min-height: 34px;
+	margin: 0;
+	padding: 0 1em;
+	border: 0;
+	border-radius: 999px;
+	background: transparent;
+	color: var(--wqms-switch-fg);
+	font: inherit;
+	font-weight: 500;
+	line-height: 1.2;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background-color 0.2s ease, color 0.2s ease;
+	-webkit-appearance: none;
+	appearance: none;
+	font-size: 14px;
+}
+
+.wqms-mode-switch__option:hover {
+	background: rgba(15, 60, 160, 0.08);
+}
+
+.wqms-mode-switch__option.is-active,
+.wqms-mode-switch__option.is-active:hover {
+	background: #62652b;
+	color: var(--wqms-switch-active-fg);
+}
+
+.wqms-mode-switch__option:focus-visible {
+	outline: 2px solid var(--wqms-switch-active-bg);
+	outline-offset: 2px;
+}
+
+.wqms-mode-switch .wqms-icon {
+	width: 1.35em;
+	height: 1.35em;
+	flex: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * The delivery buttons
+ *
+ * Present in both modes and revealed by the body class, so switching needs no
+ * reload and the markup stays identical for a page cache.
+ * ------------------------------------------------------------------------ */
+
+.wqms-delivery {
+	--wqms-ubereats: #06c167;
+	--wqms-ubereats-hover: #05a257;
+	--wqms-doordash: #ff3008;
+	--wqms-doordash-hover: #db2605;
+
+	display: none;
+	flex-direction: row;
+	gap: 0.5rem;
+	width: 100%;
+	margin: 1rem 0 0;
+}
+
+body.wqms-mode-delivery .wqms-delivery {
+	display: flex;
+}
+
+.wqms-delivery__button {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	/* min-height: 64px; */
+	padding: 10px 20px;
+	border-radius: 50px;
+	color: #fff;
+	font-weight: 700;
+	line-height: 1.2;
+	text-decoration: none;
+	transition: background-color 0.2s ease;
+}
+
+.wqms-delivery__button:hover,
+.wqms-delivery__button:focus {
+	color: #fff;
+	text-decoration: none;
+}
+
+.wqms-delivery__button:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 3px;
+}
+
+.wqms-delivery__button--ubereats {
+	background: var(--wqms-ubereats);
+}
+
+.wqms-delivery__button--ubereats:hover {
+	background: var(--wqms-ubereats-hover);
+}
+
+.wqms-delivery__button--doordash {
+	background: var(--wqms-doordash);
+}
+
+.wqms-delivery__button--doordash:hover {
+	background: var(--wqms-doordash-hover);
+}
+
+.wqms-delivery__brand {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	flex: none;
+}
+
+.wqms-delivery__mark {
+	width: 2rem;
+	height: 1.5rem;
+	flex: none;
+	color: #fff;
+}
+
+.wqms-delivery__wordmark {
+	display: inline-flex;
+	font-weight: 800;
+	letter-spacing: 0.02em;
+}
+
+.wqms-delivery__wordmark--ubereats {
+	flex-direction: column;
+	align-items: flex-start;
+	line-height: 1;
+	font-size: 1.05em;
+}
+
+.wqms-delivery__word--uber {
+	color: #fff;
+}
+
+/* The Eats half of the lockup is black on the green, as in the brand mark. */
+.wqms-delivery__word--eats {
+	color: #000;
+}
+
+.wqms-delivery__wordmark--doordash {
+	font-size: 0.95em;
+	letter-spacing: 0.08em;
+}
+
+.wqms-delivery__divider {
+	width: 1px;
+	align-self: stretch;
+	margin: 0.35rem 0;
+	background: rgba(255, 255, 255, 0.45);
+	flex: none;
+}
+
+.wqms-delivery__label {
+	flex: 1 1 auto;
+	text-align: left;
+	padding-left: 5px;
+}
+
+.wqms-delivery .wqms-icon--external {
+	width: 1.3em;
+	height: 1.3em;
+	flex: none;
+}
+
+.wqms-delivery__empty {
+	margin: 0;
+	font-size: 0.9em;
+	opacity: 0.75;
+}
+
+/* ---------------------------------------------------------------------------
+ * Compact variant, for the shop grid
+ *
+ * Same links, same behaviour, same brand colours -- only the wordmark and the
+ * generous padding are dropped, because a product card has neither the width
+ * nor the height for the full button.
+ * ------------------------------------------------------------------------ */
+
+.wqms-delivery--compact {
+	gap: 0.35rem;
+	margin-top: 0.6rem;
+}
+
+.wqms-delivery--compact .wqms-delivery__button {
+	min-height: 40px;
+	gap: 0.5rem;
+	padding: 0.35rem 0.75rem;
+	border-radius: 12px;
+	font-size: 0.85em;
+}
+
+.wqms-delivery--compact .wqms-delivery__divider {
+	display: none;
+}
+
+.wqms-delivery--compact .wqms-delivery__wordmark--doordash,
+.wqms-delivery--compact .wqms-delivery__wordmark--ubereats {
+	display: none;
+}
+
+.wqms-delivery--compact .wqms-delivery__mark {
+	width: 1.5rem;
+	height: 1.1rem;
+}
+
+/*
+ * Uber Eats has no separate mark, only the wordmark, so the compact button
+ * keeps a shortened version of it rather than losing its identity entirely.
+ */
+.wqms-delivery--compact .wqms-delivery__button--ubereats .wqms-delivery__brand::before {
+	content: "Uber Eats";
+	font-weight: 800;
+	font-size: 0.95em;
+	white-space: nowrap;
+}
+
+.wqms-delivery--compact .wqms-delivery__label {
+	text-align: left;
+}
+
+/* ---------------------------------------------------------------------------
+ * Small screens
+ * ------------------------------------------------------------------------ */
+
+@media (max-width: 991px) {
+	.wqms-mode-switch__option {
+		padding: 4px 8px;
+		min-height: 28px;
+		font-size: 12px;
+		gap: 4px;
+	}
+}
+
+@media (max-width: 480px) {
+	.wqms-delivery__button {
+		min-height: 56px;
+		gap: 0.6rem;
+		padding: 0.55rem 0.85rem;
+	}
+
+	.wqms-delivery__label {
+		font-size: 0.95em;
+	}
+}
+
+/* ---------------------------------------------------------------------------
+ * Delivery mode: withholding the website's own purchase actions
+ *
+ * Presentation only. The rules that actually refuse an order live on the
+ * server, in WQMS_Delivery, and hold whatever the page looks like. Hiding is
+ * done here rather than by rendering different markup so that the page is
+ * identical in both modes and stays safe behind a full-page cache.
+ * ------------------------------------------------------------------------ */
+
+body.wqms-mode-delivery .add_to_cart_button,
+body.wqms-mode-delivery .single_add_to_cart_button,
+body.wqms-mode-delivery .wp-block-woocommerce-product-button,
+body.wqms-mode-delivery .wc-block-components-product-button,
+body.wqms-mode-delivery form.cart,
+body.wqms-mode-delivery .wc-proceed-to-checkout,
+body.wqms-mode-delivery .checkout-button,
+body.wqms-mode-delivery .wc-block-cart__submit,
+body.wqms-mode-delivery .wc-block-components-checkout-place-order-button {
+	display: none !important;
+}
+
+/*
+ * Our own buttons live inside the product summary too, and must survive the
+ * rules above whatever order the theme's stylesheet lands in.
+ */
+
+/* ---------------------------------------------------------------------------
+ * The cart and checkout notice
+ * ------------------------------------------------------------------------ */
+
+.wqms-delivery-notice {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem 1rem;
+	margin: 0 0 1.5rem;
+	padding: 1rem 1.25rem;
+	border: 1px solid #c7d2e8;
+	border-left: 4px solid #0f3ca0;
+	border-radius: 8px;
+	background: #f5f7fc;
+	color: #1f2937;
+}
+
+.wqms-delivery-notice__text {
+	flex: 1 1 18rem;
+	margin: 0;
+	font-size: 0.95em;
+	line-height: 1.5;
+}
+
+.wqms-delivery-notice__action {
+	flex: none;
+	min-height: 40px;
+	padding: 0 1.25em;
+	border: 0;
+	border-radius: 999px;
+	background: #0f3ca0;
+	color: #fff;
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background-color 0.2s ease;
+}
+
+.wqms-delivery-notice__action:hover {
+	background: #0c2f80;
+}
+
+.wqms-delivery-notice__action:focus-visible {
+	outline: 2px solid #0f3ca0;
+	outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+	.wqms-delivery-notice {
+		padding: 0.85rem 1rem;
+	}
+
+	.wqms-delivery-notice__action {
+		width: 100%;
+	}
+}

@@ -1,0 +1,645 @@
+/* Catering order screen: Catering Details, Payments, Square Integration. */
+
+/* The three cards carry their own look; the meta box around them is only a holder. */
+#wqms-catering-screen,
+#wqms-square-info,
+#wqms-instore-qr {
+	background: transparent;
+	border: 0;
+	box-shadow: none;
+}
+
+#wqms-catering-screen .postbox-header,
+#wqms-square-info .postbox-header,
+#wqms-instore-qr .postbox-header {
+	display: none;
+}
+
+#wqms-catering-screen .inside,
+#wqms-square-info .inside,
+#wqms-instore-qr .inside {
+	margin: 0;
+	padding: 0;
+}
+
+.wqms-cs {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.wqms-cs-card {
+	background: #fff;
+	border: 1px solid #e3e1d8;
+	border-radius: 8px;
+	padding: 14px 18px;
+}
+
+.wqms-cs-title {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 12px;
+	padding: 0;
+	font-size: 16px;
+	font-weight: 700;
+	color: #1d2327;
+}
+
+.wqms-cs-title .dashicons {
+	color: #1d2327;
+}
+
+.wqms-cs-subtitle {
+	margin: 18px 0 6px;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+/* One horizontal row on desktop. */
+.wqms-cs-row {
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: flex-end;
+	gap: 20px;
+}
+
+.wqms-cs-field {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.wqms-cs-field label,
+.wqms-cs-record > label {
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.wqms-cs-field input[type="text"],
+.wqms-cs-field input[type="number"],
+.wqms-cs-field select,
+.wqms-cs-record-row input[type="text"],
+.wqms-cs-record-row select {
+	height: 40px;
+	min-height: 40px;
+	margin: 0;
+	padding: 0 12px;
+	border: 1px solid #d5d2c7;
+	border-radius: 6px;
+	background-color: #fff;
+	box-sizing: border-box;
+}
+
+.wqms-cs-field input[readonly] {
+	background: #f6f5f1;
+}
+
+/* The pickup store's name is shown in full (it is read-only, so it only needs to fit its text). */
+.wqms-cs-field.wqms-cs-grow input[readonly] {
+	flex: 0 1 auto;
+	width: auto;
+	min-width: 260px;
+	max-width: 520px;
+	field-sizing: content;
+	text-overflow: ellipsis;
+}
+
+.wqms-cs-field select {
+	width: 100%;
+	min-width: 220px;
+}
+
+.wqms-cs-grow {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.wqms-cs-actions {
+	display: flex;
+	gap: 10px;
+	margin-left: auto;
+}
+
+/* Buttons */
+.wqms-cs-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	height: 40px;
+	padding: 0 18px;
+	border: 1px solid transparent;
+	border-radius: 6px;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.wqms-cs-btn .dashicons {
+	width: 18px;
+	height: 18px;
+	font-size: 18px;
+}
+
+.wqms-cs-btn-approve {
+	background: #4b5a1c;
+	border-color: #4b5a1c;
+	color: #fff;
+}
+
+.wqms-cs-btn-approve:hover,
+.wqms-cs-btn-approve:focus {
+	background: #3c4916;
+	border-color: #3c4916;
+	color: #fff;
+}
+
+.wqms-cs-btn-cancel {
+	background: #fff;
+	border-color: #d63638;
+	color: #d63638;
+}
+
+.wqms-cs-btn-cancel:hover,
+.wqms-cs-btn-cancel:focus {
+	background: #fcf0f1;
+	color: #b32d2e;
+}
+
+.wqms-cs-btn-record {
+	background: #4b5a1c;
+	border-color: #4b5a1c;
+	color: #fff;
+	white-space: nowrap;
+}
+
+.wqms-cs-btn-record:hover,
+.wqms-cs-btn-record:focus {
+	background: #3c4916;
+	color: #fff;
+}
+
+.wqms-cs-btn-record[disabled] {
+	opacity: 0.6;
+	cursor: wait;
+}
+
+.wqms-cs-btn-retry {
+	height: 32px;
+	margin-left: 12px;
+	padding: 0 12px;
+	background: #fff;
+	border-color: #d63638;
+	color: #d63638;
+}
+
+/* Payments */
+.wqms-cs-split {
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: flex-start;
+	gap: 28px;
+	padding-top: 4px;
+}
+
+.wqms-cs-stats {
+	display: flex;
+	flex: 1 1 auto;
+	flex-wrap: wrap;
+	gap: 8px 28px;
+	margin: 0;
+}
+
+.wqms-cs-stats > div {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.wqms-cs-stats dt {
+	color: #646970;
+	font-size: 12px;
+}
+
+.wqms-cs-stats dd {
+	margin: 0;
+	font-size: 16px;
+	font-weight: 700;
+}
+
+.wqms-cs-owed dd {
+	color: #b32d2e;
+}
+
+.wqms-cs-clear dd {
+	color: #1e6b2f;
+}
+
+.wqms-cs-record {
+	flex: 0 1 460px;
+	padding-left: 24px;
+	border-left: 1px solid #e3e1d8;
+}
+
+.wqms-cs-record-row {
+	display: flex;
+	gap: 8px;
+	margin-top: 6px;
+}
+
+.wqms-cs-record-row input[type="text"] {
+	width: 110px;
+}
+
+.wqms-cs-hint {
+	margin: 4px 0 0;
+	color: #646970;
+	font-size: 12px;
+}
+
+.wqms-cs-msg:empty {
+	display: none;
+}
+
+.wqms-cs-msg {
+	margin-bottom: 10px;
+	padding: 8px 12px;
+	border-left: 4px solid #4b5a1c;
+	background: #f1f6e4;
+	font-weight: 600;
+}
+
+.wqms-cs-msg.is-error {
+	border-left-color: #d63638;
+	background: #fcf0f1;
+	color: #8a2424;
+}
+
+.wqms-cs-table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.wqms-cs-table th,
+.wqms-cs-table td {
+	padding: 8px 10px;
+	border-bottom: 1px solid #efede6;
+	text-align: left;
+}
+
+.wqms-cs-table th {
+	color: #646970;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.wqms-cs-num {
+	text-align: right !important;
+	white-space: nowrap;
+}
+
+.wqms-cs-tag {
+	display: inline-block;
+	margin-left: 6px;
+	padding: 1px 7px;
+	border-radius: 10px;
+	background: #f0efe9;
+	color: #50575e;
+	font-size: 11px;
+}
+
+.wqms-cs-tag-warn {
+	background: #fcf3dc;
+	color: #7a5b00;
+}
+
+/* Square */
+.wqms-cs-info {
+	margin: 0;
+}
+
+.wqms-cs-info > div {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 7px 0;
+	border-top: 1px solid #efede6;
+}
+
+.wqms-cs-info > div:first-child {
+	border-top: 0;
+}
+
+.wqms-cs-info dt {
+	flex: 0 0 170px;
+	font-weight: 600;
+}
+
+.wqms-cs-info dd {
+	flex: 1 1 auto;
+	min-width: 0;
+	margin: 0;
+	word-break: break-all;
+}
+
+.wqms-cs-dot {
+	display: inline-block;
+	width: 10px;
+	height: 10px;
+	margin-right: 6px;
+	border-radius: 50%;
+	background: #a7aaad;
+}
+
+.wqms-cs-dot-synced {
+	background: #1e8e3e;
+}
+
+.wqms-cs-dot-failed {
+	background: #d63638;
+}
+
+.wqms-cs-dot-pending {
+	background: #dba617;
+}
+
+/* Mobile: stack the fields and the buttons. */
+@media (max-width: 782px) {
+	.wqms-cs-row,
+	.wqms-cs-split {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 12px;
+	}
+
+	.wqms-cs-field {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 4px;
+	}
+
+	.wqms-cs-field select,
+	.wqms-cs-field input[type="text"] {
+		width: 100%;
+		min-width: 0;
+	}
+
+	.wqms-cs-actions {
+		flex-direction: column;
+		margin-left: 0;
+	}
+
+	.wqms-cs-btn {
+		width: 100%;
+	}
+
+	.wqms-cs-record {
+		flex: 1 1 auto;
+		padding-left: 0;
+		border-left: 0;
+		padding-top: 12px;
+		border-top: 1px solid #e3e1d8;
+	}
+
+	.wqms-cs-record-row {
+		flex-direction: column;
+	}
+
+	.wqms-cs-record-row input[type="text"] {
+		width: 100%;
+	}
+
+	.wqms-cs-info > div {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 2px;
+	}
+
+	.wqms-cs-info dt {
+		flex-basis: auto;
+	}
+
+	.wqms-cs-btn-retry {
+		margin: 8px 0 0;
+		width: auto;
+	}
+}
+
+/* Assign Store & Approve dialog */
+.wqms-cs-dialog {
+	width: 92%;
+	max-width: 520px;
+	padding: 28px 32px 26px;
+	border: 0;
+	border-radius: 14px;
+	box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+	color: #1d2327;
+}
+
+.wqms-cs-dialog::backdrop {
+	background: rgba(29, 35, 39, 0.45);
+}
+
+.wqms-cs-dialog-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 22px;
+}
+
+.wqms-cs-dialog-head h2 {
+	margin: 0;
+	padding: 0;
+	font-size: 22px;
+	font-weight: 700;
+	line-height: 1.25;
+}
+
+.wqms-cs-dialog-x {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: #50575e;
+	cursor: pointer;
+}
+
+.wqms-cs-dialog-x:hover,
+.wqms-cs-dialog-x:focus {
+	background: #f0efe9;
+	color: #1d2327;
+}
+
+.wqms-cs-dialog-field {
+	margin-bottom: 20px;
+}
+
+.wqms-cs-dialog-field > label {
+	display: block;
+	margin-bottom: 8px;
+	font-size: 15px;
+	font-weight: 700;
+}
+
+.wqms-cs-req {
+	color: #d63638;
+}
+
+.wqms-cs-dialog-field input[type="text"],
+.wqms-cs-dialog-field select {
+	width: 100%;
+	max-width: 100%;
+	height: 46px;
+	min-height: 46px;
+	margin: 0;
+	padding: 0 14px;
+	border: 1px solid #d5d2c7;
+	border-radius: 8px;
+	background-color: #fff;
+	font-size: 15px;
+	box-sizing: border-box;
+}
+
+.wqms-cs-dialog-field input[readonly] {
+	background: #fff;
+	color: #1d2327;
+}
+
+.wqms-cs-select {
+	position: relative;
+}
+
+.wqms-cs-select .dashicons {
+	position: absolute;
+	top: 50%;
+	left: 14px;
+	transform: translateY(-50%);
+	color: #646970;
+	pointer-events: none;
+}
+
+.wqms-cs-select select {
+	padding-left: 44px;
+}
+
+.wqms-cs-dialog-field .wqms-cs-hint {
+	margin: 10px 0 0;
+	font-size: 14px;
+	line-height: 1.55;
+}
+
+.wqms-cs-dialog-foot {
+	display: flex;
+	justify-content: flex-end;
+	gap: 12px;
+	margin-top: 28px;
+}
+
+.wqms-cs-dialog-foot .wqms-cs-btn {
+	height: 44px;
+	min-width: 112px;
+	font-size: 15px;
+}
+
+.wqms-cs-btn-outline {
+	background: #fff;
+	border-color: #9cc3e8;
+	color: #2271b1;
+}
+
+.wqms-cs-btn-outline:hover,
+.wqms-cs-btn-outline:focus {
+	background: #f0f6fc;
+	border-color: #2271b1;
+	color: #135e96;
+}
+
+@media (max-width: 782px) {
+	.wqms-cs-dialog {
+		padding: 22px 18px 20px;
+	}
+
+	.wqms-cs-dialog-foot {
+		flex-direction: column-reverse;
+	}
+
+	.wqms-cs-dialog-foot .wqms-cs-btn {
+		width: 100%;
+	}
+}
+
+/* Download invoice: a link styled as a neutral button */
+a.wqms-cs-btn {
+	background: #fff;
+	border-color: #c3c4c7;
+	color: #2c3338;
+	text-decoration: none;
+}
+
+a.wqms-cs-btn:hover,
+a.wqms-cs-btn:focus {
+	border-color: #2c3338;
+	color: #2c3338;
+}
+
+/* Preparation Time card: a short number box, with the note beside it. */
+.wqms-cs-field input[type="number"] {
+	width: 90px;
+}
+
+.wqms-cs-row > .wqms-cs-hint {
+	align-self: center;
+	margin: 0;
+}
+
+/* In-Store Payment QR: the code on the left, what it is for on the right. */
+.wqms-qr-body {
+	display: flex;
+	align-items: center;
+	gap: 24px;
+}
+
+.wqms-qr-code {
+	flex: 0 0 220px;
+	width: 220px;
+	padding: 8px;
+	background: #fff;
+	border: 1px solid #d5d2c7;
+	border-radius: 8px;
+	box-sizing: border-box;
+}
+
+.wqms-qr-code[hidden] {
+	display: none;
+}
+
+.wqms-qr-label {
+	margin: 0 0 4px;
+	font-size: 16px;
+	font-weight: 700;
+	color: #1d2327;
+}
+
+@media (max-width: 782px) {
+	.wqms-qr-body {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+}
+
+select#wqms_catering_record_method {
+	min-width: 80px;
+}
+
+/* A booked pickup time adds a field to the row: let the row wrap on a narrow screen rather than squeeze. */
+.wqms-cs-row:has( #wqms-cs-pickup-shown ) {
+	flex-wrap: wrap;
+}

@@ -1,0 +1,98 @@
+.wqms-auth {
+	max-width: 26rem;
+	margin: 0 auto 2rem;
+}
+
+.wqms-auth [hidden] {
+	display: none !important;
+}
+
+.wqms-auth__lead {
+	margin: 0 0 1rem;
+	color: #475569;
+}
+
+.wqms-auth__field {
+	margin: 0 0 1rem;
+}
+
+.wqms-auth__field label {
+	display: block;
+	margin-bottom: 0.3rem;
+	font-weight: 600;
+}
+
+.wqms-auth__field input {
+	width: 100%;
+	box-sizing: border-box;
+}
+
+.wqms-auth__check label {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.5rem;
+}
+
+.wqms-auth__button {
+	width: 100%;
+	cursor: pointer;
+}
+
+.wqms-auth__button[disabled] {
+	opacity: 0.6;
+	cursor: wait;
+}
+
+.wqms-auth__alt {
+	margin: 0.75rem 0 0;
+	font-size: 0.95rem;
+}
+
+.wqms-auth__messages:not(:empty) {
+	margin-bottom: 1rem;
+	padding: 0.75rem 1rem;
+	border-left: 4px solid #2271b1;
+	background: #f1f5f9;
+}
+
+.wqms-auth__messages.is-error:not(:empty) {
+	border-left-color: #d63638;
+	background: #fef2f2;
+}
+
+.wqms-consent {
+	margin: 1.5rem 0;
+}
+/* Tabs: Sign in / Create account / Forgot password. Plain defaults; a theme restyles them. */
+.wqms-auth__tabs {
+	display: flex;
+	gap: 0.25rem;
+	margin: 0 0 1.25rem;
+	border-bottom: 1px solid #cbd5e1;
+}
+
+.wqms-auth__tab {
+	flex: 1 1 auto;
+	padding: 0.65rem 0.5rem;
+	border: 0;
+	border-bottom: 2px solid transparent;
+	background: none;
+	color: #64748b;
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.wqms-auth__tab:hover {
+	color: #1e293b;
+}
+
+.wqms-auth__tab.is-active {
+	border-bottom-color: currentColor;
+	color: #0f172a;
+}
+
+.wqms-auth__tab:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}

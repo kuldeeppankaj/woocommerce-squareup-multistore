@@ -1,0 +1,639 @@
+/**
+ * Square Multi-Store settings screen.
+ *
+ * Native WordPress admin styling: system font stack, admin greys, 1px borders,
+ * no shadows, no gradients, no animation. Nothing here changes behaviour.
+ */
+
+/* Cards -------------------------------------------------------------- */
+
+.wqms-card {
+	margin: 0 0 20px;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	background: #fff;
+}
+
+.wqms-card__body {
+	padding: 16px;
+}
+
+.wqms-card__body>.description:last-child,
+.wqms-card__body>p:last-child {
+	margin-bottom: 0;
+}
+
+/* Field grid ---------------------------------------------------------- */
+
+.wqms-fields {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px 24px;
+	margin: 0 0 4px;
+}
+
+.wqms-field {
+	margin: 0;
+	min-width: 0;
+}
+
+.wqms-field--full {
+	grid-column: 1 / -1;
+}
+
+.wqms-field__label {
+	display: block;
+	margin-bottom: 4px;
+	font-weight: 600;
+	font-size: 13px;
+}
+
+.wqms-field input[type="text"],
+.wqms-field input[type="email"],
+.wqms-field input[type="url"],
+.wqms-field select {
+	width: 100%;
+	max-width: 100%;
+}
+
+.wqms-field__hint {
+	display: block;
+	margin-top: 4px;
+	color: #646970;
+	font-size: 12px;
+	font-style: italic;
+}
+
+.wqms-field__static {
+	display: block;
+	padding: 5px 0;
+	word-break: break-word;
+}
+
+@media screen and (max-width: 782px) {
+	.wqms-fields {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* Sections within a card ------------------------------------------------ */
+
+.wqms-section {
+	border-bottom: 1px solid #f0f0f1;
+}
+
+.wqms-section--static {
+	border-bottom: 1px solid #f0f0f1;
+	padding-bottom: 16px;
+	margin-bottom: 4px;
+}
+
+/*
+ * A hard reset, not just overrides: WordPress admin and WooCommerce both
+ * style bare <button> elements (background, border, box-shadow, text-shadow)
+ * for their own toolbar/table buttons. `all: unset` alone is not enough to
+ * guarantee a win — the cascade is still resolved per property by
+ * specificity, so a rule like `.wp-core-ui button` (one class + one type
+ * selector) can still beat a single-class selector on the properties it
+ * sets. Qualifying with `.wqms-settings` (or `.wqms-store-products`, the
+ * store owner's own "My Store" screen, which reuses the opening-hours
+ * section) raises the class count to two, which outranks that shape of
+ * selector regardless of load order. The card's own toggle avoids all of
+ * this because it's a <div role="button">, not a real button — this
+ * element needs the reset because it is one.
+ */
+
+.wqms-settings .wqms-section__toggle,
+.wqms-store-products .wqms-section__toggle {
+	all: unset;
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	padding: 12px 4px;
+	cursor: pointer;
+}
+
+.wqms-section__toggle:focus-visible {
+	outline: 2px solid #2271b1;
+	outline-offset: -2px;
+}
+
+.wqms-section__icon {
+	flex: 0 0 auto;
+	color: #2271b1;
+}
+
+.wqms-section__title,
+.wqms-section__heading {
+	flex: 1 1 auto;
+	font-size: 14px;
+	font-weight: 600;
+	color: #1d2327;
+}
+
+.wqms-section--static .wqms-section__heading {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+	padding: 0 4px;
+}
+
+.wqms-section--static .wqms-section__icon {
+	font-size: 20px;
+}
+
+.wqms-section__chevron {
+	flex: 0 0 auto;
+	color: #646970;
+	transition: transform 0.15s ease;
+}
+
+.wqms-section__toggle[aria-expanded="true"] .wqms-section__chevron {
+	transform: rotate(180deg);
+}
+
+.wqms-section__body {
+	padding: 0 4px 16px;
+}
+
+.wqms-store-image__preview img {
+	display: block;
+	max-width: 100px;
+	height: auto;
+	margin: 0 0 6px;
+	border: 1px solid #dcdcde;
+	border-radius: 3px;
+}
+
+.wqms-store-image__actions {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+}
+
+/* Opening hours ------------------------------------------------------- */
+
+/*
+ * This section builds its own header instead of the shared compact one
+ * (see WQMS_Admin::render_hours_fields()), so it can carry a subtitle and
+ * the "Copy Monday to all days" action beside the toggle. It keeps the
+ * `.wqms-section` / `.wqms-section__toggle` contract, so the border and
+ * chevron rules already defined above still apply; only its own extra
+ * elements are styled here.
+ */
+
+.wqms-hours-section {
+	border-bottom: 0;
+}
+
+.wqms-hours-section__header {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 4px 0 16px;
+}
+
+.wqms-settings .wqms-hours-section__toggle,
+.wqms-store-products .wqms-hours-section__toggle {
+	flex: 1 1 auto;
+	align-items: center;
+	padding: 0;
+	min-width: 0;
+}
+
+.wqms-hours-section__icon {
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	background: #fcf0f1;
+	color: #d63638;
+}
+
+.wqms-hours-section__titles {
+	flex: 1 1 auto;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.wqms-hours-section__title {
+	font-size: 16px;
+	font-weight: 600;
+	color: #1d2327;
+}
+
+.wqms-hours-section__subtitle {
+	font-size: 13px;
+	color: #646970;
+}
+
+.wqms-hours {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.wqms-hours th,
+.wqms-hours td {
+	padding: 8px;
+	text-align: left;
+	vertical-align: middle;
+	border-bottom: 1px solid #f0f0f1;
+}
+
+.wqms-hours thead th {
+	padding-top: 8px;
+	padding-bottom: 8px;
+	background: #f6f7f7;
+	color: #646970;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.wqms-hours thead th:first-child {
+	border-radius: 4px 0 0 4px;
+}
+
+.wqms-hours thead th:last-child {
+	border-radius: 0 4px 4px 0;
+}
+
+.wqms-hours tbody th {
+	width: 100px;
+	font-weight: 600;
+	color: #1d2327;
+}
+
+.wqms-hours input[type="time"] {
+	width: 110px;
+}
+
+.wqms-hours input[type="time"]:disabled {
+	background: #f6f7f7;
+	color: #a7aaad;
+}
+
+@media screen and (max-width: 782px) {
+	.wqms-hours,
+	.wqms-hours tbody,
+	.wqms-hours tr,
+	.wqms-hours th,
+	.wqms-hours td {
+		display: block;
+		width: auto;
+	}
+
+	.wqms-hours thead {
+		display: none;
+	}
+
+	.wqms-hours tr {
+		padding: 8px 0;
+		border-bottom: 1px solid #f0f0f1;
+	}
+
+	.wqms-hours tbody th {
+		padding-bottom: 4px;
+		font-weight: 600;
+	}
+
+	.wqms-hours td {
+		border-bottom: 0;
+		padding: 4px 0;
+	}
+
+	.wqms-hours input[type="time"] {
+		width: auto;
+		max-width: 140px;
+	}
+
+	.wqms-hours-section__header {
+		flex-wrap: wrap;
+	}
+}
+
+/* Copy fields and secrets -------------------------------------------- */
+
+.wqms-copy,
+.wqms-secret {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	max-width: 100%;
+	flex-wrap: wrap;
+}
+
+.wqms-copy input[readonly] {
+	background: #f6f7f7;
+	color: #50575e;
+}
+
+/* Panels ------------------------------------------------------------- */
+
+.wqms-panel[hidden] {
+	display: none;
+}
+
+/*
+ * WooCommerce prints its submit button after our layout, outside the wrapper.
+ * Bring the wrapping paragraph onto the same grid so the button reads as part
+ * of the page.
+ *
+ * Only the wrapper is styled: .woocommerce-save-button is the class on the
+ * button itself, and giving that padding or a width breaks WordPress's own
+ * button styling.
+ */
+
+p.submit {
+	max-width: 100%;
+	margin: 24px 0 0;
+	padding: 16px;
+	border-top: 1px solid #dcdcde;
+}
+
+.wqms-store-products .tablenav {
+	margin: 0;
+}
+
+.wqms-store-products .tablenav .tablenav-pages {
+	margin: 0;
+	display: block;
+	display: flex;
+	gap: 8px;
+}
+
+.wqms-store-products .tablenav .tablenav-pages .page-numbers {
+	background: #3858e9;
+	color: #fff;
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 1;
+	padding: 6px 10px;
+	text-decoration: none;
+	border-radius: 3px;
+	border: 1px solid #3858e9;
+}
+
+.wqms-store-products .tablenav .tablenav-pages .page-numbers.current {
+	background: #fff;
+	color: #3858e9;
+	border: 1px solid #3858e9;
+}
+
+/* ---- Opening hours: where they come from, and closing a store on demand ---- */
+
+.wqms-hours-source,
+.wqms-closure {
+	margin: 0 0 16px;
+	padding: 14px 16px;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	background: #f6f7f7;
+}
+
+.wqms-hours-source p,
+.wqms-closure p {
+	margin: 0 0 8px;
+}
+
+/* The week's hours, read-only, the way Square lists them: the day in bold, the hours beside it. */
+
+.wqms-hours-list {
+	display: grid;
+	grid-template-columns: minmax(110px, 200px) 1fr;
+	margin: 4px 0 12px;
+	max-width: 520px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+}
+
+.wqms-hours-list dt,
+.wqms-hours-list dd {
+	margin: 0;
+	padding: 10px 14px;
+	border-top: 1px solid #f0f0f1;
+}
+
+.wqms-hours-list dt:first-of-type,
+.wqms-hours-list dt:first-of-type + dd {
+	border-top: 0;
+}
+
+.wqms-hours-list dt {
+	font-weight: 600;
+}
+
+.wqms-hours-source__error {
+	color: #8a2424;
+}
+
+.wqms-hours-source__error .dashicons {
+	vertical-align: text-bottom;
+}
+
+.wqms-hours-source__output:not( [hidden] ),
+.wqms-closure__message:not( [hidden] ) {
+	margin-top: 8px;
+	padding: 8px 12px;
+	border-left: 4px solid #2271b1;
+	background: #fff;
+}
+
+.wqms-hours-source__output.is-error,
+.wqms-closure__message.is-error {
+	border-left-color: #b32d2e;
+	color: #8a2424;
+}
+
+.wqms-hours-preview .wqms-hours-list {
+	margin: 8px 0;
+}
+
+.wqms-closure__actions .button,
+.wqms-hours-source__actions .button {
+	margin: 0 6px 6px 0;
+}
+
+.wqms-closure__dates {
+	margin: 0 0 8px 18px;
+	list-style: disc;
+}
+
+.wqms-closure__add input[type="text"] {
+	min-width: 180px;
+}
+
+.wqms-account__results {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.wqms-account__results li {
+	display: flex;
+	gap: 8px;
+	padding: 3px 0;
+}
+
+.wqms-account__mark {
+	flex: none;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background: #646970;
+	color: #fff;
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 18px;
+	text-align: center;
+}
+
+.wqms-account__results .is-ok .wqms-account__mark {
+	background: #00a32a;
+}
+
+.wqms-account__results .is-bad .wqms-account__mark {
+	background: #d63638;
+}
+
+.wqms-account__results .is-warn .wqms-account__mark {
+	background: #dba617;
+}
+
+.wqms-account__warn {
+	display: block;
+	padding: 8px 12px;
+	border-left: 4px solid #dba617;
+	background: #fcf9e8;
+}
+
+/* Connection health ------------------------------------------------------ */
+
+.wqms-health {
+	margin: 16px 0 0;
+	padding: 14px 16px;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	background: #f6f7f7;
+}
+
+.wqms-health__head {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+	margin: 0 0 8px;
+}
+
+.wqms-health__head .description {
+	flex: 1 1 240px;
+}
+
+.wqms-health__rows {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.wqms-health__rows li {
+	display: grid;
+	grid-template-columns: 150px minmax( 0, 1fr );
+	gap: 12px;
+	padding: 7px 0;
+	border-top: 1px solid #e5e5e7;
+}
+
+.wqms-health__label {
+	font-weight: 600;
+	color: #50575e;
+}
+
+.wqms-health__text {
+	display: flex;
+	gap: 8px;
+	min-width: 0;
+	word-break: break-word;
+}
+
+.wqms-health .wqms-account__mark {
+	margin-top: 1px;
+}
+
+.wqms-health .is-ok .wqms-account__mark {
+	background: #00a32a;
+}
+
+.wqms-health .is-bad .wqms-account__mark {
+	background: #d63638;
+}
+
+.wqms-health .is-warn .wqms-account__mark {
+	background: #dba617;
+}
+
+.wqms-health__next {
+	margin: 10px 0 0;
+	padding: 8px 12px;
+	border-left: 4px solid #d63638;
+	background: #fff;
+}
+
+@media screen and ( max-width: 600px ) {
+	.wqms-health__rows li {
+		grid-template-columns: minmax( 0, 1fr );
+		gap: 2px;
+	}
+}
+
+/* Square accounts: the Add / Edit view ------------------------------------ */
+
+/* A store: the three steps, then the form beside the health ------------------ */
+
+.wqms-stepper {
+	display: flex;
+	margin: 0 0 16px;
+}
+
+.wqms-stepper > div {
+	flex: 1 1 0;
+	min-width: 0;
+	margin-right: -1px;
+	padding: 10px 14px;
+	border: 1px solid #dcdcde;
+	background: #f0f0f1;
+}
+
+.wqms-stepper strong,
+.wqms-stepper small {
+	display: block;
+}
+
+.wqms-stepper small {
+	color: #646970;
+	overflow-wrap: anywhere;
+}
+
+.wqms-stepper > div.is-done {
+	border-color: #b7e0c0;
+	background: #e3f6e8;
+}
+
+.wqms-stepper > div.is-now {
+	border-color: #2271b1;
+	background: #fff;
+	box-shadow: inset 0 -3px 0 #2271b1;
+}
+
+@media screen and ( max-width: 600px ) {
+	.wqms-stepper {
+		flex-direction: column;
+	}
+}

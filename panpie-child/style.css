@@ -1,0 +1,2310 @@
+/*
+Template:       panpie
+Theme Name:     Panpie Child Theme
+Theme URI:      http://radiustheme.com/demo/wordpress/themes/panpie
+Author:         RadiusTheme
+Author URI:     http://radiustheme.com
+Description:    Panpie is an quality & responsive Fast Food Restaurant WordPress Theme. It is best suited for restaurants, cafes, fast food stores, pizza & burger stores, bakery or fast food blogs.
+Version:        1.0
+Text Domain:    Panpie
+Tags: left-sidebar, right-sidebar, custom-background, custom-colors, custom-header, custom-menu, translation-ready
+License: GNU General Public License v2 or later
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
+*/
+
+/* Shop Page */
+.featuredContainer .shop-layout-4 .food-box {
+    padding: 10px;
+    margin-bottom: 10px;
+}
+
+.featuredContainer .shop-layout-4 .food-box .img-wrap .item-img {
+    width: 100%;
+}
+
+.featuredContainer .food-box .img-wrap .item-img img {
+    width: 100%;
+    border-radius: 8px;
+    margin-bottom: 0;
+}
+
+.featuredContainer h3.item-title {
+    font-size: 18px;
+    line-height: 1.2em;
+    font-weight: 600;
+}
+
+.featuredContainer .shop-layout-4 .food-box .item-content .entry-meta .woocommerce-Price-amount {
+    font-size: 18px;
+    line-height: 1em;
+}
+
+.featuredContainer .shop-layout-4 .food-box .item-content .entry-meta>li {
+    line-height: 1;
+    height: auto;
+    display: flex;
+}
+
+.featuredContainer>.col {
+    padding: 0 5px;
+}
+
+.woo-shop-top .top-right .sort-list select.orderby {
+    padding: 3px;
+    font-family: 'Barlow', sans-serif;
+    text-transform: uppercase;
+    font-weight: 400;
+    font-size: 14px;
+    display: block;
+}
+
+.woo-shop-top .top-right .sort-list select.orderby option {
+    font-size: 12px;
+    font-weight: 400;
+}
+
+/* ------------------------------------------------------------  */
+.featuredContainer .food-box .item-content .entry-meta .woocommerce-Price-amount {
+    font-size: 18px;
+    line-height: 1;
+}
+
+.panpie-style-style5 .food-box .item-content .entry-meta>li {
+    line-height: 1;
+    height: auto;
+    display: flex;
+}
+
+.panpie-style-style5 .food-box .img-wrap .item-img {
+    margin: 0 !important;
+    width: 100%;
+}
+
+.panpie-style-style5 .featuredContainer .food-box {
+    padding: 10px;
+    height: -webkit-fill-available;
+    margin-bottom: 10px;
+}
+
+.panpie-style-style5 .food-box .item-content .entry-meta>li {
+    text-align: left !important;
+}
+
+.panpie-style-style5 .food-box .item-content {
+    padding-top: 10px !important;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.panpie-style-style5 .food-box .item-content>* {
+    margin: 0 !important;
+}
+
+.woocommerce .woo-related.products .shop-layout-4 .food-box {
+    padding: 10px !important;
+}
+
+.woo-related.products .food-box .img-wrap .item-img img {
+    border-radius: 8px;
+}
+
+.woo-related.products .shop-layout-4 .food-box .item-content {
+    display: flex;
+    flex-direction: column;
+    /*gap: 5px;*/
+    margin: 0 !important;
+}
+
+.shop-layout-4 .food-box .item-content>* {
+    margin: 0 !important;
+}
+
+img.wp-post-image.rtwpvg-post-image.attachment-woocommerce_single.size-woocommerce_single {
+    padding: 0;
+    border-radius: 8px;
+}
+
+.summary.entry-summary {
+    padding-top: 20px;
+}
+
+.single-product .content-area.shop-page {
+    padding-top: 50px;
+}
+
+.trheader .header-area .header-menu.rt-sticky {
+    box-shadow: rgba(149, 157, 165, 0.2) 0px 8px 24px;
+    background-color: #fff !important;
+}
+
+header.site-header .site-branding a img {
+    max-width: 100px;
+}
+
+footer .footer-top-area {
+    padding: 40px 15px 12px;
+}
+
+footer .footer-top-area .widget {
+    margin-bottom: 0;
+}
+
+.footer-style-2 .footer-wrap {
+    border-top: 1px solid #eaeaea2e;
+    width: 100%;
+    padding: 12px 20px 0 20px;
+    margin: 0;
+}
+
+footer .footer-area .rt_footer_social_widget .footer-social li {
+    margin-bottom: 0;
+}
+
+footer .footer-area .rt_footer_social_widget .footer-social li a {
+    font-size: 12px;
+    width: 34px;
+    height: 34px;
+    line-height: 34px;
+}
+
+footer .footer-logo img {
+    max-width: 120px;
+}
+
+.mean-container .mean-bar {
+    z-index: 99 !important;
+}
+
+.topbar-style-1.trheader .header-top-bar {
+    border: unset;
+}
+
+.header-style-2 .masthead-container {
+    margin: 0;
+    border: unset;
+    padding: 0 !important;
+    box-shadow: unset;
+}
+
+.topbar-style-1.trheader .header-top-bar {
+    background: #8e4033 !important;
+}
+
+.topbar-style-1.trheader .header-top-bar .wqms-store-dropdown__trigger {
+    color: #fff;
+}
+
+.topbar-style-1.trheader .header-top-bar .tophead-right i,
+.topbar-style-1.trheader .header-top-bar .tophead-left i:before {
+    color: #fff !important;
+}
+
+.wqms-mode-switch {
+    background: #fff;
+}
+
+.wqms-mode-switch__option.is-active,
+.wqms-mode-switch__option.is-active:hover {
+    background: #62652b;
+    transform: scale(1.02);
+}
+
+.wqms-account .wqms-account__toggle {
+    background: #fff !important;
+}
+
+.free-delivery .r3 {
+    border-right: solid 13px #fff !important;
+}
+
+/* ----  */
+#meanmenu .manoush--slide-nav {
+    position: fixed;
+    top: 0;
+    left: -400px;
+    background: #fff;
+    z-index: 999;
+    width: 80vw;
+    max-width: 400px;
+    height: 100vh;
+    max-height: 100vh;
+    padding: 20px;
+    transition: left 0.3s ease-in-out;
+    display: block;
+}
+
+body.nav-open #meanmenu .manoush--slide-nav {
+    left: 0;
+}
+
+.manoush--slide-nav ul.menu {
+    list-style: none;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+}
+
+.manoush--slide-nav ul.menu li {
+    border: unset !important;
+    margin-bottom: 5px;
+}
+
+.manoush--slide-nav ul.menu li.current-menu-item>a,
+.manoush--slide-nav ul.menu li.current-menu-parent>a {
+    background: #7a7d36;
+    color: #fff !important;
+}
+
+.manoush--slide-nav ul.menu li>a {
+    background: transparent;
+}
+
+.manoush--slide-nav ul.menu>li>a {
+    padding: 8px 15px !important;
+    border-radius: 8px;
+}
+
+.manoush--slide-nav ul.menu>li>a:hover {
+    background: #7a7d3636;
+}
+
+/* Mobile Menu */
+.manoush--toggleNav {
+    position: absolute;
+    font-size: 20px;
+    right: 15px;
+    cursor: pointer;
+    color: #000000;
+    display: block;
+    cursor: pointer;
+    -webkit-transition: all 0.3s ease-in-out;
+    transition: all 0.3s ease-in-out;
+}
+
+.manoush--toggleNav .bar {
+    background: #000000;
+    height: 2px;
+    width: 25px;
+    display: block;
+    margin-bottom: 5px;
+    -webkit-transition: all 0.3s ease-in-out;
+    transition: all 0.3s ease-in-out;
+}
+
+.manoush--toggleNav .bar:nth-child(2),
+.manoush--toggleNav .bar:nth-child(3) {
+    width: 20px;
+    margin-left: 5px;
+}
+
+body.nav-open .manoush--toggleNav .bar:nth-child(1) {
+    -webkit-transform: rotate(45deg) translate(7px, 7px);
+    -ms-transform: rotate(45deg) translate(7px, 7px);
+    transform: rotate(45deg) translate(7px, 7px);
+}
+
+body.nav-open .manoush--toggleNav .bar:nth-child(4) {
+    -webkit-transform: rotate(-45deg) translate(8px, -8px);
+    -ms-transform: rotate(-45deg) translate(8px, -8px);
+    transform: rotate(-45deg) translate(8px, -8px);
+}
+
+body.nav-open .manoush--toggleNav .bar:nth-child(2),
+body.nav-open .manoush--toggleNav .bar:nth-child(3) {
+    opacity: 0;
+}
+
+body.nav-open .manoush--toggleNav::after {
+    content: "";
+    width: 100%;
+    height: 100%;
+    background: rgb(0 0 0 / 50%);
+    position: fixed;
+    top: 0;
+    left: 0;
+}
+
+@media only screen and (min-width: 1200px) {
+    #meanmenu {
+        display: none;
+    }
+}
+
+/*------------------------------------------------------*/
+
+.food-menu-isotop-style9 .isotope-classes-tab {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.food-menu-isotop-style9 .isotope-classes-tab a.nav-item {
+    border: 1px solid #62652b;
+    border-radius: 8px;
+    font-weight: 400;
+    font-size: 14px;
+    margin: 0;
+    color: #010101;
+}
+
+.food-menu-isotop-style9 .isotope-classes-tab a.nav-item.current,
+.food-menu-isotop-style9 .isotope-classes-tab a.nav-item:hover,
+.food-menu-isotop-style9 .isotope-classes-tab a.nav-item:focus {
+    background: #62652b;
+    color: #fff;
+}
+
+.food-menu-isotop-style9 .food-menu-box img {
+    border-radius: 8px;
+}
+
+.wp-block-themepunch-revslider.revslider a.slider-button-2:before {
+    background: rgb(0 0 0 / 20%) !important;
+}
+
+.wp-block-themepunch-revslider.revslider a.slider-button-2:hover {
+    color: #fff;
+}
+
+/* Login Page */
+
+.wqms-auth {
+    border: 1px solid #eaeaea;
+    padding: 20px;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: rgb(149 157 165 / 15%) 0px 8px 20px;
+}
+
+.wqms-auth form.woocommerce-form.woocommerce-form-login.login {
+    border: unset;
+    margin: 0;
+    padding: 0;
+}
+
+.wqms-auth p.woocommerce-form-row {}
+
+.wqms-auth p.woocommerce-form-row label {
+    display: block;
+    line-height: 1.2em;
+}
+
+.wqms-auth p.woocommerce-form-row {
+    display: block;
+    margin: 0 0 15px 0 !important;
+    padding: 0;
+}
+
+.wqms-auth p.form-row {
+    align-items: start;
+    justify-content: start;
+}
+
+.wqms-auth p.form-row .woocommerce-form-login__submit {
+    margin-left: auto;
+    margin-right: 0;
+}
+
+.wqms-auth p.woocommerce-LostPassword.lost_password {
+    line-height: 1.2em;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.wqms-auth p.wqms-auth__alt {
+    line-height: 1.2em;
+    font-size: 14px;
+}
+
+.wqms-auth__otp p.wqms-auth__field {
+    display: block;
+}
+
+.wqms-auth__otp p.wqms-auth__field label {
+    display: block;
+    line-height: 1.2em;
+    margin-bottom: 8px;
+}
+
+.wqms-auth__otp p.wqms-auth__field input {
+    padding: 10px 5px;
+    border-radius: 4px;
+}
+
+.wqms-auth .wqms-auth__otp p.wqms-auth__check {
+    align-items: start;
+}
+
+.wqms-auth .wqms-auth__otp p.wqms-auth__check span {
+    line-height: 1em;
+    font-size: 14px;
+}
+
+/* \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\ */
+
+.entry-banner {
+    background: url(/wp-content/uploads/2026/10/banner-new.png) no-repeat scroll center bottom / cover !important;
+}
+
+/* Dropdown CSS */
+
+/* ----- base pill ----- */
+.wqms-account {
+    position: relative;
+    display: inline-block;
+    line-height: 1;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    text-align: left;
+}
+
+.tophead-right {
+    gap: 15px;
+}
+
+.wqms-account .wqms-account__toggle {
+    all: unset;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px 3px 3px;
+    cursor: pointer;
+    color: inherit;
+    font: inherit;
+    line-height: 1.2;
+    border-radius: 9999px;
+    background: #edeef1;
+    transition: background 0.15s ease;
+    border: none;
+    margin: 0;
+    white-space: nowrap;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+.wqms-account .wqms-account__toggle:hover,
+.wqms-account .wqms-account__toggle:focus-visible {
+    background: #ffffffd6;
+    /* slightly deeper pink */
+}
+
+.wqms-account .wqms-account__menu li.wqms-account__item {
+    margin: 0;
+    width: 100%;
+}
+
+.wqms-account .wqms-account__toggle:focus-visible {
+    outline: 2px solid #e05252;
+    outline-offset: 2px;
+}
+
+/* ----- avatar circle ----- */
+.wqms-account .wqms-account__avatar {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #62652b;
+    /* deeper pink tint */
+    overflow: hidden;
+    position: relative;
+}
+
+.wqms-account .wqms-account__user-icon {
+    display: block;
+    width: 18px;
+    height: 18px;
+}
+
+.wqms-account .wqms-account__initial {
+    display: none;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    text-transform: uppercase;
+    line-height: 1;
+}
+
+/* logged-in state toggles initial vs icon */
+.wqms-account.is-logged-in .wqms-account__user-icon {
+    display: none;
+}
+
+.wqms-account.is-logged-in .wqms-account__initial {
+    display: block;
+}
+
+/* ----- text label ----- */
+.wqms-account .wqms-account__label {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #1d2327;
+    line-height: 1.2;
+}
+
+/* ----- chevron ----- */
+.wqms-account .wqms-account__chevron {
+    flex: none;
+    display: block;
+    width: 16px;
+    height: 16px;
+    transition: transform 0.2s ease;
+    color: #4a4a4a;
+}
+
+.wqms-account.is-open .wqms-account__chevron {
+    transform: rotate(180deg);
+}
+
+/* ----- dropdown panel ----- */
+.wqms-account .wqms-account__dropdown {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.5em);
+    z-index: 99999;
+    width: 300px;
+    background: #ffffff;
+    color: #1d2327;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    padding: 0.5em 0;
+    border: 1px solid #f0f0f0;
+    text-align: left;
+}
+
+.wqms-account.is-open .wqms-account__dropdown {
+    display: block;
+}
+
+/* ----- menu list ----- */
+.wqms-account .wqms-account__menu {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.wqms-account .wqms-account__item {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.wqms-account .wqms-account__item a {
+    display: flex;
+    align-items: center;
+    gap: 0.85em;
+    padding: 0.7em 1.2em;
+    color: inherit;
+    text-decoration: none;
+    transition: background 0.1s ease;
+    white-space: normal;
+}
+
+.wqms-account .wqms-account__item a:hover,
+.wqms-account .wqms-account__item a:focus {
+    background: #f5f5f5;
+    outline: none;
+}
+
+.wqms-account .wqms-account__item-icon {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    color: #4a4a4a;
+}
+
+.wqms-account .wqms-account__item-icon svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+}
+
+.wqms-account .wqms-account__item-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15em;
+    min-width: 0;
+}
+
+.wqms-account .wqms-account__item-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #1d2327;
+    line-height: 1.2;
+}
+
+.wqms-account .wqms-account__item-sub {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: #8a8a8a;
+    line-height: 1.2;
+}
+
+/* ----- divider ----- */
+.wqms-account .wqms-account__divider {
+    list-style: none;
+    height: 1px;
+    background: #ececec;
+    padding: 0;
+    border: none;
+    width: 100%;
+    margin: 0;
+}
+
+/* store dashboard item — keep visible for owner */
+
+.woocommerce div.product div.images .woocommerce-product-gallery__image img {
+    border-radius: 15px !important;
+    max-height: 600px;
+    width: 100% !important;
+    object-fit: cover;
+}
+
+.info-style3 .rtin-item .rtin-serial {
+    color: #fff !important;
+}
+
+.address-style2 .rtin-item:hover .rtin-icon {
+    transform: unset !important;
+}
+
+.address-style2 .rtin-item:hover .rtin-icon i {
+    transform: unset !important;
+}
+
+.woocommerce div.product .short-description {
+    margin: 0 0 20px 0 !important;
+    padding: 0 !important;
+}
+
+.wqms-product-disclaimer {
+    margin: 0 0 24px;
+    padding: 16px 20px;
+    border: 1px solid #dcdad0;
+    border-radius: 14px;
+    background: #fff;
+    color: #4a4a4a;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.filter_invert .elementor-image-box-img img {
+    filter: brightness(0%) contrast(200%) saturate(107%) blur(0px) hue-rotate(0deg) invert(1) !important;
+}
+
+li.variable-prod-price select.variable-prod-select {
+    font-size: 14px;
+    border: 1px solid #ddd !important;
+    border-radius: 5px;
+    padding: 2px 6px;
+    width: 100%;
+}
+
+body.home .panpie-style-style5 .food-box .item-content .entry-meta:has(li.variable-prod-price) {
+    display: none;
+}
+
+.wqms-cart-disclaimer {
+    font-size: 12px;
+    text-align: left;
+    padding: 10px 14px;
+    background: var(--md-bg-warm);
+    border: 1px solid var(--md-line);
+    border-radius: 12px;
+    line-height: 1.55;
+    color: var(--md-ink-soft);
+    margin: 6px 0 18px;
+}
+
+table.shop_table.shop_table_responsive {
+    margin: 0 !important;
+}
+
+ul.product-categories li.cat-item span.count {
+    display: none;
+}
+
+.featuredContainer>.col {
+    position: relative !important;
+    left: unset !important;
+    top: unset !important;
+}
+
+body.post-type-archive-product .entry-banner .entry-banner-content,
+body.single-product .entry-banner .entry-banner-content,
+body.tax-product_cat .entry-banner .entry-banner-content,
+body.woocommerce-cart .entry-banner .entry-banner-content,
+body.woocommerce-checkout .entry-banner .entry-banner-content {
+    padding-bottom: 0;
+}
+
+body .entry-banner .entry-banner-content {
+    padding-bottom: 40px;
+}
+
+body.single-product .entry-banner .entry-banner-content h1 {
+    display: none;
+}
+
+body.woocommerce-cart .content-area,
+body.woocommerce-checkout .content-area {
+    padding: 60px 0;
+}
+
+.catering_price {
+    font-size: 20px;
+    font-weight: 700;
+    color: #62652b;
+    font-family: 'Barlow', sans-serif;
+    line-height: 1.4em;
+    display: block;
+    margin-bottom: 5px;
+}
+
+/* Order Review Screen */
+/* ==========================================================================
+   WooCommerce Thank You / Order Received Page Styling
+   ========================================================================== */
+
+/* 1. Center the title and add spacing */
+.woocommerce-order-received .woocommerce h2,
+.woocommerce-order-received h1.entry-title {
+    text-align: center;
+    margin-bottom: 0;
+    font-size: 28px;
+    font-weight: 700;
+    color: #2b2b2b;
+}
+
+/* 2. Style the "Thank you" message */
+.woocommerce-thankyou-order-received {
+    background: #F5F1E8;
+    /* Cream background matching your brand */
+    border-left: 4px solid #556B2F;
+    /* Dark olive accent */
+    padding: 16px 20px;
+    border-radius: 6px;
+    font-size: 16px;
+    color: #2b2b2b;
+    margin-bottom: 30px;
+}
+
+/* 3. Style the top summary list (Order Number, Date, Email, Total) */
+ul.woocommerce-order-overview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 40px 0;
+    border-top: 1px solid #e2dccd;
+    border-bottom: 1px solid #e2dccd;
+    padding: 20px 0;
+}
+
+ul.woocommerce-order-overview li {
+    flex: 1 1 auto;
+    border-right: 1px dashed #e2dccd;
+    padding-right: 20px;
+    margin: 0;
+    font-size: 13px;
+    color: #6b6b6b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+ul.woocommerce-order-overview li:last-child {
+    border-right: none;
+}
+
+/* Style the values inside the summary list */
+ul.woocommerce-order-overview li strong {
+    display: block;
+    margin-top: 6px;
+    font-size: 16px;
+    color: #2b2b2b;
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+/* 4. Style the "Estimated preparing time" text (Custom text you added) */
+.woocommerce-order-received .woocommerce-order-details+p {
+    background: #f9f9f9;
+    padding: 12px;
+    border-radius: 4px;
+    font-weight: 600;
+    color: #556B2F;
+}
+
+/* 5. Style the Order Details table */
+.woocommerce-order-received h2 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #2b2b2b;
+    margin-bottom: 15px;
+}
+
+.woocommerce-table--order-details {
+    border: 1px solid #e2dccd;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 40px;
+}
+
+.woocommerce-table--order-details th {
+    background: #F5F1E8;
+    color: #2b2b2b;
+    padding: 16px;
+    font-weight: 600;
+    border-bottom: 1px solid #e2dccd;
+}
+
+.woocommerce-table--order-details td {
+    padding: 16px;
+    border-bottom: 1px solid #f0f0f0;
+    color: #4a4a4a;
+}
+
+.woocommerce-table--order-details tfoot th,
+.woocommerce-table--order-details tfoot td {
+    background: #fafafa;
+    font-weight: 700;
+}
+
+/* Style the product links inside the table */
+.woocommerce-table--order-details td.product-name a {
+    color: #556B2F;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.woocommerce-table--order-details td.product-name a:hover {
+    text-decoration: underline;
+}
+
+/* 6. Style the Billing Address Box */
+.woocommerce-customer-details h2 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #2b2b2b;
+    margin-bottom: 15px;
+}
+
+.woocommerce-column--billing-address {
+    background: #ffffff;
+    border: 1px solid #e2dccd;
+    border-radius: 8px;
+    padding: 20px;
+}
+
+.woocommerce-customer-details address {
+    border: none;
+    padding: 0;
+    font-style: normal;
+    line-height: 1.6;
+    color: #4a4a4a;
+}
+
+/* 7. Mobile Responsiveness */
+@media (max-width: 768px) {
+    ul.woocommerce-order-overview {
+        flex-direction: column;
+        gap: 15px;
+        padding: 15px 0;
+    }
+
+    ul.woocommerce-order-overview li {
+        border-right: none;
+        border-bottom: 1px dashed #e2dccd;
+        padding-right: 0;
+        padding-bottom: 15px;
+    }
+
+    ul.woocommerce-order-overview li:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    /* Make the table scroll horizontally on mobile */
+    .woocommerce-table--order-details {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    .woocommerce-table--order-details th,
+    .woocommerce-table--order-details td {
+        padding: 12px;
+    }
+}
+
+/*--------------------------------------------------------------------*/
+
+@media only screen and (max-width: 1200px) {
+
+    #header-menu,
+    #masthead-container {
+        display: none;
+    }
+
+    #meanmenu {
+        display: block !important;
+    }
+
+    .trheader .site-header {
+        position: inherit !important;
+    }
+
+    div#tophead>.container {
+        max-width: 100%;
+    }
+
+    .header-top-bar .top-bar-wrap {
+        display: flex !important;
+    }
+}
+
+@media only screen and (max-width: 991px) {
+    .topbar-style-1.trheader .header-top-bar {
+        padding: 10px 15px;
+        margin: 0;
+    }
+
+    .topbar-style-1.trheader .header-top-bar>.container {
+        padding: 0;
+    }
+
+    ul.tophead-social {
+        margin-left: auto !important;
+    }
+
+    .wqms-account .wqms-account__toggle {
+        gap: 4px;
+    }
+
+    .wqms-account .wqms-account__label {
+        font-size: 12px;
+    }
+
+    .wqms-account .wqms-account__user-icon {
+        width: 12px;
+        height: 12px;
+    }
+
+    .wqms-account .wqms-account__avatar {
+        width: 20px;
+        height: 20px;
+    }
+}
+
+/* ----- responsive ----- */
+@media (max-width: 767px) {
+
+    .topbar-style-1 .tophead-right {
+        width: 100%;
+    }
+
+    .header-top-bar .top-bar-wrap {
+        flex-direction: column;
+        align-items: start !important;
+        gap: 10px;
+    }
+
+    .wqms-account .wqms-account__initial {
+        font-size: 15px;
+    }
+
+    .wqms-account .wqms-account__avatar {
+        width: 26px;
+        height: 26px;
+    }
+
+    .wqms-account .wqms-account__toggle {
+        gap: 4px;
+    }
+
+    .wqms-account .wqms-account__label {
+        font-size: 0.85rem;
+    }
+
+    .wqms-account .wqms-account__dropdown {
+        width: 280px;
+    }
+}
+
+@media (max-width: 600px) {
+    .wqms-account .wqms-account__item a {
+        padding: 8px 15px;
+    }
+
+    .wqms-account .wqms-account__label {
+        display: none;
+        /* hide label on mobile */
+    }
+
+    .wqms-account .wqms-account__dropdown {
+        position: fixed;
+        right: 12px;
+        left: auto;
+        top: auto;
+        margin-top: 0.5em;
+        width: 240px;
+    }
+}
+
+
+/* Woocommerce Default Modules CSS */
+.single-product .variations_form table.variations tr {
+    width: 100%;
+}
+
+.single-product .variations_form table.variations tr th.label {
+    padding: 0;
+    line-height: 1.2em;
+    display: block;
+    margin-bottom: 8px;
+}
+
+.single-product .variations_form table.variations tr th.label label {
+    margin: 0;
+    line-height: 1.2em;
+}
+
+.rtwpvs .rtwpvs-terms-wrapper .rtwpvs-term:not(.rtwpvs-radio-term).rtwpvs-button-term {
+    border-radius: 6px;
+    font-family: 'Barlow', sans-serif;
+    text-transform: uppercase;
+    padding: 8px;
+}
+
+.single-product td.woocommerce-product-attributes-item__value {
+    text-align: left;
+    text-transform: capitalize;
+}
+
+ul.woocommerce-error {
+    border: 1px solid #ff0f0f;
+    font-size: 14px;
+}
+
+.woocommerce-error::before {
+    color: #ff0f0f;
+}
+
+.woocommerce-message,
+.woocommerce-info {
+    padding: 10px 10px 10px 35px;
+    border: 1px solid #7a7d36;
+    background: #7a7d3617;
+    line-height: 1.2em;
+    font-size: 14px;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+}
+
+.woocommerce-message:before,
+.woocommerce-info:before {
+    color: #7a7d36 !important;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.cart-empty.woocommerce-info {
+    min-height: 100px;
+    align-items: start;
+    padding: 20px 20px 20px 45px;
+}
+
+.cart-empty.woocommerce-info::before {
+    top: 29px;
+    left: 20px;
+}
+
+.woocommerce-message a.button.wc-forward {
+    line-height: 1em;
+    padding: 10px 15px;
+    font-size: 12px;
+    margin-left: auto;
+}
+
+ul.woocommerce-error {
+    padding: 10px 20px 10px 40px;
+    border-radius: 8px;
+    border: 1px solid #b81c23;
+    line-height: 1.4em;
+    font-size: 16px;
+    background: #b81c230d;
+}
+
+ul.woocommerce-error::before {
+    left: 15px;
+    top: 10px;
+}
+
+.shop-layout-4 .food-box .img-wrap .cart-btn:after {
+    background: #62652b !important;
+}
+
+.shop-layout-4 .food-box .img-wrap .cart-btn:before {
+    background: #62652b !important;
+}
+
+/* ============================================================
+   MY ACCOUNT — Login / Register page (split-screen)
+   ============================================================ */
+
+body.manoush-login-page #secondary,
+body.manoush-login-page .sidebar-area,
+body.manoush-login-page .widget-area {
+    display: none !important;
+}
+
+body.manoush-login-page .content-area,
+body.manoush-login-page #primary {
+    width: 100% !important;
+    max-width: 100% !important;
+    float: none !important;
+}
+
+/* Hide the theme's inner-page title banner (.entry-banner in content-banner.php) */
+body.manoush-login-page .entry-banner {
+    display: none !important;
+}
+
+/* If sidebar column is present, hide it and make content full-width */
+body.manoush-login-page #primary .col-lg-4 {
+    display: none !important;
+}
+
+body.manoush-login-page #primary .col-lg-8 {
+    flex: 0 0 100% !important;
+    max-width: 100% !important;
+}
+
+/* Make every ancestor non-clipping so the 100vw break-out is not hidden */
+body.manoush-login-page #page,
+body.manoush-login-page #content,
+body.manoush-login-page #primary,
+body.manoush-login-page #primary>.container,
+body.manoush-login-page #primary .row,
+body.manoush-login-page #primary .col-sm-12,
+body.manoush-login-page #primary .col-lg-8,
+body.manoush-login-page #main,
+body.manoush-login-page .site-main,
+body.manoush-login-page .woocommerce {
+    overflow: visible !important;
+}
+
+/* =============================================================
+   WQMS Auth form — stable selectors from WQMS 1.1.10 markup
+   ============================================================= */
+
+/* ── Wrapper: strip plugin's card / max-width centering ──── */
+body.manoush-login-page .wqms-auth {
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    border: none !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+/* ── Status / error messages (shared area, sibling of panels) */
+body.manoush-login-page .wqms-auth__messages {
+    font-size: 13px;
+    line-height: 1.55;
+    margin-bottom: 16px;
+    padding: 11px 14px;
+    background: #eaf0dc;
+    border-left: 3px solid #9fb86a;
+    border-radius: 0 5px 5px 0;
+    color: #384020;
+}
+
+body.manoush-login-page .wqms-auth__messages.is-error {
+    background: #fdf0f0;
+    border-left-color: #c0392b;
+    color: #c0392b;
+}
+
+body.manoush-login-page .wqms-auth__messages:empty {
+    display: none;
+}
+
+/* ── Lead text (contextual copy above fields in code / register / forgot steps) */
+body.manoush-login-page .wqms-auth__lead {
+    font-size: 14px;
+    color: #6c6c6c;
+    line-height: 1.55;
+    margin: 0 0 18px;
+    padding: 0;
+}
+
+/* ── Field wrapper (p.wqms-auth__field) ──────────────────── */
+body.manoush-login-page .wqms-auth__field {
+    display: block !important;
+    margin: 0 0 18px !important;
+    padding: 0 !important;
+}
+
+body.manoush-login-page .wqms-auth__field label {
+    display: block !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    color: #1a1a1a !important;
+    letter-spacing: 0.02em !important;
+    margin-bottom: 7px !important;
+    line-height: 1.2 !important;
+}
+
+body.manoush-login-page .wqms-auth__field input {
+    display: block !important;
+    width: 100% !important;
+    padding: 13px 14px !important;
+    border: 1.5px solid #d5cfc7 !important;
+    border-radius: 6px !important;
+    font-size: 15px !important;
+    background: #fff !important;
+    color: #1a1a1a !important;
+    box-shadow: none !important;
+    box-sizing: border-box !important;
+    outline: none !important;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+body.manoush-login-page .wqms-auth__field input:focus {
+    border-color: #1a1a1a !important;
+    box-shadow: 0 0 0 3px rgba(26, 26, 26, 0.09) !important;
+}
+
+/* ── Primary action button (.wqms-auth__button) ──────────── */
+body.manoush-login-page .wqms-auth__button {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    background: #7a7d36;
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    font-family: inherit;
+    font-size: 15.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-align: center;
+    line-height: 1.2;
+    margin: 0;
+    transition: filter 0.16s;
+}
+
+body.manoush-login-page .wqms-auth__button:hover {
+    filter: brightness(0.9);
+}
+
+/* ── Alt link: "Login with password" / "Login with code" ─── */
+body.manoush-login-page .wqms-auth__alt {
+    display: block !important;
+    margin: 14px 0 0 !important;
+    padding: 0 !important;
+    font-size: 14px !important;
+}
+
+body.manoush-login-page .wqms-auth__alt a {
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    color: #1a1a1a !important;
+    text-decoration: none !important;
+    border-bottom: 1.5px solid currentColor !important;
+    padding-bottom: 1px !important;
+    transition: opacity 0.14s !important;
+}
+
+body.manoush-login-page .wqms-auth__alt a:hover {
+    opacity: 0.55 !important;
+}
+
+/* ── Consent checkbox row (register step) ────────────────── */
+body.manoush-login-page .wqms-auth__check {
+    display: flex !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+    margin: 0 0 18px !important;
+    padding: 0 !important;
+    font-size: 13px !important;
+    line-height: 1.5 !important;
+}
+
+body.manoush-login-page .wqms-auth__check input[type="checkbox"] {
+    flex: none !important;
+    margin-top: 2px !important;
+    width: auto !important;
+}
+
+/* ── Password panel: WooCommerce standard form fields ────── */
+body.manoush-login-page .wqms-auth__password .woocommerce-form-row {
+    display: block !important;
+    margin: 0 0 18px !important;
+    padding: 0 !important;
+}
+
+body.manoush-login-page .wqms-auth__password .woocommerce-form-row label {
+    display: block !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    color: #1a1a1a !important;
+    letter-spacing: 0.02em !important;
+    margin-bottom: 7px !important;
+    line-height: 1.2 !important;
+}
+
+body.manoush-login-page .wqms-auth__password .woocommerce-Input {
+    display: block !important;
+    width: 100% !important;
+    padding: 13px 14px !important;
+    border: 1.5px solid #d5cfc7 !important;
+    border-radius: 6px !important;
+    font-size: 15px !important;
+    background: #fff !important;
+    color: #1a1a1a !important;
+    box-shadow: none !important;
+    box-sizing: border-box !important;
+    outline: none !important;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+body.manoush-login-page .wqms-auth__password .woocommerce-Input:focus {
+    border-color: #1a1a1a !important;
+    box-shadow: 0 0 0 3px rgba(26, 26, 26, 0.09) !important;
+}
+
+/* Rememberme checkbox row */
+body.manoush-login-page .wqms-auth__password .woocommerce-form__label-for-checkbox {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    cursor: pointer !important;
+    color: #4a4a4a !important;
+}
+
+body.manoush-login-page .wqms-auth__password .woocommerce-form__input-checkbox {
+    width: auto !important;
+    flex: none !important;
+}
+
+/* Log in button (password panel) */
+body.manoush-login-page .wqms-auth__password .woocommerce-form-login__submit {
+    display: block !important;
+    width: 100% !important;
+    padding: 15px !important;
+    background: #7a7d36 !important;
+    color: #fff !important;
+    border: none !important;
+    border-radius: 50px !important;
+    font-family: inherit !important;
+    font-size: 15.5px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.08em !important;
+    text-transform: uppercase !important;
+    cursor: pointer !important;
+    text-align: center !important;
+    line-height: 1.2 !important;
+    margin: 0 !important;
+    transition: filter 0.16s !important;
+}
+
+body.manoush-login-page .wqms-auth__password .woocommerce-form-login__submit:hover {
+    filter: brightness(0.9) !important;
+}
+
+/* "Forgot password?" link — styled in the forgot-view section below */
+
+/* ── Disclaimer visibility rules ────────────────────────────
+   woocommerce_login_form_end fires THREE times:
+     1. [data-wqms-panel="signin"]  email step → SHOW (above Continue)
+     2. [data-wqms-panel="signup"]  email step → SHOW (above Continue)
+     3. .wqms-auth__password WC form end       → HIDE (below Log in button)
+   The forgot panel does not fire the hook (no rule needed).
+   ──────────────────────────────────────────────────────────── */
+.wqms-auth__password .manoush-disclaimer--login {
+    display: none !important;
+}
+
+/* =============================================================
+   WQMS 1.2.1 — Tab bar (two tabs), panels, forgot view
+   ============================================================= */
+
+/* ── Tab bar — exactly two tabs: "Sign in" and "Create account".
+   Forgot password is NOT a tab; it is a separate view opened by
+   the plugin's JS when the user clicks "Forgot password?" in the
+   password form. While that view is open, neither tab carries
+   .is-active — both render in their default inactive style, which
+   is intentional and requires no extra CSS.                    ── */
+body.manoush-login-page .wqms-auth__tabs {
+    display: flex;
+    border-bottom: 1px solid #ddd8d0;
+    margin-bottom: 24px;
+    gap: 0;
+}
+
+/* Individual tab buttons */
+body.manoush-login-page .wqms-auth__tab {
+    background: none;
+    border: none;
+    border-bottom: 2.5px solid transparent;
+    margin-bottom: -1px;
+    padding: 9px 0;
+    margin-right: 28px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    color: #ababab;
+    cursor: pointer;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    transition: color 0.16s, border-color 0.16s;
+    white-space: nowrap;
+}
+
+body.manoush-login-page .wqms-auth__tab.is-active {
+    color: #1a1a1a;
+    border-bottom-color: #7a7d36;
+}
+
+body.manoush-login-page .wqms-auth__tab:hover:not(.is-active) {
+    color: #555;
+}
+
+/* Keyboard focus ring (arrow-key navigation between two tabs) */
+body.manoush-login-page .wqms-auth__tab:focus-visible {
+    outline: 3px solid rgba(122, 125, 54, 0.3);
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
+/* ── Panels — NEVER set display on [hidden] panels.
+   The plugin's JS uses the 'hidden' attribute.
+   Only style the is-active state (fade in).        ────────── */
+body.manoush-login-page .wqms-auth__panel.is-active {
+    animation: wqmsPanelIn 0.2s ease both;
+}
+
+@keyframes wqmsPanelIn {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ── Forgot-password view (section.wqms-auth__panel.wqms-auth__panel--forgot)
+   Not a tab. Shown by plugin JS when customer clicks "Forgot password?" in
+   the password form; hidden again when they click a tab or "Back to sign in".
+   The .wqms-auth__panel.is-active animation and .wqms-auth__field styles
+   already cover this view. Only view-specific overrides go here.         ── */
+
+/* Field spacing (the email input is the only field) */
+body.manoush-login-page .wqms-auth__panel--forgot .wqms-auth__field {
+    margin-bottom: 20px !important;
+}
+
+/* "Back to sign in" link — uses .wqms-auth__alt, already styled globally */
+
+/* Confirmation / error appear in the shared .wqms-auth__messages sibling
+   (green base for success, .is-error red — already styled above)         */
+
+/* ── "Forgot password?" link in the password form ──────────
+   Trigger for the forgot view. Styled with the brand colour so
+   it reads as a navigation action, not just a lost-password URL. */
+body.manoush-login-page .wqms-auth__password .woocommerce-LostPassword {
+    text-align: right !important;
+    margin-top: 12px !important;
+    padding: 0 !important;
+    font-size: 13px !important;
+}
+
+body.manoush-login-page .wqms-auth__password .woocommerce-LostPassword a {
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: #7a7d36 !important;
+    text-decoration: none !important;
+    border-bottom: 1.5px solid currentColor !important;
+    padding-bottom: 1px !important;
+    transition: opacity 0.14s !important;
+}
+
+body.manoush-login-page .wqms-auth__password .woocommerce-LostPassword a:hover {
+    opacity: 0.75 !important;
+}
+
+/* =============================================================
+   WooCommerce lost-password / reset-password endpoint
+   (my-account/lost-password/?key=…)
+   Opens from the email link — outside the split layout.
+   body.manoush-login-page hides sidebar + banner;
+   body.manoush-lost-password-page adds the form styling.
+   ============================================================= */
+
+body.manoush-lost-password-page .woocommerce {
+    max-width: 460px;
+    margin: 60px auto !important;
+    padding: 0 24px;
+}
+
+body.manoush-lost-password-page h2 {
+    font-size: 28px !important;
+    font-weight: 700 !important;
+    color: #1a1a1a !important;
+    margin-bottom: 10px !important;
+    line-height: 1.15 !important;
+    letter-spacing: -0.3px;
+}
+
+body.manoush-lost-password-page .woocommerce>p {
+    font-size: 14px;
+    color: #6c6c6c;
+    line-height: 1.6;
+    margin-bottom: 28px;
+}
+
+/* Form field rows */
+body.manoush-lost-password-page .woocommerce-form-row {
+    display: block !important;
+    margin: 0 0 18px !important;
+    padding: 0 !important;
+}
+
+body.manoush-lost-password-page .woocommerce-form-row label {
+    display: block !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    color: #1a1a1a !important;
+    letter-spacing: 0.02em !important;
+    margin-bottom: 7px !important;
+    line-height: 1.2 !important;
+}
+
+body.manoush-lost-password-page .woocommerce-Input,
+body.manoush-lost-password-page input[type="text"],
+body.manoush-lost-password-page input[type="password"] {
+    display: block !important;
+    width: 100% !important;
+    padding: 13px 14px !important;
+    border: 1.5px solid #d5cfc7 !important;
+    border-radius: 6px !important;
+    font-size: 15px !important;
+    background: #fff !important;
+    color: #1a1a1a !important;
+    box-shadow: none !important;
+    box-sizing: border-box !important;
+    outline: none !important;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+body.manoush-lost-password-page .woocommerce-Input:focus,
+body.manoush-lost-password-page input[type="text"]:focus,
+body.manoush-lost-password-page input[type="password"]:focus {
+    border-color: #1a1a1a !important;
+    box-shadow: 0 0 0 3px rgba(26, 26, 26, 0.09) !important;
+}
+
+/* Submit button */
+body.manoush-lost-password-page .woocommerce-Button,
+body.manoush-lost-password-page button[type="submit"],
+body.manoush-lost-password-page input[type="submit"] {
+    display: block !important;
+    width: 100% !important;
+    padding: 15px !important;
+    background: #7a7d36 !important;
+    color: #fff !important;
+    border: none !important;
+    border-radius: 50px !important;
+    font-family: inherit !important;
+    font-size: 15.5px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.025em !important;
+    cursor: pointer !important;
+    text-align: center !important;
+    line-height: 1.2 !important;
+    margin: 0 !important;
+    transition: filter 0.16s !important;
+}
+
+body.manoush-lost-password-page .woocommerce-Button:hover,
+body.manoush-lost-password-page button[type="submit"]:hover,
+body.manoush-lost-password-page input[type="submit"]:hover {
+    filter: brightness(0.9) !important;
+}
+
+/* WooCommerce reset-password success / info notices */
+body.manoush-lost-password-page .woocommerce-message,
+body.manoush-lost-password-page .woocommerce-info {
+    background: #eaf0dc;
+    border-top-color: #9fb86a;
+    color: #384020;
+}
+
+body.manoush-lost-password-page .woocommerce-message::before,
+body.manoush-lost-password-page .woocommerce-info::before {
+    color: #9fb86a !important;
+}
+
+/* Password strength meter (reset form) */
+body.manoush-lost-password-page .woocommerce-password-strength {
+    font-size: 12px;
+    margin-top: 6px;
+    border-radius: 4px;
+    padding: 4px 8px;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    body.manoush-lost-password-page .woocommerce {
+        margin: 40px auto !important;
+        padding: 0 20px;
+    }
+}
+
+/* Outer wrapper — full width via 100vw break-out */
+.manoush-login-wrap {
+    display: flex;
+    min-height: 50vh;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+    padding: 40px 15px;
+}
+
+/* ---- Left panel ---- */
+.manoush-login__left {
+    flex: 0 0 55%;
+    max-width: 55%;
+    display: flex;
+    align-items: center;
+    padding-top: 160px;
+}
+
+.manoush-login-wrap:not(.has-image) .manoush-login__left {
+    flex: 0 0 100%;
+    max-width: 100%;
+    justify-content: center;
+}
+
+.manoush-login__inner {
+    width: 100%;
+    max-width: 440px;
+}
+
+.manoush-login-wrap:not(.has-image) .manoush-login__inner {
+    max-width: 500px;
+}
+
+/* Heading */
+.manoush-login__heading {
+    font-size: 52px !important;
+    font-weight: 700 !important;
+    color: #1a1a1a !important;
+    line-height: 1.1 !important;
+    margin: 0 0 10px !important;
+    letter-spacing: -0.5px !important;
+}
+
+/* Subtitle */
+.manoush-login__sub {
+    font-size: 15px;
+    color: #4a4a4a;
+    margin: 0 0 28px !important;
+    line-height: 1.4;
+}
+
+/* ---- Tabs ---- */
+.manoush-login__tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #ddd8d0;
+}
+
+.manoush-login__tab {
+    background: none;
+    border: none;
+    border-bottom: 2.5px solid transparent;
+    margin-bottom: -1px;
+    padding: 10px 20px 12px 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: #9a9a9a;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+    line-height: 1.2;
+}
+
+.manoush-login__tab.is-active {
+    color: #1a1a1a;
+    border-bottom-color: #1a1a1a;
+}
+
+.manoush-login__tab:hover {
+    color: #1a1a1a;
+}
+
+/* ---- Panels ---- */
+.manoush-login__panel[hidden] {
+    display: none;
+}
+
+/* Form rows */
+.manoush-login__panel .woocommerce-form-row,
+.manoush-login__panel .form-row {
+    margin: 0 0 18px !important;
+    padding: 0 !important;
+    display: block !important;
+}
+
+.manoush-login__panel .woocommerce-form-row label,
+.manoush-login__panel .form-row label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 8px;
+    line-height: 1.2;
+}
+
+.manoush-login__panel .woocommerce-Input,
+.manoush-login__panel input[type="text"],
+.manoush-login__panel input[type="email"],
+.manoush-login__panel input[type="password"] {
+    width: 100%;
+    padding: 14px 16px !important;
+    border: 1.5px solid #d5cfc7 !important;
+    border-radius: 6px !important;
+    font-size: 15px !important;
+    background: #fff !important;
+    color: #1a1a1a !important;
+    box-shadow: none !important;
+    transition: border-color 0.2s;
+    box-sizing: border-box;
+    outline: none;
+}
+
+.manoush-login__panel .woocommerce-Input:focus,
+.manoush-login__panel input[type="text"]:focus,
+.manoush-login__panel input[type="email"]:focus,
+.manoush-login__panel input[type="password"]:focus {
+    border-color: #1a1a1a !important;
+    box-shadow: none !important;
+}
+
+/* Forgot password */
+.manoush-login__forgot {
+    text-align: right;
+    margin: -6px 0 18px !important;
+    padding: 0 !important;
+}
+
+.manoush-login__forgot a {
+    font-size: 14px;
+    color: #1a1a1a;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.manoush-login__forgot a:hover {
+    color: #555;
+}
+
+/* Disclaimer on login page */
+.manoush-disclaimer.manoush-disclaimer--login {
+    margin: 0 0 16px 0;
+}
+
+/* Submit row */
+.manoush-login__submit-row {
+    margin: 0 !important;
+    padding: 0 !important;
+    display: block !important;
+}
+
+.manoush-login__submit {
+    display: block !important;
+    width: 100% !important;
+    padding: 15px !important;
+    background: #1a1a1a !important;
+    color: #fff !important;
+    border: none !important;
+    border-radius: 6px !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.2px;
+    cursor: pointer;
+    transition: background 0.2s !important;
+    text-align: center;
+    line-height: 1.2 !important;
+}
+
+.manoush-login__submit:hover,
+.manoush-login__submit:focus {
+    background: #333 !important;
+    color: #fff !important;
+}
+
+/* ---- Right image panel ---- */
+.manoush-login__right {
+    flex: 1;
+    min-height: 400px;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+
+/* Checkout page */
+p#billing_company_field {
+    display: none;
+}
+
+.woocommerce form .form-row input.input-text,
+.woocommerce form .form-row textarea {
+    display: block !important;
+    width: 100% !important;
+    font-size: 15px !important;
+    color: rgb(26, 26, 26) !important;
+    box-shadow: none !important;
+    box-sizing: border-box !important;
+    transition: border-color 0.15s, box-shadow 0.15s !important;
+    padding: 13px 14px !important;
+    border-width: 1.5px !important;
+    border-style: solid !important;
+    border-color: rgb(213, 207, 199) !important;
+    border-image: none !important;
+    border-radius: 6px !important;
+    background: rgb(255, 255, 255) !important;
+    outline: none !important;
+}
+
+.woocommerce form .form-row-first,
+.woocommerce form .form-row-last,
+.woocommerce-page form .form-row-first,
+.woocommerce-page form .form-row-last {
+    width: 50%;
+}
+
+.woocommerce form .form-row label {
+    display: block;
+    line-height: 1;
+    font-size: 14px;
+}
+
+.woocommerce form.woocommerce-checkout div#customer_details .form-row {
+    margin-bottom: 15px;
+    padding: 0;
+    padding-left: revert-rule;
+    padding-right: revert-rule;
+}
+
+p#billing_country_field span.woocommerce-input-wrapper {
+    padding: 5px 15px;
+    border: 1px solid rgb(213, 207, 199);
+    border-radius: 5px;
+    color: rgb(112 112 112);
+}
+
+.woocommerce-checkout #customer_details {
+    margin: 0 !important;
+    display: flex;
+    flex-direction: column;
+}
+
+form.checkout.woocommerce-checkout {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 30px;
+}
+
+.woocommerce-checkout .woocommerce h3 {
+    display: none;
+}
+
+.woocommerce-checkout #customer_details>.col-2,
+.woocommerce-checkout #customer_details>.col-1 {
+    padding: 0;
+    max-width: 100% !important;
+    width: 100% !important;
+}
+
+.woocommerce-additional-fields>h3 {
+    display: none;
+}
+
+/* =========================================================
+   MANOUSH & CO — CHECKOUT ORDER REVIEW TABLE
+   Parent: #order_review
+   ========================================================= */
+
+div#order_review .woocommerce-checkout-review-order-table {
+    width: 100%;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: #ffffff;
+    border: 1px solid #ded8c8;
+    border-radius: 12px;
+    overflow: hidden;
+    font-family: "Inter", sans-serif;
+    color: #101c3a;
+}
+
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+
+div#order_review .woocommerce-checkout-review-order-table thead {
+    background: #f7f4ec;
+}
+
+div#order_review .woocommerce-checkout-review-order-table thead th {
+    padding: 10px 20px;
+    border: 0 !important;
+    border-bottom: 1px solid #ded8c8 !important;
+    background: #f7f4ec;
+    font-size: 15px;
+    font-weight: 700;
+    color: #101c3a;
+}
+
+div#order_review .woocommerce-checkout-review-order-table thead th.product-name {
+    text-align: left;
+}
+
+div#order_review .woocommerce-checkout-review-order-table thead th.product-total {
+    text-align: right;
+}
+
+
+/* =========================================================
+   PRODUCT ROWS
+   ========================================================= */
+
+div#order_review .woocommerce-checkout-review-order-table tbody tr.cart_item {
+    background: #ffffff;
+}
+
+div#order_review .woocommerce-checkout-review-order-table tbody td {
+    padding: 10px 20px;
+    border: 0 !important;
+    border-bottom: 1px solid #eeeae0 !important;
+    vertical-align: middle;
+    font-size: 15px;
+}
+
+
+/* Product name */
+
+div#order_review .woocommerce-checkout-review-order-table td.product-name {
+    text-align: left;
+    font-weight: 600;
+    color: #101c3a;
+}
+
+
+/* Quantity */
+
+div#order_review .woocommerce-checkout-review-order-table .product-quantity {
+    display: inline-block;
+    margin-left: 5px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #7a7d36;
+}
+
+
+/* Product price */
+
+div#order_review .woocommerce-checkout-review-order-table td.product-total {
+    text-align: right;
+    white-space: nowrap;
+    font-size: 15px;
+    font-weight: 600;
+    color: #3f4038;
+}
+
+
+/* =========================================================
+   PRICE
+   ========================================================= */
+
+div#order_review .woocommerce-checkout-review-order-table .woocommerce-Price-amount {
+    color: #3f4038;
+}
+
+div#order_review .woocommerce-checkout-review-order-table .woocommerce-Price-currencySymbol {
+    color: inherit;
+}
+
+
+/* =========================================================
+   SUBTOTAL
+   ========================================================= */
+
+div#order_review .woocommerce-checkout-review-order-table tfoot tr.cart-subtotal th,
+div#order_review .woocommerce-checkout-review-order-table tfoot tr.cart-subtotal td {
+    padding: 10px 20px;
+    border: 0 !important;
+    border-top: 1px solid #ded8c8 !important;
+    font-size: 15px;
+    font-weight: 600;
+    color: #3f4038;
+}
+
+div#order_review .woocommerce-checkout-review-order-table tfoot tr.cart-subtotal th {
+    text-align: left;
+}
+
+div#order_review .woocommerce-checkout-review-order-table tfoot tr.cart-subtotal td {
+    text-align: right;
+}
+
+
+/* =========================================================
+   TOTAL
+   ========================================================= */
+
+div#order_review .woocommerce-checkout-review-order-table tfoot tr.order-total {
+    background: #f7f4ec;
+}
+
+div#order_review .woocommerce-checkout-review-order-table tfoot tr.order-total th,
+div#order_review .woocommerce-checkout-review-order-table tfoot tr.order-total td {
+    padding: 10px 20px;
+    border: 0 !important;
+    font-size: 18px;
+    font-weight: 700;
+    color: #101c3a;
+}
+
+div#order_review .woocommerce-checkout-review-order-table tfoot tr.order-total th {
+    text-align: left;
+}
+
+div#order_review .woocommerce-checkout-review-order-table tfoot tr.order-total td {
+    text-align: right;
+}
+
+
+/* Total price */
+
+div#order_review .woocommerce-checkout-review-order-table tfoot tr.order-total strong,
+div#order_review .woocommerce-checkout-review-order-table tfoot tr.order-total .woocommerce-Price-amount {
+    color: #7a7d36;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   REMOVE DEFAULT WOOCOMMERCE BORDERS
+   ========================================================= */
+
+div#order_review .woocommerce-checkout-review-order-table th,
+div#order_review .woocommerce-checkout-review-order-table td {
+    border-left: 0 !important;
+    border-right: 0 !important;
+}
+
+
+/* =========================================================
+   HOVER
+   ========================================================= */
+
+div#order_review .woocommerce-checkout-review-order-table tbody tr.cart_item {
+    transition: background-color 0.2s ease;
+}
+
+div#order_review .woocommerce-checkout-review-order-table tbody tr.cart_item:hover {
+    background: #fcfbf7;
+}
+
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 767px) {
+
+    div#order_review .woocommerce-checkout-review-order-table {
+        border-radius: 10px;
+    }
+
+    div#order_review .woocommerce-checkout-review-order-table thead th {
+        padding: 14px 15px;
+        font-size: 13px;
+    }
+
+    div#order_review .woocommerce-checkout-review-order-table tbody td {
+        padding: 16px 15px;
+        font-size: 14px;
+    }
+
+    div#order_review .woocommerce-checkout-review-order-table tfoot tr.cart-subtotal th,
+    div#order_review .woocommerce-checkout-review-order-table tfoot tr.cart-subtotal td {
+        padding: 15px;
+        font-size: 14px;
+    }
+
+    div#order_review .woocommerce-checkout-review-order-table tfoot tr.order-total th,
+    div#order_review .woocommerce-checkout-review-order-table tfoot tr.order-total td {
+        padding: 17px 15px;
+        font-size: 16px;
+    }
+
+    div#order_review .woocommerce-checkout-review-order-table tfoot tr.order-total .woocommerce-Price-amount {
+        font-size: 18px;
+    }
+}
+
+/*----------------------------------------------------------*/
+
+/* ---- Responsive ---- */
+@media only screen and (max-width: 1199px) {
+    body.manoush-login-page .content-area {
+        padding: 0 !important;
+    }
+
+    .manoush-login__left {
+        padding: 0 !important;
+    }
+}
+
+@media only screen and (max-width: 991px) {
+    .manoush-login__left {
+        flex: 0 0 60%;
+        max-width: 60%;
+    }
+
+    .manoush-login__heading {
+        font-size: 40px !important;
+    }
+}
+
+@media only screen and (max-width: 767px) {
+    .manoush-login-wrap {
+        flex-direction: column;
+    }
+
+    .manoush-login__right {
+        order: -1;
+        min-height: 220px;
+        flex: none;
+    }
+
+    .manoush-login__left {
+        flex: none;
+        max-width: 100%;
+    }
+
+    .manoush-login__heading {
+        font-size: 34px !important;
+    }
+}
+
+/* Disclaimer */
+.manoush-disclaimer {
+    font-size: 13px;
+    color: #6c6c6c;
+    line-height: 1.6em;
+    margin: 0 0 12px 0;
+}
+
+.manoush-disclaimer--checkout {
+    margin-bottom: 12px;
+}
+
+/* Catering form (plugin markup). The plugin stylesheet loads after this one,
+   so the selectors are prefixed to win on specificity. */
+.wqms-catering .wqms-catering__field:has(#wqms-cat-name) {
+    grid-column: span 2;
+}
+
+.wqms-catering .wqms-catering__heading {
+    font-size: 24px;
+    margin: 18px 0 0;
+}
+
+.wqms-catering .wqms-catering__items {
+    list-style: none;
+    margin: 10px 0 0 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+}
+
+.wqms-catering .wqms-catering__policy {
+    margin: 16px 0 0 !important;
+    font-size: 12px;
+    color: var(--wqms-muted);
+}
+
+/* Checkout review: per-unit price under the item name, GST row */
+.woocommerce-checkout-review-order-table .product-unit-price {
+    display: block;
+    font-size: 12px;
+    opacity: .7;
+    margin-top: 2px;
+}
+
+.woocommerce-checkout-review-order-table tr.tax-rate th,
+.woocommerce-checkout-review-order-table tr.tax-rate td {
+    font-weight: 600;
+}
+
+/* Shop layout 4: smaller Add to cart button on product cards */
+.shop-layout-4 .food-box .img-wrap .cart-btn {
+    font-size: 12px !important;
+    line-height: 1.2em !important;
+    padding: 10px 16px 8px !important;
+}
+
+/* Shop layout 4, mobile: square corners on the Add to cart button */
+@media (max-width: 767px) {
+    .shop-layout-4 .food-box .img-wrap .cart-btn:after {
+        border-radius: 0 !important;
+    }
+
+    body[class] .food-box .img-wrap .btn-wrap .cart-btn,
+    .panpie-style-style5 .food-box .img-wrap .cart-btn:after {
+        border-radius: 0 !important;
+    }
+}
+
+.site-header .site-branding {
+    padding: 6px;
+    max-width: 100px;
+}
+
+.site-header .main-navigation nav ul li a {
+    padding: 28px 17px;
+}
+
+.header-icon-area .cart-icon-area {
+    padding: 20px 0;
+}

@@ -1,0 +1,524 @@
+/* Checkout: GST row + card payment section (display only). */
+
+/* ---------- GST row, same look as the subtotal row ---------- */
+div#order_review .woocommerce-checkout-review-order-table tfoot tr.tax-rate th,
+div#order_review .woocommerce-checkout-review-order-table tfoot tr.tax-rate td,
+div#order_review .woocommerce-checkout-review-order-table tfoot tr.tax-total th,
+div#order_review .woocommerce-checkout-review-order-table tfoot tr.tax-total td {
+	padding: 10px 20px;
+	border: 0 !important;
+	border-top: 1px solid #eeeae0 !important;
+	font-size: 15px;
+	font-weight: 600;
+	color: #3f4038;
+}
+div#order_review .woocommerce-checkout-review-order-table tfoot tr.tax-rate th { text-align: left; }
+div#order_review .woocommerce-checkout-review-order-table tfoot tr.tax-rate td { text-align: right; }
+
+/* ---------- Payment section ---------- */
+.woocommerce-checkout #payment {
+	background: #fff;
+	border: 1px solid #ded8c8;
+	border-radius: 14px;
+	padding: 22px;
+	margin-top: 24px;
+}
+.woocommerce-checkout #payment ul.payment_methods {
+	border: 0;
+	padding: 0;
+	margin: 0;
+}
+.woocommerce-checkout #payment ul.payment_methods li.payment_method_wqms_square > input { display: none; }
+
+/* Heading row: card icon + "Pay with Card" ... "Secured by Square" */
+.woocommerce-checkout #payment li.payment_method_wqms_square > label {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0 0 18px;
+	padding: 0;
+	font-size: 18px;
+	font-weight: 700;
+	color: #101c3a;
+	cursor: default;
+}
+.woocommerce-checkout #payment li.payment_method_wqms_square > label::before {
+	content: "";
+	width: 34px;
+	height: 24px;
+	flex: 0 0 auto;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 24' fill='none' stroke='%237a7d36' stroke-width='2'%3E%3Crect x='1' y='1' width='32' height='22' rx='4'/%3E%3Cpath d='M1 8h32M6 17h5'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+.woocommerce-checkout #payment li.payment_method_wqms_square > label::after {
+	content: "Secured by Square";
+	margin-left: auto;
+	padding-left: 26px;
+	font-size: 12px;
+	font-weight: 500;
+	color: #3f4038;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='20' rx='4' fill='%23222'/%3E%3Crect x='6' y='6' width='8' height='8' rx='1.5' fill='%23fff'/%3E%3C/svg%3E") no-repeat left center / 20px 20px;
+}
+
+/* Payment box: no purple panel, no speech-bubble arrow */
+.woocommerce-checkout #payment div.payment_box {
+	background: transparent;
+	padding: 0;
+	margin: 0;
+	color: #3f4038;
+}
+.woocommerce-checkout #payment div.payment_box::before { display: none; }
+.woocommerce-checkout #payment div.payment_box > p:not(.wqms-sandbox-notice) { display: none; } /* "Pay securely with your card..." */
+.woocommerce-checkout #payment .wqms-sandbox-notice {
+	margin: 0 0 12px;
+	font-size: 12px;
+	color: #7a6a1f;
+}
+
+/* Card field holder */
+.woocommerce-checkout #payment #wqms-card-container {
+	background: transparent;
+	border: 0;
+	padding: 0;
+	min-height: 0;
+}
+
+/* Notes above the button (test mode, privacy): quiet and compact */
+.woocommerce-checkout #payment .wqms-test-mode-note,
+.woocommerce-checkout #payment .place-order > p {
+	margin: 14px 2px 0;
+	font-size: 11px;
+	line-height: 1.5;
+	color: #6b6d5e;
+}
+
+/* Pay button */
+.woocommerce #payment #place_order,
+.woocommerce-checkout #payment #place_order {
+	position: relative;
+	display: flex !important;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	width: 100%;
+	float: none;
+	margin: 18px 0 0;
+	padding: 15px 24px;
+	border: 0;
+	border-radius: 14px;
+	background: #66692a;
+	box-shadow: none;
+	color: #fff;
+	font-size: 16px;
+	font-weight: 700;
+	letter-spacing: 0;
+	text-transform: none;
+	cursor: pointer;
+	transition: background-color .2s ease;
+}
+.woocommerce #payment #place_order::before,
+.woocommerce-checkout #payment #place_order::before {
+	content: "";
+	position: static;
+	flex: 0 0 22px;
+	width: 22px;
+	height: 22px;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='10' width='16' height='11' rx='2.5'/%3E%3Cpath d='M8 10V7a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+.woocommerce #payment #place_order::after,
+.woocommerce-checkout #payment #place_order::after { content: none !important; }
+.woocommerce-checkout #payment #place_order:hover { background: #55581f; }
+
+@media (max-width: 575px) {
+	.woocommerce-checkout #payment { padding: 16px; }
+	.woocommerce-checkout #payment li.payment_method_wqms_square > label { font-size: 16px; }
+	.woocommerce-checkout #payment li.payment_method_wqms_square > label::after { font-size: 11px; }
+	.woocommerce-checkout #payment #place_order { font-size: 15px; }
+}
+
+/* =========================================================
+   Checkout page layout: three cards (Your Details, Order Summary, Pay)
+   Pure CSS: no template or form markup is changed, so the checkout
+   fields, AJAX refresh and payment flow behave exactly as before.
+   ========================================================= */
+body.woocommerce-checkout form.checkout.woocommerce-checkout {
+	align-items: start;
+	gap: 24px;
+}
+body.woocommerce-checkout form.checkout #order_review_heading { display: none; }
+
+@media (min-width: 992px) {
+	body.woocommerce-checkout form.checkout.woocommerce-checkout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+	body.woocommerce-checkout form.checkout > #customer_details { grid-column: 1; grid-row: 1; }
+	body.woocommerce-checkout form.checkout > .manoush-checkout-side { grid-column: 2; grid-row: 1; }
+}
+@media (max-width: 991px) {
+	body.woocommerce-checkout form.checkout.woocommerce-checkout { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Card shell shared by Your Details and Order Summary */
+body.woocommerce-checkout form.checkout > #customer_details,
+body.woocommerce-checkout .manoush-checkout-side > #order_review {
+	background: #fff;
+	border: 1px solid #ded8c8;
+	border-radius: 16px;
+	overflow: hidden;
+}
+body.woocommerce-checkout form.checkout > #customer_details::before,
+body.woocommerce-checkout .manoush-checkout-side > #order_review::before {
+	display: block;
+	padding: 16px 22px 16px 70px;
+	border-bottom: 1px solid #eeeae0;
+	font-family: var(--manoush-font-heading);
+	font-size: 18px;
+	font-weight: 700;
+	line-height: 24px;
+	color: #101c3a;
+	background-repeat: no-repeat;
+	background-position: 22px center;
+	background-size: 34px 34px;
+}
+body.woocommerce-checkout form.checkout > #customer_details::before {
+	content: "Your Details";
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34' fill='none'%3E%3Ccircle cx='17' cy='17' r='17' fill='%23eef0dc'/%3E%3Ccircle cx='17' cy='13' r='4' stroke='%237a7d36' stroke-width='1.8'/%3E%3Cpath d='M9.5 25c.8-4 3.8-6 7.5-6s6.700 2 7.500 6' stroke='%237a7d36' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+body.woocommerce-checkout .manoush-checkout-side > #order_review::before {
+	content: "Order Summary";
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34' fill='none'%3E%3Ccircle cx='17' cy='17' r='17' fill='%23eef0dc'/%3E%3Cpath d='M9 10h2.500l2 9h8l1.800-6.500H12.500' stroke='%237a7d36' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='14.500' cy='23' r='1.300' fill='%237a7d36'/%3E%3Ccircle cx='21' cy='23' r='1.300' fill='%237a7d36'/%3E%3C/svg%3E");
+}
+
+/* Padding inside the cards */
+body.woocommerce-checkout form.checkout > #customer_details > .col-1,
+body.woocommerce-checkout form.checkout > #customer_details > .col-2 { padding: 20px 22px 0 !important; }
+body.woocommerce-checkout form.checkout > #customer_details > .col-2 { padding-bottom: 22px !important; }
+body.woocommerce-checkout .manoush-checkout-side > #order_review { padding-bottom: 20px; }
+body.woocommerce-checkout .manoush-checkout-side > #order_review .woocommerce-checkout-review-order-table {
+	width: calc(100% - 44px);
+	margin: 20px 22px 0;
+}
+
+/* Right column: Order Summary card, then the Pay card */
+body.woocommerce-checkout .manoush-checkout-side { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+body.woocommerce-checkout .manoush-checkout-side > #payment { margin: 0; }
+
+/* Fields: soft rounded boxes */
+body.woocommerce-checkout #customer_details .form-row label { margin-bottom: 6px; font-size: 13px; font-weight: 500; color: #3f4038; }
+body.woocommerce-checkout #customer_details input.input-text,
+body.woocommerce-checkout #customer_details textarea,
+body.woocommerce-checkout #customer_details .select2-container .select2-selection--single {
+	border: 1px solid #d5cfc7;
+	border-radius: 10px;
+	font-size: 14px;
+}
+
+.woocommerce form.woocommerce-checkout .form-row.place-order {
+    padding: 0 !important;
+}
+
+div#wqms-payment-errors {
+    display: none;
+}
+p.wqms-test-mode-note {
+    margin-top: 0px !important;
+}
+
+/* =========================================================
+   Pay for order page (Pay Now from My Account / email)
+   Notice bar, Order Summary card, Pay card. Display only: the form,
+   gateway fields and payment flow are the standard WooCommerce ones.
+   ========================================================= */
+body.woocommerce-order-pay form#order_review {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+}
+body.woocommerce-order-pay form#order_review #payment { margin-top: 0; }
+
+/* Notice: "You are paying the upfront deposit of ..." */
+body[class].woocommerce-order-pay .woocommerce-info {
+	position: relative;
+	display: block;
+	margin: 0 0 24px;
+	padding: 14px 20px 14px 56px;
+	border: 1px solid #ded8c8;
+	border-radius: 14px;
+	background: #f5f2ea;
+	color: #1b1b18;
+	font-size: 14px;
+	line-height: 1.5;
+}
+body[class].woocommerce-order-pay .woocommerce-info::before {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 20px;
+	width: 22px;
+	height: 22px;
+	transform: translateY(-50%);
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a7d36' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 11v6M12 7.500h.01'/%3E%3C/svg%3E") no-repeat center / contain;
+	font-family: inherit;
+}
+
+/* Card shell */
+.manoush-pay-card {
+	background: #fff;
+	border: 1px solid #ded8c8;
+	border-radius: 16px;
+	overflow: hidden;
+}
+.manoush-pay-card__title {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+	padding: 14px 22px;
+	background: #f5f2ea;
+	font-family: var(--manoush-font-heading, inherit);
+	font-size: 18px;
+	font-weight: 700;
+	line-height: 24px;
+	color: #101c3a;
+}
+.manoush-pay-card__title::before {
+	content: "";
+	flex: 0 0 28px;
+	width: 28px;
+	height: 28px;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34' fill='none'%3E%3Cpath d='M7 9h3l2.500 11h10.500l2.200-8H11.500' stroke='%237a7d36' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='14' cy='25' r='1.500' fill='%237a7d36'/%3E%3Ccircle cx='22' cy='25' r='1.500' fill='%237a7d36'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+.manoush-pay-card__order {
+	margin-left: auto;
+	padding: 3px 14px;
+	border: 1px solid #ded8c8;
+	border-radius: 999px;
+	background: #fff;
+	font-size: 14px;
+	font-weight: 700;
+	line-height: 22px;
+	color: #4b5a1c;
+	white-space: nowrap;
+}
+.manoush-pay-card__body { padding: 16px 22px 20px; }
+
+/* Order table */
+body.woocommerce-order-pay table.manoush-pay-table {
+	width: 100%;
+	margin: 0;
+	border: 0;
+	border-collapse: separate;
+	border-spacing: 0;
+}
+body.woocommerce-order-pay table.manoush-pay-table th,
+body.woocommerce-order-pay table.manoush-pay-table td {
+	padding: 10px 14px;
+	border: 0;
+	border-bottom: 1px solid #eeeae0;
+	background: none;
+	font-size: 14px;
+	line-height: 1.5;
+	text-align: left;
+	color: #1b1b18;
+	vertical-align: middle;
+}
+body.woocommerce-order-pay table.manoush-pay-table thead th {
+	background: #f5f2ea;
+	border-bottom: 0;
+	font-size: 13px;
+	font-weight: 700;
+}
+body.woocommerce-order-pay table.manoush-pay-table thead th:first-child { border-radius: 10px 0 0 10px; }
+body.woocommerce-order-pay table.manoush-pay-table thead th:last-child { border-radius: 0 10px 10px 0; }
+body.woocommerce-order-pay table.manoush-pay-table .product-quantity { width: 22%; }
+body.woocommerce-order-pay table.manoush-pay-table .product-total,
+body.woocommerce-order-pay table.manoush-pay-table .product-subtotal { width: 30%; }
+body.woocommerce-order-pay table.manoush-pay-table .product-quantity strong { font-weight: 400; }
+body.woocommerce-order-pay table.manoush-pay-table .wc-item-meta { margin: 4px 0 0; padding: 0; list-style: none; font-size: 12px; color: #6b6a63; }
+body.woocommerce-order-pay table.manoush-pay-table .wc-item-meta li,
+body.woocommerce-order-pay table.manoush-pay-table .wc-item-meta p { display: inline; margin: 0; }
+
+body.woocommerce-order-pay table.manoush-pay-table tfoot th { font-weight: 700; }
+body.woocommerce-order-pay table.manoush-pay-table tfoot td { font-weight: 400; }
+body.woocommerce-order-pay table.manoush-pay-table tfoot .manoush-pay-row--cart_subtotal td { font-weight: 700; }
+body.woocommerce-order-pay table.manoush-pay-table tfoot small { font-size: 12px; font-weight: 400; color: #3f4038; }
+
+/* Total: light olive band, no lines around it */
+body.woocommerce-order-pay table.manoush-pay-table tfoot .manoush-pay-row--order_total th,
+body.woocommerce-order-pay table.manoush-pay-table tfoot .manoush-pay-row--order_total td {
+	background: #eef0dc;
+	border-bottom: 0;
+}
+body.woocommerce-order-pay table.manoush-pay-table tfoot .manoush-pay-row--order_total th { border-radius: 10px 0 0 10px; }
+body.woocommerce-order-pay table.manoush-pay-table tfoot .manoush-pay-row--order_total td { border-radius: 0 10px 10px 0; color: #4b5a1c; font-weight: 700; }
+body.woocommerce-order-pay table.manoush-pay-table tfoot tr:has(+ .manoush-pay-row--order_total) th,
+body.woocommerce-order-pay table.manoush-pay-table tfoot tr:has(+ .manoush-pay-row--order_total) td { border-bottom: 0; }
+
+/* Due now: olive and bold */
+body.woocommerce-order-pay table.manoush-pay-table tfoot .manoush-pay-row--wqms_due_now td { color: #4b5a1c; font-weight: 700; }
+body.woocommerce-order-pay table.manoush-pay-table tfoot tr:last-child th,
+body.woocommerce-order-pay table.manoush-pay-table tfoot tr:last-child td { border-bottom: 0; }
+
+@media (max-width: 575px) {
+	.manoush-pay-card__title { padding: 12px 16px; font-size: 16px; }
+	.manoush-pay-card__order { padding: 2px 10px; font-size: 13px; }
+	.manoush-pay-card__body { padding: 12px 14px 16px; }
+	body.woocommerce-order-pay table.manoush-pay-table th,
+	body.woocommerce-order-pay table.manoush-pay-table td { padding: 9px 8px; font-size: 13px; }
+	body[class].woocommerce-order-pay .woocommerce-info { padding: 12px 14px 12px 46px; font-size: 13px; }
+	body[class].woocommerce-order-pay .woocommerce-info::before { left: 14px; width: 20px; height: 20px; }
+}
+
+/* Pay link opened while logged out: the page shows the sign-in screen, whose banner is hidden,
+   so the notice at the top would sit under the header. Above 1200px the header overlays the page. */
+body.manoush-login-page.woocommerce-order-pay .woocommerce-notices-wrapper:empty { display: none; }
+@media (max-width: 1200px) {
+	body.manoush-login-page.woocommerce-order-pay .woocommerce > .woocommerce-info { margin-top: 24px; }
+}
+body.manoush-login-page.woocommerce-order-pay .woocommerce {
+	padding-top: 180px;
+}
+body.manoush-login-page.woocommerce-order-pay .woocommerce .manoush-login-wrap {
+	padding: 0;
+}
+body.manoush-login-page.woocommerce-order-pay .woocommerce .manoush-login__left {
+	padding-top: 20px;
+}
+/* Tablet and phone: the header is not overlaying the page, so drop the 180px offset
+   and give the notice and the sign-in the same side gutter (style.css zeroes it). */
+@media (max-width: 1200px) {
+	body.manoush-login-page.woocommerce-order-pay .woocommerce {
+		padding-top: 0;
+	}
+	body.manoush-login-page.woocommerce-order-pay .woocommerce > .woocommerce-info {
+		margin: 24px 0 12px;
+	}
+	body.manoush-login-page.woocommerce-order-pay .woocommerce .manoush-login-wrap {
+		min-height: 0;
+	}
+	body.manoush-login-page.woocommerce-order-pay .woocommerce .manoush-login__left {
+		padding: 24px 20px 40px !important;
+	}
+}
+
+/* Pay page, logged in, phone: even spacing above the notice and a clear gap before the
+   Order Summary card (the notice was touching it). */
+@media (max-width: 767px) {
+	body[class].woocommerce-order-pay:not(.manoush-login-page) .woocommerce .woocommerce-info {
+		margin: 20px 0 20px !important;
+	}
+	body[class].woocommerce-order-pay:not(.manoush-login-page) .woocommerce-notices-wrapper:empty {
+		display: none;
+	}
+}
+
+/* Pay page: form rows (card field row, Pay button row) carry no extra margin or padding. */
+body.woocommerce-order-pay .woocommerce form .form-row {
+	margin: 0;
+	padding: 0 !important;
+}
+
+/* Order received, opened while logged out (known customer, just paid): same sign-in screen as
+   My Account (code or password, plus Create account). The "Thank you" notice stays at the top. */
+/* The header overlays the page above 1200px, so the notices start below it. */
+@media (min-width: 1201px) {
+	body.manoush-login-page.woocommerce-order-received .woocommerce {
+		padding-top: 180px;
+	}
+}
+body.manoush-login-page.woocommerce-order-received .woocommerce .woocommerce-thankyou-order-received {
+	margin-bottom: 8px;
+	font-size: 14px;
+	padding: 6px 18px;
+}
+body.manoush-login-page.woocommerce-order-received .woocommerce .woocommerce-info {
+	margin: 0 0 5px;
+	padding: 12px 20px 12px 42px;
+	border: unset;
+	border-radius: 8px;
+}
+body.manoush-login-page.woocommerce-order-received .woocommerce .woocommerce-info::before,
+body.manoush-login-page.woocommerce-order-received .woocommerce .woocommerce-message::before {
+	left: 15px;
+	font-size: 12px;
+}
+body.manoush-login-page.woocommerce-order-received .woocommerce .manoush-login-wrap {
+	padding: 0;
+	min-height: 0;
+}
+body.manoush-login-page.woocommerce-order-received .woocommerce .manoush-login__left {
+	padding-top: 20px;
+}
+@media (max-width: 1200px) {
+	body.manoush-login-page.woocommerce-order-received .woocommerce .manoush-login__left {
+		padding: 24px 20px 40px !important;
+	}
+}
+
+/* Coupon link hidden on checkout for now: the coupon field is on the cart page. */
+body.woocommerce-checkout .woocommerce-form-coupon-toggle {
+	display: none !important;
+}
+
+/* ---------- Order summary: Subtotal, Discount and GST rows share one small style ---------- */
+body.woocommerce-checkout div#order_review .woocommerce-checkout-review-order-table tfoot tr.cart-subtotal th,
+body.woocommerce-checkout div#order_review .woocommerce-checkout-review-order-table tfoot tr.cart-subtotal td,
+body.woocommerce-checkout div#order_review .woocommerce-checkout-review-order-table tfoot tr.cart-discount th,
+body.woocommerce-checkout div#order_review .woocommerce-checkout-review-order-table tfoot tr.cart-discount td,
+body.woocommerce-checkout div#order_review .woocommerce-checkout-review-order-table tfoot tr.tax-rate th,
+body.woocommerce-checkout div#order_review .woocommerce-checkout-review-order-table tfoot tr.tax-rate td,
+body.woocommerce-checkout div#order_review .woocommerce-checkout-review-order-table tfoot tr.tax-total th,
+body.woocommerce-checkout div#order_review .woocommerce-checkout-review-order-table tfoot tr.tax-total td {
+	padding: 9px 20px;
+	border: 0 !important;
+	border-top: 1px solid #eeeae0 !important;
+	background: none;
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 1.4;
+	color: #3f4038;
+	vertical-align: middle;
+}
+body.woocommerce-checkout div#order_review .woocommerce-checkout-review-order-table tfoot tr.cart-subtotal th,
+body.woocommerce-checkout div#order_review .woocommerce-checkout-review-order-table tfoot tr.cart-discount th,
+body.woocommerce-checkout div#order_review .woocommerce-checkout-review-order-table tfoot tr.tax-rate th,
+body.woocommerce-checkout div#order_review .woocommerce-checkout-review-order-table tfoot tr.tax-total th {
+	text-align: left;
+}
+body.woocommerce-checkout div#order_review .woocommerce-checkout-review-order-table tfoot tr.cart-subtotal td,
+body.woocommerce-checkout div#order_review .woocommerce-checkout-review-order-table tfoot tr.cart-discount td,
+body.woocommerce-checkout div#order_review .woocommerce-checkout-review-order-table tfoot tr.tax-rate td,
+body.woocommerce-checkout div#order_review .woocommerce-checkout-review-order-table tfoot tr.tax-total td {
+	text-align: right;
+}
+/* The line under the items stays a little stronger. */
+body.woocommerce-checkout div#order_review .woocommerce-checkout-review-order-table tfoot tr.cart-subtotal th,
+body.woocommerce-checkout div#order_review .woocommerce-checkout-review-order-table tfoot tr.cart-subtotal td {
+	border-top-color: #ded8c8 !important;
+}
+/* Amounts follow the row's size and weight. */
+body.woocommerce-checkout div#order_review .woocommerce-checkout-review-order-table tfoot tr.cart-subtotal .woocommerce-Price-amount,
+body.woocommerce-checkout div#order_review .woocommerce-checkout-review-order-table tfoot tr.cart-discount .woocommerce-Price-amount,
+body.woocommerce-checkout div#order_review .woocommerce-checkout-review-order-table tfoot tr.tax-rate .woocommerce-Price-amount {
+	font-size: inherit;
+	font-weight: inherit;
+	color: inherit;
+}
+body.woocommerce-checkout div#order_review .woocommerce-checkout-review-order-table tfoot tr.cart-discount td a.woocommerce-remove-coupon {
+	margin-left: 6px;
+	font-size: 12px;
+	font-weight: 500;
+	color: #7a7d36;
+	text-decoration: none;
+}
+body.woocommerce-checkout div#order_review .woocommerce-checkout-review-order-table tfoot tr.cart-discount td a.woocommerce-remove-coupon:hover {
+	text-decoration: underline;
+}
+@media (max-width: 767px) {
+	body.woocommerce-checkout div#order_review .woocommerce-checkout-review-order-table tfoot tr.cart-subtotal th,
+	body.woocommerce-checkout div#order_review .woocommerce-checkout-review-order-table tfoot tr.cart-subtotal td,
+	body.woocommerce-checkout div#order_review .woocommerce-checkout-review-order-table tfoot tr.cart-discount th,
+	body.woocommerce-checkout div#order_review .woocommerce-checkout-review-order-table tfoot tr.cart-discount td,
+	body.woocommerce-checkout div#order_review .woocommerce-checkout-review-order-table tfoot tr.tax-rate th,
+	body.woocommerce-checkout div#order_review .woocommerce-checkout-review-order-table tfoot tr.tax-rate td {
+		padding: 8px 15px;
+	}
+}

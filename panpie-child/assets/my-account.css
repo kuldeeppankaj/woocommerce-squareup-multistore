@@ -1,0 +1,1514 @@
+/*
+ * Manoush & Co — My Account (logged-in).
+ * Loaded only on logged-in My Account pages. Colours are tokens on
+ * .manoush-account / the mobile UI; the botanical background image URL is
+ * added inline from PHP.
+ */
+
+/* ---------- Page chrome: parent banner, sidebar and column layout ---------- */
+
+body.manoush-account-page .entry-banner {
+    display: none !important;
+}
+
+body.manoush-account-page #secondary,
+body.manoush-account-page .sidebar-area,
+body.manoush-account-page .widget-area,
+body.manoush-account-page #primary .col-lg-4 {
+    display: none !important;
+}
+
+body.manoush-account-page .content-area,
+body.manoush-account-page #primary,
+body.manoush-account-page #primary .col-lg-8 {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 100% !important;
+    float: none !important;
+}
+
+/* ---------- Tokens ---------- */
+
+.manoush-account,
+.manoush-tabbar,
+.manoush-drawer {
+    --ma-dark: #2C3E18;
+    --ma-olive: #556B2F;
+    --ma-soft: #E8EDE1;
+    --ma-chip: #EEEBDD;
+    --ma-card: #FFFEFB;
+    --ma-border: #ECE7DA;
+    --ma-text: #1b1b18;
+    --ma-muted: #6b6a63;
+    --ma-warn: #D9822B;
+    --ma-late: #B3261E;
+}
+
+.manoush-account *,
+.manoush-account *::before,
+.manoush-account *::after,
+.manoush-tabbar *,
+.manoush-drawer * {
+    box-sizing: border-box;
+}
+
+.manoush-ico {
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+}
+
+/* ---------- Wrapper + hero ---------- */
+
+.manoush-account {
+    position: relative;
+    padding: 180px 0 0;
+    color: var(--ma-text);
+}
+
+/* Botanical sketch, top right behind the hero (image set inline from PHP). */
+.manoush-account::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 380px;
+    height: 300px;
+    background-repeat: no-repeat;
+    background-position: right top;
+    background-size: contain;
+    opacity: 0.8;
+    pointer-events: none;
+}
+
+.manoush-account > * {
+    position: relative;
+}
+
+body.manoush-account-page .manoush-account__title {
+    margin: 0 0 8px;
+}
+
+.manoush-account__subtitle {
+    margin: 0;
+    font-size: 16px;
+    color: var(--ma-muted);
+}
+
+/* ---------- Two-column layout ---------- */
+
+.manoush-account__layout {
+    display: grid;
+    grid-template-columns: 290px minmax(0, 1fr);
+    gap: 15px;
+    align-items: start;
+    margin-top: 40px;
+}
+
+/* Sidebar card. */
+.manoush-account__nav {
+    background: var(--ma-card);
+    border: 1px solid var(--ma-border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin: 0;
+}
+
+.manoush-account__nav ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.manoush-account__nav li {
+    display: block;
+    margin: 0;
+    color: var(--ma-text);
+}
+
+.manoush-account__nav li + li {
+    border-top: 1px solid var(--ma-border);
+}
+
+body.manoush-account-page .manoush-account__nav li a {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 16px;
+    background: transparent;
+    color: var(--ma-text);
+    font-size: 16px;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: background 0.15s ease;
+}
+
+.manoush-account__nav li a .manoush-ico:first-child {
+    font-size: 22px;
+}
+
+.manoush-account__nav-label {
+    flex: 1;
+}
+
+.manoush-account__nav li a .manoush-ico--chevron {
+    font-size: 18px;
+    color: #6f6f63;
+}
+
+body.manoush-account-page .manoush-account__nav li a:hover {
+    background: var(--ma-soft);
+    color: var(--ma-text);
+}
+
+body.manoush-account-page .manoush-account__nav li.is-active a {
+    background: var(--ma-soft);
+    color: var(--ma-dark);
+    font-weight: 700;
+}
+
+/* Content card. */
+body.manoush-account-page .manoush-account .woocommerce-MyAccount-content {
+    float: none;
+    width: auto;
+    min-width: 0;
+    padding: 24px;
+    background: var(--ma-card);
+    border: 1px solid var(--ma-border);
+    border-radius: 16px;
+}
+
+/* Orders tab: no card padding or border (the extra class also beats the mobile padding rule below). */
+body.manoush-account-page.woocommerce-orders .manoush-account .woocommerce-MyAccount-content {
+    padding: 0;
+    border: 0;
+}
+
+/* ---------- Dashboard ---------- */
+
+.manoush-dash__intro {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding-bottom: 36px;
+    border-bottom: 1px solid var(--ma-border);
+}
+
+.manoush-dash__avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    background: var(--ma-chip);
+    color: var(--ma-text);
+    font-size: 28px;
+    flex-shrink: 0;
+}
+
+.manoush-dash__avatar .manoush-ico {
+    stroke-width: 1.4;
+}
+
+body.manoush-account-page .manoush-dash__hello {
+    margin: 0 0 6px;
+    font-size: 20px;
+    line-height: 1.2;
+    font-weight: 700;
+    color: var(--ma-text);
+}
+
+.manoush-dash__hello span {
+    color: var(--ma-dark);
+}
+
+.manoush-dash__intro p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ma-muted);
+}
+
+.manoush-dash__cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    margin-top: 36px;
+}
+
+.manoush-dash-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px;
+    border: 1px solid var(--ma-border);
+    border-radius: 14px;
+    background: var(--ma-card);
+    color: var(--ma-text);
+    text-decoration: none;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.manoush-dash-card:hover {
+    box-shadow: 0 8px 22px rgba(44, 62, 24, 0.09);
+    transform: translateY(-2px);
+    color: var(--ma-text);
+}
+
+.manoush-dash-card__icon,
+.manoush-dash-card__arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--ma-chip);
+    color: var(--ma-dark);
+}
+
+.manoush-dash-card__icon {
+    width: 48px;
+    height: 48px;
+    font-size: 22px;
+}
+
+.manoush-dash-card__arrow {
+    width: 42px;
+    height: 42px;
+    font-size: 20px;
+    margin-top: auto;
+}
+
+.manoush-dash-card__text {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.manoush-dash-card__text strong {
+    font-size: 18px;
+    line-height: 1.2;
+    font-weight: 700;
+}
+
+.manoush-dash-card__text span {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ma-muted);
+}
+
+.manoush-dash__extra:not(:empty) {
+    margin-top: 30px;
+}
+
+/* ---------- Buttons ---------- */
+
+body.manoush-account-page .manoush-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 22px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ma-olive);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+body.manoush-account-page .manoush-btn:hover,
+body.manoush-account-page .manoush-btn:focus-visible {
+    background: var(--ma-dark);
+    color: #fff;
+}
+
+body.manoush-account-page .manoush-btn--lg {
+    padding: 18px 40px;
+    font-size: 17px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* ---------- Orders ---------- */
+
+.manoush-orders {
+    overflow-x: auto;
+    border: 1px solid var(--ma-border);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(26, 26, 26, 0.04);
+}
+
+body.manoush-account-page .manoush-orders__table {
+    width: 100%;
+    margin: 0;
+    border: 0;
+    border-collapse: collapse;
+}
+
+body.manoush-account-page .manoush-orders__table th,
+body.manoush-account-page .manoush-orders__table td {
+    padding: 12px 16px;
+    border: 0;
+    border-bottom: 1px solid var(--ma-border);
+    background: none;
+    text-align: left;
+    font-size: 12px;
+    white-space: nowrap;
+    color: var(--ma-text);
+    vertical-align: middle;
+}
+
+body.manoush-account-page .manoush-orders__table tr {
+    line-height: 1.2em;
+}
+
+body.manoush-account-page .manoush-orders__table thead th {
+    background: #F5F2EA;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ma-text);
+}
+
+body.manoush-account-page .manoush-orders__table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.manoush-orders__table .woocommerce-orders-table__cell-order-number a {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ma-dark);
+    text-decoration: none;
+}
+
+.manoush-orders__table .woocommerce-orders-table__cell-order-actions {
+    white-space: nowrap;
+}
+
+.manoush-orders__table .woocommerce-orders-table__cell-order-actions .manoush-btn + .manoush-btn {
+    margin-left: 6px;
+}
+
+/* Compact buttons; Cancel is the outlined one. */
+body.manoush-account-page .manoush-orders__table .manoush-btn {
+    padding: 6px 14px;
+    font-size: 13px;
+}
+
+body.manoush-account-page .manoush-orders__table .manoush-btn.cancel {
+    background: #fff;
+    border: 1px solid var(--ma-olive);
+    color: #fff;
+}
+
+body.manoush-account-page .manoush-orders__table .manoush-btn.cancel:hover,
+body.manoush-account-page .manoush-orders__table .manoush-btn.cancel:focus-visible {
+    background: var(--ma-olive);
+    color: #fff;
+}
+
+.manoush-orders__table .manoush-tag {
+    margin-left: 6px;
+    padding: 1px 9px;
+    font-size: 11px;
+}
+
+.manoush-status {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    color: var(--ma-text);
+}
+
+.manoush-status .manoush-ico {
+    font-size: 20px;
+}
+
+.manoush-status strong {
+    font-weight: 500;
+}
+
+.manoush-status__note {
+    color: var(--ma-muted);
+}
+
+.manoush-status__note::before {
+    content: "\00b7\00a0";
+}
+
+.manoush-status.is-active,
+.manoush-status.is-done {
+    color: var(--ma-olive);
+}
+
+.manoush-status.is-active strong,
+.manoush-status.is-done strong {
+    font-weight: 700;
+    color: var(--ma-dark);
+}
+
+.manoush-status.is-off {
+    color: var(--ma-muted);
+}
+
+.manoush-orders__pagination {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+/* Empty state (no orders). */
+.manoush-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 0;
+    text-align: center;
+}
+
+.manoush-empty__icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: var(--ma-chip);
+    color: var(--ma-dark);
+    font-size: 46px;
+}
+
+.manoush-empty__icon .manoush-ico {
+    stroke-width: 1.7;
+}
+
+/* "Confirm your email address" prompt (WooCommerce, unverified customers). */
+.manoush-verify {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    margin: 0 0 24px;
+    padding: 22px 28px;
+    border: 1px solid var(--ma-border);
+    border-radius: 14px;
+    background: #F8F5EE;
+}
+
+.manoush-verify__icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--ma-chip);
+    color: var(--ma-dark);
+    font-size: 38px;
+}
+
+.manoush-verify__icon .manoush-ico {
+    stroke-width: 1.7;
+}
+
+.manoush-verify__body {
+    flex: 1;
+    min-width: 0;
+}
+
+body.manoush-account-page .manoush-verify__title {
+    margin: 0 0 6px;
+    font-size: 24px;
+    line-height: 1.2;
+    font-weight: 700;
+    color: var(--ma-dark);
+}
+
+.manoush-verify__text {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--ma-muted);
+}
+
+body.manoush-account-page .manoush-verify__btn {
+    flex-shrink: 0;
+    gap: 10px;
+    padding: 14px 32px;
+    font-size: 17px;
+    font-weight: 500;
+}
+
+@media (max-width: 900px) {
+    .manoush-verify {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 18px;
+        padding: 22px 20px;
+    }
+
+    body.manoush-account-page .manoush-verify__btn {
+        align-self: stretch;
+    }
+}
+
+body.manoush-account-page .manoush-empty__title {
+    margin: 22px 0 10px;
+    font-size: 24px;
+    line-height: 1.2;
+    font-weight: 700;
+    color: var(--ma-text);
+}
+
+.manoush-empty__text {
+    max-width: 560px;
+    margin: 0 0 24px;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--ma-muted);
+}
+
+body.manoush-account-page .manoush-empty__btn {
+    gap: 10px;
+    padding: 14px 32px;
+    font-size: 17px;
+    font-weight: 500;
+}
+
+.manoush-empty__btn .manoush-ico {
+    font-size: 20px;
+}
+
+/* Empty state / notices inside the content card. */
+body.manoush-account-page .manoush-account .woocommerce-MyAccount-content .woocommerce-info,
+body.manoush-account-page .manoush-account .woocommerce-MyAccount-content .woocommerce-message {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin: 0;
+    padding: 8px 16px;
+    border: 1px solid var(--ma-border);
+    border-top: 1px solid var(--ma-border);
+    border-radius: 12px;
+    background: #F5F2EA;
+    color: var(--ma-text);
+    line-height: 1.4em;
+    margin-bottom: 12px;
+}
+
+body.manoush-account-page .manoush-account .woocommerce-MyAccount-content .woocommerce-info::before,
+body.manoush-account-page .manoush-account .woocommerce-MyAccount-content .woocommerce-message::before {
+    display: none;
+}
+
+/* ---------- Account details ---------- */
+
+body.manoush-account-page .manoush-edit__title {
+    margin: 0 0 6px;
+    font-size: 24px;
+    line-height: 1.3;
+    font-weight: 700;
+    color: var(--ma-text);
+}
+
+.manoush-edit__desc {
+    margin: 0 0 24px;
+    font-size: 16px;
+    color: var(--ma-muted);
+}
+
+.manoush-edit__section--password {
+    margin-top: 32px;
+    padding-top: 32px;
+    border-top: 1px solid var(--ma-border);
+}
+
+.manoush-edit__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 24px;
+}
+
+.manoush-field {
+    margin: 0;
+}
+
+.manoush-field--wide {
+    grid-column: 1 / -1;
+}
+
+.manoush-field label {
+    display: block;
+    margin: 0 0 8px;
+    font-size: 16px;
+    color: var(--ma-text);
+}
+
+.manoush-field .required {
+    color: #d33;
+    text-decoration: none;
+}
+
+body.manoush-account-page .manoush-field input[type="text"],
+body.manoush-account-page .manoush-field input[type="email"],
+body.manoush-account-page .manoush-field input[type="password"] {
+    width: 100%;
+    height: 52px;
+    margin: 0;
+    padding: 0 16px;
+    border: 1px solid #DDD8C8;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: none;
+    font-size: 17px;
+    color: var(--ma-text);
+}
+
+body.manoush-account-page .manoush-field input:focus {
+    outline: 2px solid rgba(85, 107, 47, 0.35);
+    outline-offset: 0;
+    border-color: var(--ma-olive);
+}
+
+.manoush-field__hint {
+    display: block;
+    margin-top: 8px;
+    font-size: 15px;
+    color: var(--ma-muted);
+}
+
+/* Password rows: label left, input right on desktop. */
+.manoush-edit__rows {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.manoush-field--row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: center;
+}
+
+.manoush-field--row label {
+    margin: 0;
+}
+
+.manoush-pw {
+    position: relative;
+    display: block;
+}
+
+.manoush-edit__extra:not(:empty) {
+    margin-top: 24px;
+}
+
+.manoush-edit__extra label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 16px;
+    color: var(--ma-text);
+}
+
+.manoush-edit__actions {
+    margin: 32px 0 0;
+}
+
+/* ---------- Mobile bottom bar + drawer (hidden on desktop) ---------- */
+
+.manoush-tabbar,
+.manoush-drawer {
+    display: none;
+}
+
+@media (max-width: 1100px) {
+    .manoush-dash__cards {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .manoush-dash-card {
+        flex-direction: row;
+        align-items: center;
+        gap: 18px;
+        padding: 20px 22px;
+    }
+
+    .manoush-dash-card__icon {
+        width: 52px;
+        height: 52px;
+        font-size: 24px;
+    }
+
+    .manoush-dash-card__arrow {
+        width: 38px;
+        height: 38px;
+        font-size: 18px;
+        margin-top: 0;
+        margin-left: auto;
+    }
+
+    .manoush-dash-card__text {
+        flex: 1;
+    }
+
+    .manoush-dash-card__text strong {
+        font-size: 17px;
+    }
+
+    .manoush-dash-card__text span {
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 768px) {
+    body.manoush-account-page {
+        padding-bottom: calc(84px + env(safe-area-inset-bottom));
+    }
+
+    .manoush-account {
+        padding: 20px 0 32px;
+    }
+
+    .manoush-account::before {
+        width: 220px;
+        height: 180px;
+        opacity: 0.55;
+    }
+
+    body.manoush-account-page .manoush-account__title {
+        font-size: 34px;
+    }
+
+    .manoush-account__subtitle {
+        font-size: 16px;
+    }
+
+    .manoush-account__layout {
+        grid-template-columns: minmax(0, 1fr);
+        margin-top: 24px;
+    }
+
+    /* The sidebar is replaced by the bottom bar and the Account drawer. */
+    .manoush-account__nav {
+        display: none;
+    }
+
+    body.manoush-account-page .manoush-account .woocommerce-MyAccount-content {
+        padding: 20px 16px;
+    }
+
+    .manoush-dash__intro {
+        gap: 16px;
+        padding-bottom: 22px;
+    }
+
+    .manoush-dash__avatar {
+        width: 60px;
+        height: 60px;
+        font-size: 30px;
+    }
+
+    body.manoush-account-page .manoush-dash__hello {
+        font-size: 19px;
+    }
+
+    .manoush-dash__intro p {
+        font-size: 13px;
+    }
+
+    .manoush-dash__cards {
+        margin-top: 22px;
+    }
+
+    /* Orders: each row becomes a card with labelled lines. */
+    .manoush-orders {
+        overflow: visible;
+        border: 0;
+        border-radius: 0;
+    }
+
+    body.manoush-account-page .manoush-orders__table,
+    body.manoush-account-page .manoush-orders__table tbody,
+    body.manoush-account-page .manoush-orders__table tr,
+    body.manoush-account-page .manoush-orders__table td {
+        display: block;
+        width: 100%;
+    }
+
+    body.manoush-account-page .manoush-orders__table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+    }
+
+    body.manoush-account-page .manoush-orders__table tr {
+        margin-bottom: 14px;
+        border: 1px solid var(--ma-border);
+        border-radius: 12px;
+        background: #fff;
+        overflow: hidden;
+    }
+
+    body.manoush-account-page .manoush-orders__table td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 12px 16px;
+        font-size: 15px;
+        text-align: right;
+        white-space: normal;
+    }
+
+    body.manoush-account-page .manoush-orders__table td::before {
+        content: attr(data-title);
+        flex-shrink: 0;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--ma-muted);
+    }
+
+    body.manoush-account-page .manoush-orders__table tbody tr:last-child td {
+        border-bottom: 1px solid var(--ma-border);
+    }
+
+    body.manoush-account-page .manoush-orders__table td:last-child {
+        border-bottom: 0;
+    }
+
+    .manoush-status {
+        justify-content: flex-end;
+    }
+
+    /* Account details: stacked fields, full-width button. */
+    .manoush-edit__grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .manoush-edit__grid .manoush-field:nth-child(-n + 2) {
+        grid-column: auto;
+    }
+
+    .manoush-field--row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .manoush-edit__actions .manoush-btn {
+        width: 100%;
+    }
+
+    /* Bottom navigation bar. */
+    .manoush-tabbar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 900;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+        background: #fff;
+        border-top: 1px solid var(--ma-border);
+        box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.05);
+    }
+
+    .manoush-tabbar__item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        min-height: 56px;
+        padding: 6px 4px;
+        border: 0;
+        border-radius: 12px;
+        background: transparent;
+        color: var(--ma-text);
+        font: inherit;
+        font-size: 12px;
+        line-height: 1.2;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .manoush-tabbar__item .manoush-ico {
+        font-size: 24px;
+    }
+
+    .manoush-tabbar__item.is-active {
+        background: var(--ma-chip);
+        color: var(--ma-dark);
+        font-weight: 700;
+    }
+
+    /* Full-screen Account drawer. */
+    .manoush-drawer {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+        background: #FAF8F3;
+        visibility: hidden;
+        transform: translateY(24px);
+        opacity: 0;
+        transition: transform 0.25s ease, opacity 0.25s ease, visibility 0s linear 0.25s;
+    }
+
+    .manoush-drawer.is-open {
+        visibility: visible;
+        transform: none;
+        opacity: 1;
+        transition: transform 0.25s ease, opacity 0.25s ease, visibility 0s;
+    }
+
+    body.manoush-drawer-open {
+        overflow: hidden;
+    }
+
+    .manoush-drawer__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 20px;
+        background: #fff;
+        border-bottom: 1px solid var(--ma-border);
+    }
+
+    .manoush-drawer__head h2 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--ma-text);
+    }
+
+    .manoush-drawer__close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: var(--ma-text);
+        font-size: 26px;
+        cursor: pointer;
+    }
+
+    .manoush-drawer__user {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 24px 20px;
+    }
+
+    .manoush-drawer__avatar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background: var(--ma-chip);
+        font-size: 30px;
+        flex-shrink: 0;
+    }
+
+    .manoush-drawer__user div {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .manoush-drawer__user strong {
+        font-size: 20px;
+        color: var(--ma-text);
+    }
+
+    .manoush-drawer__user span {
+        overflow-wrap: anywhere;
+        font-size: 15px;
+        color: var(--ma-muted);
+    }
+
+    .manoush-drawer__links {
+        margin: 0 16px 24px;
+        padding: 0;
+        list-style: none;
+        background: #fff;
+        border: 1px solid var(--ma-border);
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .manoush-drawer__links li {
+        margin: 0;
+    }
+
+    .manoush-drawer__links li + li {
+        border-top: 1px solid var(--ma-border);
+    }
+
+    .manoush-drawer__links a {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 18px 18px;
+        color: var(--ma-text);
+        font-size: 17px;
+        text-decoration: none;
+    }
+
+    .manoush-drawer__links a span {
+        flex: 1;
+    }
+
+    .manoush-drawer__links a[aria-current] {
+        background: var(--ma-soft);
+        color: var(--ma-dark);
+        font-weight: 700;
+    }
+
+    .manoush-drawer__links .manoush-ico {
+        font-size: 24px;
+    }
+
+    .manoush-drawer__links .manoush-ico--chevron {
+        font-size: 18px;
+        color: #6f6f63;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .manoush-drawer,
+    .manoush-drawer.is-open,
+    .manoush-dash-card {
+        transition: none;
+    }
+}
+
+/* ---------- View order (same cards as the Order Received page) ---------- */
+
+.manoush-view__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin-bottom: 20px;
+}
+
+body.manoush-account-page .manoush-view__title {
+    margin: 0 0 4px;
+    font-size: 20px;
+    line-height: 1.2;
+    font-weight: 700;
+    color: var(--ma-text);
+}
+
+.manoush-view__date {
+    margin: 0;
+    font-size: 14px;
+    color: var(--ma-muted);
+}
+
+.manoush-view__extra {
+    margin-bottom: 20px;
+}
+
+.manoush-view__extra p {
+    margin: 0 0 6px;
+    font-size: 14px;
+    color: var(--ma-text);
+}
+
+.manoush-view__extra p:last-child {
+    margin-bottom: 0;
+}
+
+.manoush-view__updates {
+    margin-bottom: 20px;
+}
+
+.manoush-updates {
+    margin: 0;
+    list-style: none;
+}
+
+.manoush-updates li {
+    margin: 0 0 14px;
+}
+
+.manoush-updates li:last-child {
+    margin-bottom: 0;
+}
+
+.manoush-updates time {
+    display: block;
+    font-size: 13px;
+    color: var(--ma-muted);
+}
+
+.manoush-updates p {
+    margin: 2px 0 0;
+}
+
+.manoush-view__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.manoush-view__side {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.manoush-view__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.manoush-card {
+    background: var(--ma-card);
+    border: 1px solid var(--ma-border);
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+body.manoush-account-page .manoush-card .manoush-card__title {
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--ma-chip);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: left;
+    color: var(--ma-text);
+}
+
+.manoush-card__body {
+    padding: 16px 20px;
+    font-size: 14px;
+}
+
+.manoush-card__row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.manoush-card__grow {
+    flex: 1;
+    min-width: 0;
+}
+
+.manoush-card__avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--ma-chip);
+    color: var(--ma-muted);
+    font-size: 20px;
+}
+
+.manoush-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: var(--ma-chip);
+    color: var(--ma-muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.manoush-badge--paid {
+    background: var(--ma-soft);
+    color: var(--ma-olive);
+}
+
+.manoush-badge .manoush-ico {
+    font-size: 16px;
+}
+
+.manoush-contact {
+    margin: 0;
+    font-size: 14px;
+    padding: 0;
+    list-style: none;
+    min-width: 0;
+}
+
+.manoush-contact li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 6px;
+    overflow-wrap: anywhere;
+}
+
+.manoush-contact li:last-child {
+    margin-bottom: 0;
+}
+
+.manoush-contact .manoush-ico {
+    font-size: 15px;
+    color: var(--ma-muted);
+}
+
+body.manoush-account-page .manoush-items {
+    width: 100%;
+    margin: 0;
+    border: 0;
+    border-collapse: collapse;
+}
+
+body.manoush-account-page .manoush-items th,
+body.manoush-account-page .manoush-items td {
+    padding: 12px 0;
+    border: 0;
+    border-bottom: 1px solid var(--ma-border);
+    background: none;
+    text-align: left;
+    font-size: 14px;
+    color: var(--ma-text);
+}
+
+body.manoush-account-page .manoush-items thead th {
+    padding-top: 0;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ma-muted);
+}
+
+body.manoush-account-page .manoush-items th:last-child,
+body.manoush-account-page .manoush-items td:last-child {
+    text-align: right;
+}
+
+body.manoush-account-page .manoush-items tfoot th {
+    font-weight: 400;
+}
+
+body.manoush-account-page .manoush-items tfoot tr:last-child th,
+body.manoush-account-page .manoush-items tfoot tr:last-child td {
+    border-bottom: 0;
+}
+
+body.manoush-account-page .manoush-items__row--order_total th,
+body.manoush-account-page .manoush-items__row--order_total td {
+    font-weight: 700;
+}
+
+body.manoush-account-page .manoush-items__row--order_total td {
+    color: var(--ma-olive);
+    font-size: 16px;
+}
+
+.manoush-items__qty {
+    margin-left: 4px;
+    color: var(--ma-muted);
+}
+
+.manoush-items .wc-item-meta {
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+    color: var(--ma-muted);
+}
+
+.manoush-items .wc-item-meta li,
+.manoush-items .wc-item-meta p {
+    display: inline;
+    margin: 0;
+}
+
+@media (max-width: 900px) {
+    .manoush-view__grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    body.manoush-account-page .manoush-card .manoush-card__title {
+        padding: 12px 16px;
+        font-size: 15px;
+    }
+
+    .manoush-card__body {
+        padding: 14px 16px;
+    }
+}
+
+/* Status in the header is as compact as the rest. */
+.manoush-view__head .manoush-status .manoush-ico {
+    font-size: 16px;
+}
+
+/* ---------- View order: compact look (header pill, highlighted total, actions) ---------- */
+
+.manoush-view__head .manoush-status {
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: var(--ma-chip);
+    font-size: 12px;
+    line-height: 1.5em;
+}
+
+.manoush-view__date {
+    font-size: 13px;
+}
+
+body.manoush-account-page .manoush-card .manoush-card__title {
+    padding: 12px 20px;
+    font-size: 15px;
+}
+
+.manoush-card__body {
+    font-size: 13px;
+}
+
+body.manoush-account-page .manoush-items th,
+body.manoush-account-page .manoush-items td {
+    padding: 10px 8px;
+    font-size: 13px;
+    line-height: 1.5em;
+}
+
+body.manoush-account-page .manoush-items th:first-child,
+body.manoush-account-page .manoush-items td:first-child {
+    padding-left: 0;
+}
+
+body.manoush-account-page .manoush-items th:last-child,
+body.manoush-account-page .manoush-items td:last-child {
+    padding-right: 0;
+}
+
+/* Total: a light olive band, prices stay right-aligned. */
+body.manoush-account-page .manoush-items__row--order_total th,
+body.manoush-account-page .manoush-items__row--order_total td {
+    background: var(--ma-soft);
+    border-bottom: 0;
+    color: var(--ma-dark);
+}
+
+/* Band ends; the longer selector beats the th:first-child / td:last-child padding reset above. */
+body.manoush-account-page .manoush-items tfoot .manoush-items__row--order_total th {
+    padding-left: 20px;
+    border-radius: 10px 0 0 10px;
+}
+
+body.manoush-account-page .manoush-items tfoot .manoush-items__row--order_total td {
+    padding-right: 20px;
+    border-radius: 0 10px 10px 0;
+    font-size: 15px;
+}
+
+/* No lines above or below the band: its own borders, and the bottom line of the row before it. */
+body.manoush-account-page .manoush-items tfoot .manoush-items__row--order_total th,
+body.manoush-account-page .manoush-items tfoot .manoush-items__row--order_total td {
+    border-top: 0;
+    border-bottom: 0;
+}
+
+body.manoush-account-page .manoush-items tfoot tr:has(+ .manoush-items__row--order_total) th,
+body.manoush-account-page .manoush-items tfoot tr:has(+ .manoush-items__row--order_total) td {
+    border-bottom: 0;
+}
+
+body.manoush-account-page .manoush-items__row--upfront td,
+body.manoush-account-page .manoush-items__row--remaining td {
+    font-weight: 700;
+}
+
+.manoush-items__row .manoush-badge {
+    border-radius: 6px;
+    background: var(--ma-chip);
+    color: #7a6a1f;
+}
+
+.manoush-items__row .manoush-badge--paid {
+    background: var(--ma-soft);
+    color: var(--ma-olive);
+}
+
+/* Pay / Cancel under the table: Cancel is the outlined one. */
+.manoush-view__actions .manoush-btn {
+    padding: 8px 24px;
+    font-size: 14px;
+}
+
+body.manoush-account-page .manoush-view__actions .manoush-btn.cancel {
+    background: #fff;
+    border: 1px solid var(--ma-olive);
+    color: #fff;
+}
+
+body.manoush-account-page .manoush-view__actions .manoush-btn.cancel:hover,
+body.manoush-account-page .manoush-view__actions .manoush-btn.cancel:focus-visible {
+    background: var(--ma-olive);
+    color: #fff;
+}
+
+.manoush-view__side .manoush-card__avatar {
+    width: 42px;
+    height: 42px;
+    font-size: 18px;
+}
+
+@media (max-width: 768px) {
+    .manoush-view__head .manoush-status {
+        padding: 6px 12px;
+    }
+
+    .manoush-view__actions {
+        flex-direction: column;
+    }
+
+    body.manoush-account-page .manoush-view__actions .manoush-btn {
+        width: 100%;
+    }
+
+    body.manoush-account-page .manoush-items th,
+    body.manoush-account-page .manoush-items td {
+        padding: 9px 6px;
+    }
+}

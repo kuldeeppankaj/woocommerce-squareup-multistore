@@ -1,0 +1,124 @@
+/*
+ * Approved Order Reviews widget: only what differs from the Review Cards module (review-cards.css).
+ * Every rule is scoped under .mrc--orders.
+ */
+
+/*
+ * Order tag, top right of the card. Same soft pill as the platform badges on the Review Cards
+ * (Google, Uber Eats ...), tinted olive. Only catering reviews get one.
+ */
+.mrc--orders .mrc__badge {
+	padding: 4px 12px;
+	white-space: nowrap;
+}
+
+.mrc--orders .mrc__badge--catering {
+	background: #e3e6c4;
+	color: #4b4e20;
+}
+
+/* Small title, heading and description above the cards (same look as the site's section headings). */
+.mrc-head {
+	text-align: center;
+	margin: 0 0 40px;
+}
+
+.mrc-head__eyebrow {
+	margin: 0 0 14px;
+	font-family: Barlow, sans-serif;
+	font-size: 15px;
+	font-weight: 700;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+	line-height: 1.2;
+	color: var(--md-olive-dark, #4b4e20);
+}
+
+.mrc-head .mrc-head__title {
+	margin: 0 0 14px;
+	font-family: Barlow, sans-serif;
+	font-size: 44px;
+	font-weight: 700;
+	line-height: 1.1;
+	color: var(--md-ink, #1a1a1a);
+}
+
+.mrc-head__text {
+	max-width: 640px;
+	margin: 0 auto;
+	font-size: 17px;
+	line-height: 1.6;
+	color: var(--md-muted, #5c5c52);
+}
+
+.mrc-head__title:last-child,
+.mrc-head__eyebrow:last-child,
+.mrc-head__text:last-child {
+	margin-bottom: 0;
+}
+
+@media (max-width: 767px) {
+	.mrc-head {
+		margin-bottom: 28px;
+	}
+
+	.mrc-head .mrc-head__title {
+		font-size: 32px;
+	}
+}
+
+/* Verified order / date line under the name. */
+.mrc--orders .mrc__meta {
+	margin: 4px 0 0;
+	font-size: 13px;
+	line-height: 1.3;
+	color: var(--mrc-muted);
+}
+
+/* Reviews vary in length: keep long ones inside the card. */
+.mrc--orders .mrc__text {
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+}
+
+/* Icons from Elementor's icon picker: stars and arrows follow the text color and the size controls. */
+.mrc--orders .mrc__star i,
+.mrc--orders .mrc__arrow i {
+	display: block;
+	font-size: inherit;
+	line-height: 1;
+	color: inherit;
+}
+
+.mrc--orders .mrc__star svg,
+.mrc--orders .mrc__arrow svg {
+	display: block;
+	width: 1em;
+	height: 1em;
+	fill: currentColor;
+}
+
+.mrc--orders .mrc__star svg {
+	width: 100%;
+	height: 100%;
+}
+
+.mrc--orders .mrc__star {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.mrc-empty {
+	text-align: center;
+	color: var(--md-muted, #5c5c52);
+}
+
+/* The name sits clear of the corner tag, only on cards that have one. */
+.mrc--orders .mrc__head {
+	padding-right: 0;
+}
+
+.mrc--orders .mrc__badge + .mrc__head {
+	padding-right: 100px;
+}

@@ -1,0 +1,871 @@
+/**
+ * Pickup store selector, chooser modal and locator.
+ *
+ * Theme-neutral: inherits the theme's font, and adapts to light and dark.
+ */
+
+/* Chooser trigger ------------------------------------------------------ */
+
+/*
+ * The [wqms_store_selector] shortcode. It is only a trigger: clicking it opens
+ * the chooser modal, so there is one selection flow rather than two. Sized to
+ * its content so it behaves the same in a header, a sidebar or a page body.
+ */
+.wqms-store-dropdown {
+	display: inline-block;
+	text-align: left;
+}
+
+.wqms-store-dropdown__trigger {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 0;
+	padding: 0.3rem 0.9rem;
+	border: 0;
+	border-radius: 50px;
+	background: unset;
+	color: #010101;
+	font: inherit;
+	font-size: 0.95rem;
+	line-height: 1.3;
+	cursor: pointer;
+}
+
+.wqms-store-dropdown__trigger:hover,
+.wqms-store-dropdown__trigger:focus-visible {
+	background: #0000000f;
+}
+
+.wqms-store-dropdown__trigger .wqms-icon {
+	width: 1.05em;
+	height: 1.05em;
+	flex: none;
+}
+
+.wqms-store-dropdown__label {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	min-width: 0;
+}
+
+.wqms-store-dropdown__prefix {
+	opacity: 0.75;
+}
+
+.wqms-store-dropdown__value {
+	font-weight: 600;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+@media screen and (max-width: 480px) {
+
+	.wqms-store-dropdown,
+	.wqms-store-dropdown__trigger {
+		display: flex;
+		width: 100%;
+	}
+}
+
+/* Modal shell --------------------------------------------------------- */
+
+.wqms-store-modal[hidden] {
+	display: none;
+}
+
+.wqms-store-modal {
+	position: fixed;
+	inset: 0;
+	z-index: 100000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 1rem;
+}
+
+.wqms-store-modal__backdrop {
+	position: absolute;
+	inset: 0;
+	background: rgba(15, 23, 42, 0.55);
+}
+
+.wqms-store-modal__panel {
+	position: relative;
+	width: 100%;
+	max-width: 62rem;
+	max-height: 92vh;
+	overflow-y: auto;
+	padding: 2.5rem 2.5rem 2rem;
+	border-radius: 14px;
+	background: #fff;
+	color: #1e293b;
+	color-scheme: light;
+	box-shadow: 0 20px 60px rgba(15, 23, 42, 0.25);
+}
+
+.wqms-store-modal__close {
+	position: absolute;
+	top: 1rem;
+	right: 1rem;
+	display: inline-flex;
+	padding: 0.4rem;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	color: #64748b;
+	cursor: pointer;
+}
+
+.wqms-store-modal__close:hover,
+.wqms-store-modal__close:focus {
+	background: #f1f5f9;
+	color: #1e293b;
+}
+
+.wqms-store-modal__close[hidden] {
+	display: none;
+}
+
+.wqms-icon {
+	width: 1.25em;
+	height: 1.25em;
+	flex: 0 0 auto;
+}
+
+/* Header -------------------------------------------------------------- */
+
+.wqms-store-modal__header {
+	text-align: center;
+	margin-bottom: 1.75rem;
+}
+
+.wqms-store-modal__icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 3.25rem;
+	height: 3.25rem;
+	margin-bottom: 1rem;
+	border-radius: 50%;
+	background: #e0edff;
+	color: #2563eb;
+}
+
+.wqms-store-modal__icon .wqms-icon {
+	width: 1.6rem;
+	height: 1.6rem;
+}
+
+.wqms-store-modal__title {
+	margin: 0 0 0.5rem;
+	font-size: clamp(1.4rem, 2.6vw, 2rem);
+	font-weight: 700;
+	line-height: 1.25;
+}
+
+.wqms-store-modal__intro {
+	margin: 0;
+	color: #64748b;
+	font-size: 1rem;
+	line-height: 1.4em;
+}
+
+/* Store cards --------------------------------------------------------- */
+
+.wqms-store-modal__list {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+	gap: 1rem;
+	margin-bottom: 1.5rem;
+}
+
+.wqms-store-option {
+	display: block;
+	position: relative;
+	padding: 0.75rem;
+	border: 1.5px solid #e2e8f0;
+	border-radius: 10px;
+	background: #fff;
+	cursor: pointer;
+}
+
+.wqms-store-option:hover {
+	border-color: #cbd5e1;
+}
+
+.wqms-store-option.is-selected,
+.wqms-store-option:hover {
+	border-color: #62652b;
+	box-shadow: 0 0 0 1px #62652b;
+}
+
+/* The real radio stays in the accessibility tree but is visually replaced. */
+.wqms-store-option__input {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.wqms-store-option__image img {
+	display: block;
+	width: 100%;
+	height: 9.5rem;
+	object-fit: cover;
+	border-radius: 7px;
+	margin-bottom: 0.85rem;
+}
+
+.wqms-store-option__body {
+	display: block;
+}
+
+.wqms-store-option__name {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	font-weight: 700;
+	font-size: 1.05rem;
+	margin-bottom: 0.5rem;
+}
+
+.wqms-store-option__radio {
+	width: 1.15rem;
+	height: 1.15rem;
+	flex: 0 0 auto;
+	border: 2px solid #cbd5e1;
+	border-radius: 50%;
+	background: #fff;
+}
+
+.wqms-store-option.is-selected .wqms-store-option__radio {
+	border-color: #62652b;
+	box-shadow: inset 0 0 0 3.5px #fff, inset 0 0 0 1rem #62652b;
+}
+
+.wqms-store-option__address,
+.wqms-store-option__hours {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.45rem;
+	margin-bottom: 0.55rem;
+	color: #64748b;
+	font-size: 0.9rem;
+	line-height: 1.4;
+}
+
+.wqms-store-option__address .wqms-icon,
+.wqms-store-option__hours .wqms-icon {
+	margin-top: 0.1em;
+}
+
+.wqms-store-option__week {
+	color: #64748b;
+	font-size: 0.9rem;
+}
+
+.wqms-store-option__week-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	cursor: pointer;
+	color: #334155;
+	font-weight: 600;
+	list-style: none;
+}
+
+.wqms-store-option__week-toggle::-webkit-details-marker {
+	display: none;
+}
+
+.wqms-store-option__week-toggle .wqms-icon {
+	transition: transform 0.15s ease;
+}
+
+.wqms-store-option__week[open] .wqms-store-option__week-toggle .wqms-icon {
+	transform: rotate(180deg);
+}
+
+.wqms-store-option__week-list {
+	display: block;
+	margin-top: 0.4rem;
+}
+
+.wqms-store-option__week-row {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 0.15rem 0;
+	line-height: 1.4;
+}
+
+.wqms-store-option__week-day {
+	font-weight: 600;
+}
+
+.wqms-store-option__week-time {
+	text-align: right;
+}
+
+.wqms-store-option__detail {
+	display: block;
+	margin-bottom: 0.4rem;
+	color: #64748b;
+	font-size: 0.85rem;
+}
+
+.wqms-badge {
+	position: absolute;
+	top: 20px;
+	right: 20px;
+	padding: 6px 10px 4px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.4em;
+	text-transform: uppercase;
+}
+
+.wqms-badge--open {
+	background: #dcfce7;
+	color: #15803d;
+}
+
+.wqms-badge--closed {
+	background: #fee2e2;
+	color: #b91c1c;
+}
+
+/* Divider ------------------------------------------------------------- */
+
+.wqms-store-modal__divider {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	margin: 1.5rem 0;
+	color: #94a3b8;
+	font-size: 0.85rem;
+}
+
+.wqms-store-modal__divider::before,
+.wqms-store-modal__divider::after {
+	content: "";
+	flex: 1;
+	height: 1px;
+	background: #e2e8f0;
+}
+
+/* Postcode search ----------------------------------------------------- */
+
+.wqms-store-modal__search {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	flex-wrap: wrap;
+	margin-bottom: 1.5rem;
+}
+
+.wqms-store-modal__search-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 3rem;
+	height: 3rem;
+	flex: 0 0 auto;
+	border-radius: 50%;
+	background: #f1f5f9;
+	color: #334155;
+}
+
+.wqms-store-modal__search-text {
+	flex: 1 1 14rem;
+	display: block;
+	line-height: 1.4;
+}
+
+.wqms-store-modal__search-text strong {
+	display: block;
+	font-size: 1.05rem;
+}
+
+.wqms-store-modal__search-text span {
+	color: #64748b;
+	font-size: 0.9rem;
+}
+
+.wqms-store-modal__search-field {
+	display: flex;
+	gap: 0.5rem;
+	flex: 1 1 18rem;
+}
+
+.wqms-store-modal__search-field input {
+	flex: 1;
+	min-width: 0;
+	padding: 0.7rem 0.9rem;
+	border: 1px solid #cbd5e1;
+	border-radius: 8px;
+	background: #fff;
+	color: #1e293b;
+	font: inherit;
+}
+
+.wqms-store-modal__search-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 3rem;
+	flex: 0 0 auto;
+	border: 0;
+	border-radius: 8px;
+	background: #62652b;
+	color: #fff;
+	cursor: pointer;
+}
+
+.wqms-store-modal__search-button:hover,
+.wqms-store-modal__search-button:focus {
+	filter: brightness(0.9);
+	background-color: #62652b;
+}
+
+/* Warning ------------------------------------------------------------- */
+
+.wqms-store-modal__status:empty {
+	display: none;
+}
+
+.wqms-store-modal__status {
+	margin: 0 0 1rem;
+	text-align: center;
+	font-size: 0.92rem;
+	color: #475569;
+}
+
+.wqms-store-modal__warning[hidden] {
+	display: none;
+}
+
+.wqms-store-modal__warning {
+	margin-bottom: 1.5rem;
+	padding: 12px;
+	border: 1px solid #ff0f0f;
+	border-radius: 8px;
+	background: #fef2f2;
+}
+
+.wqms-store-modal__warning p {
+	margin: 0 0 0.8rem;
+	font-size: 14px;
+	line-height: 1.4em;
+}
+
+.wqms-store-modal__warning .wqms-store-modal__warning-actions {
+	display: flex;
+	gap: 0.6rem;
+	flex-wrap: wrap;
+	margin: 0;
+}
+
+.wqms-store-modal__keep,
+.wqms-store-modal__remove {
+	padding: 0.55rem 1rem;
+	border: 1px solid #62652b;
+	border-radius: 50px;
+	background: #62652b;
+	font-family: 'Barlow', sans-serif;
+	text-transform: uppercase;
+}
+
+.wqms-store-modal__keep:hover,
+.wqms-store-modal__keep:focus,
+.wqms-store-modal__remove:hover,
+.wqms-store-modal__remove:focus {
+	filter: brightness(0.9);
+	background-color: #62652b;
+}
+
+/* Footer -------------------------------------------------------------- */
+
+.wqms-store-modal__footer {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	flex-direction: row-reverse;
+}
+
+.wqms-store-modal__continue {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.6rem;
+	min-width: 180px;
+	padding: 11px 15px;
+	border: 0;
+	border-radius: 50px;
+	background: #62652b;
+	color: #fff;
+	font: inherit;
+	font-weight: 600;
+	font-size: 16px;
+	line-height: 1.4em;
+	font-family: 'Barlow', sans-serif;
+	text-transform: uppercase;
+}
+
+.wqms-store-modal__continue:hover:not([disabled]),
+.wqms-store-modal__continue:focus:not([disabled]) {
+	filter: brightness(0.9);
+	background-color: #62652b;
+}
+
+.wqms-store-modal__continue[disabled] {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+.wqms-store-modal__later {
+	border: 1px solid #000;
+	background: transparent;
+	color: #000;
+	font-size: 16px;
+	line-height: 1.4em;
+	font-family: 'Barlow', sans-serif;
+	text-transform: uppercase;
+	padding: 10px 22px;
+	border-radius: 50px;
+}
+
+.wqms-store-modal__later:hover,
+.wqms-store-modal__later:focus {
+	background: #000;
+	color: #fff;
+}
+
+@media (max-width: 40rem) {
+	.wqms-store-modal__panel {
+		padding: 2rem 1.25rem 1.5rem;
+	}
+
+	.wqms-store-modal__continue {
+		width: 100%;
+		min-width: 0;
+	}
+
+	/* The two buttons stack, Continue first, each full width: side by side the
+	   full-width Continue squeezed "I'll choose later" into a circle. */
+	.wqms-store-modal__footer {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 0.75rem;
+	}
+
+	.wqms-store-modal__later {
+		width: 100%;
+		text-align: center;
+		white-space: nowrap;
+	}
+
+	.wqms-store-modal__header {
+		max-width: 90%;
+		margin: auto;
+		margin-bottom: 1rem;
+	}
+
+	.wqms-store-option {
+		display: flex;
+		gap: 10px;
+		position: relative;
+		padding: 8px 12px 8px 8px;
+		border: 1.5px solid #e2e8f0;
+		border-radius: 10px;
+		background: #fff;
+		cursor: pointer;
+	}
+
+	.wqms-store-option__image img {
+		margin: 0;
+		max-height: 140px;
+		object-fit: cover;
+	}
+
+	.wqms-store-option__week-row {
+		gap: 12px;
+	}
+
+	.wqms-store-option__name {
+		font-size: 14px;
+		gap: 6px;
+		flex-direction: row-reverse;
+		justify-content: space-between;
+		line-height: 1.4em;
+	}
+
+	.wqms-store-option__address,
+	.wqms-store-option__hours {
+		font-size: 12px;
+	}
+
+	.wqms-store-option__week {
+		font-size: 12px;
+		padding-left: 20px;
+		line-height: 1.4em;
+	}
+
+	.wqms-store-option__radio {
+		width: 1rem;
+		height: 1rem;
+		margin: 0;
+	}
+
+	.wqms-badge {
+		top: 12px;
+		right: auto;
+		left: 12px;
+		width: max-content;
+		font-size: 10px;
+		padding: 4px 8px 2px;
+	}
+}
+
+/* Store banner on cart and checkout ------------------------------------ */
+
+.wqms-store-banner {
+	display: flex;
+	align-items: center;
+	gap: 20px;
+	margin: 0 0 0.75em;
+	padding: 20px 24px;
+	border: 1px solid #e3e1d8;
+	border-radius: 12px;
+	background: #fff;
+	color: #1d2327;
+}
+
+.wqms-store-banner--none {
+	border-color: #ff0f0f;
+	background: #ff0f0f0f;
+}
+
+.wqms-store-banner__icon {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	width: 72px;
+	height: 72px;
+	border-radius: 50%;
+	background: #eef0dc;
+	color: #62652b;
+}
+
+.wqms-store-banner__icon .wqms-icon {
+	width: 34px;
+	height: 34px;
+}
+
+.wqms-store-banner__text {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.wqms-store-banner__address,
+.wqms-store-banner__status,
+.wqms-store-banner__test {
+	display: block;
+	margin-top: 4px;
+	font-size: 0.9em;
+}
+
+.wqms-store-banner__address {
+	opacity: 0.8;
+}
+
+.wqms-store-banner__status {
+	font-weight: 500;
+}
+
+.wqms-store-banner__test {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	color: #50575e;
+	font-size: 0.85em;
+}
+
+.wqms-store-banner__test .wqms-icon {
+	flex: 0 0 auto;
+	width: 16px;
+	height: 16px;
+}
+
+.wqms-store-banner__change {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	gap: 8px;
+	padding: 12px 22px;
+	border: 1px solid #62652b;
+	border-radius: 50px;
+	background: transparent;
+	color: #62652b;
+	font-family: 'Barlow', sans-serif;
+	text-transform: uppercase;
+	font-weight: 700;
+	font-size: 14px;
+	line-height: 1.2em;
+	cursor: pointer;
+}
+
+.wqms-store-banner__change .wqms-icon {
+	width: 18px;
+	height: 18px;
+}
+
+.wqms-store-banner__change:hover,
+.wqms-store-banner__change:focus {
+	background: #62652b;
+	color: #fff;
+}
+
+@media (max-width: 640px) {
+	.wqms-store-banner {
+		flex-wrap: wrap;
+		gap: 14px;
+		padding: 16px;
+	}
+
+	.wqms-store-banner__icon {
+		width: 52px;
+		height: 52px;
+	}
+
+	.wqms-store-banner__icon .wqms-icon {
+		width: 26px;
+		height: 26px;
+	}
+
+	.wqms-store-banner__text {
+		flex-basis: calc(100% - 70px);
+	}
+
+	.wqms-store-banner__change {
+		width: 100%;
+		justify-content: center;
+	}
+}
+
+/* Product page and opening hours --------------------------------------- */
+
+.wqms-unavailable-notice {
+	padding: 0.8em 1em;
+	border: 1px solid #ff0f0f;
+	background: rgba(179, 45, 46, 0.06);
+	border-radius: 8px;
+	font-size: 14px;
+	line-height: 1.4em;
+}
+
+.wqms-open {
+	color: #62652b;
+}
+
+.wqms-closed {
+	color: #ff0f0f;
+}
+
+.wqms-opening-hours__table {
+	border-collapse: collapse;
+}
+
+.wqms-opening-hours__table th,
+.wqms-opening-hours__table td {
+	padding: 0.2em 1.2em 0.2em 0;
+	text-align: left;
+	font-weight: 400;
+}
+
+.wqms-opening-hours__table th {
+	font-weight: 600;
+}
+
+/* Standalone locator ---------------------------------------------------- */
+
+.wqms-locator__row {
+	display: flex;
+	gap: 0.5em;
+	margin-top: 0.4em;
+}
+
+.wqms-locator__results {
+	list-style: none;
+	margin: 1em 0 0;
+	padding: 0;
+	display: grid;
+	gap: 0.8em;
+}
+
+.wqms-locator__result {
+	padding: 0.9em 1.1em;
+	border: 1px solid currentColor;
+	border-radius: 4px;
+}
+
+.wqms-locator__name {
+	display: block;
+	font-weight: 600;
+}
+
+.wqms-locator__distance,
+.wqms-locator__line {
+	display: block;
+	font-size: 0.9em;
+	opacity: 0.8;
+}
+
+.wqms-locator__choose {
+	margin-top: 0.6em;
+	padding: 0.5em 1em;
+	border: 1px solid currentColor;
+	border-radius: 4px;
+	background: transparent;
+	font: inherit;
+	cursor: pointer;
+}
+
+.wqms-locator__message:empty {
+	display: none;
+}
+
+.wqms-locator__attribution {
+	margin-top: 1em;
+	font-size: 0.8em;
+	opacity: 0.7;
+}
+
+/* Payment section notice ---------------------------------------------- */
+
+/*
+ * The script marks WooCommerce's "no payment methods available" notice hidden
+ * when it has replaced it with one that explains the missing pickup store. The
+ * hidden attribute alone is not enough: it works through a user-agent rule,
+ * and WooCommerce's own stylesheet sets display:flex on the notice, which wins.
+ *
+ * This rule is class + attribute, so it beats that on specificity without
+ * needing !important. It only ever applies to a notice the script has marked,
+ * so a missing payment method for any other reason still shows WooCommerce's
+ * own wording.
+ */
+.wc-block-checkout__no-payment-methods-notice[hidden] {
+	display: none;
+}
