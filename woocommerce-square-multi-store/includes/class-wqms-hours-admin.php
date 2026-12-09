@@ -1,6 +1,6 @@
 <?php
 /**
- * The store screens' opening-hours controls: where the hours come from, and closing a store on demand.
+ * The store screens' opening-hours controls: where the hours come from.
  *
  * @package WooCommerce_Square_Multi_Store
  */
@@ -12,18 +12,13 @@ defined( 'ABSPATH' ) || exit;
  *
  * - The hours, read-only, written the way Square writes them ("7:00 AM–12:00 PM"), with when they were last copied from
  *   Square, "Sync now" and a read-only "Preview Square hours" (administrator). They are changed in Square, never here.
- * - Temporarily closed (administrator and the store's own owner): close the store for the rest of today, for a set time,
- *   until reopened, or on certain dates (public holidays). The website then treats the store as closed straight away.
  *
- * Both work by AJAX so they sit inside the existing forms without nesting a form in a form.
+ * The buttons work by AJAX so they sit inside the existing forms without nesting a form in a form.
  */
 class WQMS_Hours_Admin {
 
 	/** Nonce action for every request from these boxes. */
 	const NONCE_ACTION = 'wqms_hours_admin';
-
-	/** The longest a closure can be set for, in days. */
-	const MAX_CLOSURE_DAYS = 60;
 
 	/**
 	 * Hook everything up.
@@ -34,7 +29,8 @@ class WQMS_Hours_Admin {
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue' ), 20 );
 		add_action( 'wp_ajax_wqms_hours_sync_now', array( __CLASS__, 'ajax_sync' ) );
 		add_action( 'wp_ajax_wqms_hours_preview', array( __CLASS__, 'ajax_preview' ) );
-		add_action( 'wp_ajax_wqms_store_closure', array( __CLASS__, 'ajax_closure' ) );
+		add_action( 'wp_ajax_wqms_closure_add', array( __CLASS__, 'ajax_closure_add' ) );
+		add_action( 'wp_ajax_wqms_closure_remove', array( __CLASS__, 'ajax_closure_remove' ) );
 	}
 
 	/**
@@ -59,7 +55,8 @@ class WQMS_Hours_Admin {
 				'i18n'    => array(
 					'working' => __( 'Working…', 'woocommerce-square-multi-store' ),
 					'failed'  => __( 'Something went wrong. Please try again.', 'woocommerce-square-multi-store' ),
-					'confirm' => __( 'Close this store for online orders now?', 'woocommerce-square-multi-store' ),
+					'confirmRemove' => __( 'Remove this closure? If the store is closed by it, it reopens now.', 'woocommerce-square-multi-store' ),
+					'confirmClose'  => __( 'Stop online orders at this store now?', 'woocommerce-square-multi-store' ),
 				),
 			)
 		);
@@ -76,13 +73,7 @@ class WQMS_Hours_Admin {
 	 * @return string
 	 */
 	public static function render_controls( array $store ) {
-		$html = self::render_status_box( $store );
-
-		if ( class_exists( 'WQMS_Store_Admin' ) && WQMS_Store_Admin::can_manage_store( $store['id'] ) ) {
-			$html .= self::render_closure_box( $store );
-		}
-
-		return $html;
+		return self::render_status_box( $store );
 	}
 
 	/**
@@ -149,6 +140,12 @@ class WQMS_Hours_Admin {
 	 * @return string
 	 */
 	public static function render_status_box( array $store ) {
+		// Opening the screen checks Square first (if the hours are more than half a minute old), so nobody has to press Sync now.
+		// Not in AJAX: those replies come straight after a sync that was just asked for.
+		if ( ! wp_doing_ajax() ) {
+			$store = WQMS_Hours_Sync::refresh_if_due( $store, 'admin', WQMS_Hours_Sync::VISIT_TIMEOUT );
+		}
+
 		$admin     = current_user_can( 'manage_woocommerce' );
 		$connected = WQMS_Store::is_connected( $store );
 		$format    = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
@@ -164,7 +161,7 @@ class WQMS_Hours_Admin {
 					echo esc_html(
 						sprintf(
 							/* translators: 1: date and time. */
-							__( 'Copied from Square on %1$s. Change the hours in Square and they update here by themselves.', 'woocommerce-square-multi-store' ),
+							__( 'Last checked with Square on %1$s. Change the hours in Square and the website follows by itself within a few minutes; there is no need to press Sync now.', 'woocommerce-square-multi-store' ),
 							wp_date( $format, (int) $store['hours_synced_at'], $timezone )
 						)
 					);
@@ -201,88 +198,288 @@ class WQMS_Hours_Admin {
 		return ob_get_clean();
 	}
 
+	/* ---------------------------------------------------------------------
+	 * Closures (public holidays, emergencies)
+	 * ------------------------------------------------------------------ */
+
 	/**
-	 * "Temporarily closed" and the closed dates.
+	 * A closure in words, in the store's own timezone: "Fri 25 Dec 2026, all day", "From 11:05 am until 3:00 pm".
+	 *
+	 * @param array        $closure Closure.
+	 * @param DateTimeZone $tz      The store's timezone.
+	 * @return string
+	 */
+	private static function describe_closure( array $closure, DateTimeZone $tz ) {
+		$date_format = get_option( 'date_format', 'j F Y' );
+		$both        = $date_format . ' ' . get_option( 'time_format', 'g:i a' );
+
+		if ( 'dates' === $closure['kind'] && $closure['end'] > 0 ) {
+			$first = wp_date( $date_format, $closure['start'], $tz );
+			$last  = wp_date( $date_format, $closure['end'] - 1, $tz );
+
+			return $first === $last
+				? sprintf( /* translators: %s: a date. */ __( '%s, all day', 'woocommerce-square-multi-store' ), $first )
+				: sprintf( /* translators: 1: first date, 2: last date. */ __( '%1$s to %2$s, all day', 'woocommerce-square-multi-store' ), $first, $last );
+		}
+
+		if ( $closure['end'] > 0 ) {
+			return sprintf(
+				/* translators: 1: when it starts, 2: when it ends. */
+				__( 'From %1$s until %2$s', 'woocommerce-square-multi-store' ),
+				wp_date( $both, $closure['start'], $tz ),
+				wp_date( $both, $closure['end'], $tz )
+			);
+		}
+
+		return sprintf(
+			/* translators: %s: when it started. */
+			__( 'From %s until someone reopens the store', 'woocommerce-square-multi-store' ),
+			wp_date( $both, $closure['start'], $tz )
+		);
+	}
+
+	/**
+	 * The days from today, counted in the store's own timezone, as <option>s (value Y-m-d).
+	 *
+	 * A browser's date picker works from the computer's clock, which can be a day off from the store's. These days start from
+	 * the store's today, so "Today" really is the store's today.
+	 *
+	 * @param DateTimeZone $tz   The store's timezone.
+	 * @param int          $days How many days to list.
+	 * @return string
+	 */
+	private static function day_options( DateTimeZone $tz, $days ) {
+		$day    = new DateTimeImmutable( 'today', $tz );
+		$format = 'D j M Y';
+		$html   = '';
+
+		for ( $i = 0; $i < (int) $days; $i++ ) {
+			$date  = $day->modify( sprintf( '+%d days', $i ) );
+			$label = wp_date( $format, $date->getTimestamp(), $tz );
+
+			if ( 0 === $i ) {
+				$label .= ' — ' . __( 'today', 'woocommerce-square-multi-store' );
+			} elseif ( 1 === $i ) {
+				$label .= ' — ' . __( 'tomorrow', 'woocommerce-square-multi-store' );
+			}
+
+			$html .= '<option value="' . esc_attr( $date->format( 'Y-m-d' ) ) . '">' . esc_html( $label ) . '</option>';
+		}
+
+		return $html;
+	}
+
+	/**
+	 * Times of day every 15 minutes, as <option>s (value HH:MM, in the store's timezone).
+	 *
+	 * @param DateTimeZone $tz The store's timezone.
+	 * @return string
+	 */
+	private static function time_options( DateTimeZone $tz ) {
+		$format = get_option( 'time_format', 'g:i a' );
+		$html   = '';
+
+		for ( $minute = 0; $minute < 1440; $minute += 15 ) {
+			$value  = sprintf( '%02d:%02d', intdiv( $minute, 60 ), $minute % 60 );
+			$label  = wp_date( $format, gmmktime( intdiv( $minute, 60 ), $minute % 60, 0, 1, 1, 2000 ), new DateTimeZone( 'UTC' ) );
+			$html  .= '<option value="' . esc_attr( $value ) . '"' . selected( '09:00', $value, false ) . '>' . esc_html( $label ) . '</option>';
+		}
+
+		unset( $tz );
+
+		return $html;
+	}
+	/**
+	 * The "Store closures" controls: close the store now, close it on a day, and the list of closures.
 	 *
 	 * @param array $store Store record.
 	 * @return string
 	 */
-	public static function render_closure_box( array $store ) {
-		$timezone = WQMS_Store::get_timezone( $store );
-		$closure  = WQMS_Hours::get_closure( $store );
-		$today    = WQMS_Hours::now_at_store( $store )->format( 'Y-m-d' );
-		$format   = 'D j M, ' . get_option( 'time_format' );
+	public static function render_closures_box( array $store ) {
+		if ( '' === (string) $store['id'] || null === WQMS_Store::get_store( $store['id'] ) ) {
+			return '<div class="wqms-closures" data-wqms-closures-box><p class="description">' . esc_html__( 'Save the store first, then you can close it for a public holiday or an emergency here.', 'woocommerce-square-multi-store' ) . '</p></div>';
+		}
+
+		$tz       = WQMS_Store::get_timezone( $store );
+		$closures = WQMS_Store::get_closures( $store );
+		$active   = WQMS_Hours::closure_at( $store );
+		$now      = time();
 
 		ob_start();
 		?>
-		<div class="wqms-closure" data-wqms-closure data-store="<?php echo esc_attr( $store['id'] ); ?>">
-			<p class="wqms-closure__title"><strong><?php esc_html_e( 'Temporarily closed', 'woocommerce-square-multi-store' ); ?></strong></p>
-			<p class="description"><?php esc_html_e( 'Stops online ordering at this store straight away, whatever its opening hours say. Closing the store in Square does not reach the website, so use this for a sudden closure. Pickup times for catering are not affected, except "today".', 'woocommerce-square-multi-store' ); ?></p>
-
-			<p class="wqms-closure__state" role="status">
+		<div class="wqms-closures" data-wqms-closures-box data-store="<?php echo esc_attr( $store['id'] ); ?>">
+			<p class="wqms-closures__clock">
+				<span class="dashicons dashicons-clock" aria-hidden="true"></span>
 				<?php
-				if ( null === $closure ) {
-					esc_html_e( 'Taking online orders as normal (within its opening hours).', 'woocommerce-square-multi-store' );
-				} elseif ( 'date' === $closure['type'] ) {
-					echo esc_html( '' !== $closure['label'] ? sprintf( /* translators: %s: reason. */ __( 'Closed today: it is a closed date (%s).', 'woocommerce-square-multi-store' ), $closure['label'] ) : __( 'Closed today: it is a closed date.', 'woocommerce-square-multi-store' ) );
-				} elseif ( $closure['until'] > 0 ) {
-					echo esc_html( sprintf( /* translators: %s: date and time. */ __( 'Closed now, until %s.', 'woocommerce-square-multi-store' ), wp_date( $format, $closure['until'], $timezone ) ) );
-				} else {
-					esc_html_e( 'Closed now, until you reopen it.', 'woocommerce-square-multi-store' );
-				}
+				echo esc_html(
+					sprintf(
+						/* translators: 1: timezone name such as Australia/Sydney, 2: short name such as AEDT, 3: the store's date and time now. */
+						__( 'All dates and times here are in the store\'s time: %1$s (%2$s). Right now it is %3$s there.', 'woocommerce-square-multi-store' ),
+						$tz->getName(),
+						wp_date( 'T', $now, $tz ),
+						wp_date( get_option( 'date_format', 'j F Y' ) . ', ' . get_option( 'time_format', 'g:i a' ), $now, $tz )
+					)
+				);
 				?>
 			</p>
+			<?php if ( class_exists( 'WQMS_Test_Mode' ) && WQMS_Test_Mode::is_on() ) : ?>
+				<p class="wqms-hours-source__error"><span class="dashicons dashicons-warning" aria-hidden="true"></span> <?php esc_html_e( 'Test mode is on, which keeps every store open. Closures are saved but do not stop orders until Test mode is switched off.', 'woocommerce-square-multi-store' ); ?></p>
+			<?php endif; ?>
 
-			<p class="wqms-closure__actions">
-				<button type="button" class="button" data-wqms-closure-op="close_today"><?php esc_html_e( 'Closed for the rest of today', 'woocommerce-square-multi-store' ); ?></button>
-				<button type="button" class="button" data-wqms-closure-op="close_for" data-minutes="60"><?php esc_html_e( 'Closed for 1 hour', 'woocommerce-square-multi-store' ); ?></button>
-				<button type="button" class="button" data-wqms-closure-op="close_open_ended"><?php esc_html_e( 'Closed until I reopen', 'woocommerce-square-multi-store' ); ?></button>
-				<?php if ( null !== $closure && 'closure' === $closure['type'] ) : ?>
-					<button type="button" class="button button-primary" data-wqms-closure-op="reopen"><?php esc_html_e( 'Reopen now', 'woocommerce-square-multi-store' ); ?></button>
-				<?php endif; ?>
-			</p>
+			<?php if ( $active ) : ?>
+				<div class="wqms-closures__state is-closed" role="status">
+					<span class="dashicons dashicons-warning" aria-hidden="true"></span>
+					<span>
+						<strong><?php esc_html_e( 'Online ordering is stopped for this store.', 'woocommerce-square-multi-store' ); ?></strong>
+						<?php echo esc_html( '' !== $active['reason'] ? $active['reason'] . '. ' : '' ); ?>
+						<?php echo esc_html( self::describe_closure( $active, $tz ) ); ?>.
+					</span>
+					<button type="button" class="button" data-wqms-closure-remove data-closure="<?php echo esc_attr( $active['id'] ); ?>"><?php esc_html_e( 'Reopen now', 'woocommerce-square-multi-store' ); ?></button>
+				</div>
+			<?php else : ?>
+				<p class="wqms-closures__state is-open"><span class="dashicons dashicons-yes-alt" aria-hidden="true"></span> <?php esc_html_e( 'Taking online orders within the opening hours from Square.', 'woocommerce-square-multi-store' ); ?></p>
+			<?php endif; ?>
 
-			<p class="wqms-closure__until">
-				<label>
-					<?php esc_html_e( 'Closed until (store time):', 'woocommerce-square-multi-store' ); ?>
-					<input type="datetime-local" data-wqms-closure-until />
-				</label>
-				<button type="button" class="button" data-wqms-closure-op="close_until"><?php esc_html_e( 'Close until then', 'woocommerce-square-multi-store' ); ?></button>
-			</p>
+			<div class="wqms-closures__forms">
+				<fieldset class="wqms-closures__form">
+					<legend><?php esc_html_e( 'Close the store now', 'woocommerce-square-multi-store' ); ?></legend>
+					<p class="description"><?php esc_html_e( 'For an emergency or an early close. Online ordering stops at once.', 'woocommerce-square-multi-store' ); ?></p>
+					<p>
+						<label><?php esc_html_e( 'Reason (shown to customers, optional)', 'woocommerce-square-multi-store' ); ?>
+							<input type="text" maxlength="80" data-wqms-closure-field="reason" placeholder="<?php esc_attr_e( 'For example: closed early today', 'woocommerce-square-multi-store' ); ?>" />
+						</label>
+					</p>
+					<p class="wqms-closures__label"><?php esc_html_e( 'Reopens (optional)', 'woocommerce-square-multi-store' ); ?></p>
+					<p class="wqms-closures__dates">
+						<label><span class="screen-reader-text"><?php esc_html_e( 'Reopening day', 'woocommerce-square-multi-store' ); ?></span>
+							<select data-wqms-closure-field="reopen_date" data-wqms-today="<?php echo esc_attr( wp_date( 'Y-m-d', $now, $tz ) ); ?>">
+								<option value=""><?php esc_html_e( 'Not set: closed until I reopen it', 'woocommerce-square-multi-store' ); ?></option>
+								<?php echo self::day_options( $tz, 90 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the method. ?>
+							</select>
+						</label>
+						<label><span class="screen-reader-text"><?php esc_html_e( 'Reopening time', 'woocommerce-square-multi-store' ); ?></span>
+							<select data-wqms-closure-field="reopen_time" data-wqms-now-minutes="<?php echo esc_attr( (int) wp_date( 'G', $now, $tz ) * 60 + (int) wp_date( 'i', $now, $tz ) ); ?>">
+								<?php echo self::time_options( $tz ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the method. ?>
+							</select>
+						</label>
+					</p>
+					<p><button type="button" class="button button-primary" data-wqms-closure-add="now"><?php esc_html_e( 'Close store now', 'woocommerce-square-multi-store' ); ?></button></p>
+				</fieldset>
 
-			<p class="wqms-closure__title"><strong><?php esc_html_e( 'Closed dates', 'woocommerce-square-multi-store' ); ?></strong></p>
-			<?php
-			$upcoming = array_filter(
-				(array) $store['closed_dates'],
-				static function ( $entry ) use ( $today ) {
-					return is_array( $entry ) && isset( $entry['date'] ) && (string) $entry['date'] >= $today;
-				}
-			);
-			?>
-			<?php if ( $upcoming ) : ?>
-				<ul class="wqms-closure__dates">
-					<?php foreach ( $upcoming as $entry ) : ?>
+				<fieldset class="wqms-closures__form">
+					<legend><?php esc_html_e( 'Close on a day or days', 'woocommerce-square-multi-store' ); ?></legend>
+					<p class="description"><?php esc_html_e( 'For a public holiday or a special day. The store is closed all day, and customers cannot book a catering pickup on it.', 'woocommerce-square-multi-store' ); ?></p>
+					<p>
+						<label><?php esc_html_e( 'Reason (shown to customers, optional)', 'woocommerce-square-multi-store' ); ?>
+							<input type="text" maxlength="80" data-wqms-closure-field="reason" placeholder="<?php esc_attr_e( 'For example: Christmas Day', 'woocommerce-square-multi-store' ); ?>" />
+						</label>
+					</p>
+					<p class="wqms-closures__dates">
+						<label><?php esc_html_e( 'First day', 'woocommerce-square-multi-store' ); ?>
+							<select data-wqms-closure-field="from"><option value=""><?php esc_html_e( 'Choose a day', 'woocommerce-square-multi-store' ); ?></option><?php echo self::day_options( $tz, 400 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the method. ?></select>
+						</label>
+						<label><?php esc_html_e( 'Last day (optional)', 'woocommerce-square-multi-store' ); ?>
+							<select data-wqms-closure-field="to"><option value=""><?php esc_html_e( 'Same day', 'woocommerce-square-multi-store' ); ?></option><?php echo self::day_options( $tz, 400 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the method. ?></select>
+						</label>
+					</p>
+					<p><button type="button" class="button button-primary" data-wqms-closure-add="dates"><?php esc_html_e( 'Add closed day(s)', 'woocommerce-square-multi-store' ); ?></button></p>
+				</fieldset>
+			</div>
+
+			<div class="wqms-closures__output" data-wqms-closures-output aria-live="polite" hidden></div>
+
+			<h4 class="wqms-closures__heading"><?php esc_html_e( 'Current and upcoming closures', 'woocommerce-square-multi-store' ); ?></h4>
+			<?php if ( ! $closures ) : ?>
+				<p class="description"><?php esc_html_e( 'None. Dates that have passed disappear by themselves.', 'woocommerce-square-multi-store' ); ?></p>
+			<?php else : ?>
+				<ul class="wqms-closures__list">
+					<?php foreach ( $closures as $closure ) : ?>
 						<li>
-							<?php echo esc_html( wp_date( 'D j M Y', strtotime( $entry['date'] . ' 12:00:00 UTC' ), new DateTimeZone( 'UTC' ) ) ); ?>
-							<?php echo '' !== $entry['label'] ? esc_html( ' · ' . $entry['label'] ) : ''; ?>
-							<button type="button" class="button-link" data-wqms-closure-op="remove_date" data-date="<?php echo esc_attr( $entry['date'] ); ?>"><?php esc_html_e( 'Remove', 'woocommerce-square-multi-store' ); ?></button>
+							<span class="wqms-closures__tag <?php echo $closure['start'] <= $now ? 'is-active' : 'is-upcoming'; ?>"><?php echo $closure['start'] <= $now ? esc_html__( 'In force', 'woocommerce-square-multi-store' ) : esc_html__( 'Upcoming', 'woocommerce-square-multi-store' ); ?></span>
+							<span class="wqms-closures__what">
+								<strong><?php echo esc_html( '' !== $closure['reason'] ? $closure['reason'] : __( 'Closed', 'woocommerce-square-multi-store' ) ); ?></strong>
+								<span class="description"><?php echo esc_html( self::describe_closure( $closure, $tz ) ); ?></span>
+							</span>
+							<button type="button" class="button-link button-link-delete" data-wqms-closure-remove data-closure="<?php echo esc_attr( $closure['id'] ); ?>"><?php echo $closure['start'] <= $now ? esc_html__( 'Reopen now', 'woocommerce-square-multi-store' ) : esc_html__( 'Remove', 'woocommerce-square-multi-store' ); ?></button>
 						</li>
 					<?php endforeach; ?>
 				</ul>
-			<?php else : ?>
-				<p class="description"><?php esc_html_e( 'No closed dates. Add a public holiday or any day the store will not trade.', 'woocommerce-square-multi-store' ); ?></p>
 			<?php endif; ?>
-
-			<p class="wqms-closure__add">
-				<input type="date" min="<?php echo esc_attr( $today ); ?>" data-wqms-closure-date />
-				<input type="text" maxlength="60" placeholder="<?php esc_attr_e( 'Reason (optional)', 'woocommerce-square-multi-store' ); ?>" data-wqms-closure-label />
-				<button type="button" class="button" data-wqms-closure-op="add_date"><?php esc_html_e( 'Add closed date', 'woocommerce-square-multi-store' ); ?></button>
-			</p>
-			<p class="wqms-closure__message" data-wqms-closure-message role="status" aria-live="polite" hidden></p>
+			<p class="description"><?php esc_html_e( 'The opening hours still come from Square. Closures sit on top of them and are never overwritten by the sync.', 'woocommerce-square-multi-store' ); ?></p>
 		</div>
 		<?php
 
 		return ob_get_clean();
+	}
+
+	/**
+	 * Add a closure to a store.
+	 *
+	 * @return void
+	 */
+	public static function ajax_closure_add() {
+		$store = self::request_store( false );
+		$read  = static function ( $key ) {
+			return isset( $_POST[ $key ] ) && is_scalar( $_POST[ $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked in request_store().
+		};
+
+		$kind = 'dates' === $read( 'kind' ) ? 'dates' : 'now';
+		$id   = WQMS_Store::add_closure(
+			$store['id'],
+			array(
+				'kind'   => $kind,
+				'reason' => $read( 'reason' ),
+				'reopen' => $read( 'reopen' ),
+				'from'   => $read( 'from' ),
+				'to'     => $read( 'to' ),
+			)
+		);
+
+		if ( is_wp_error( $id ) ) {
+			wp_send_json_error( array( 'message' => $id->get_error_message() ) );
+		}
+
+		$user = wp_get_current_user();
+
+		WQMS::log( sprintf( 'Store %1$s closed from the website (%2$s) by %3$s.', $store['id'], $kind, $user && $user->exists() ? $user->user_login : 'unknown' ), 'info' );
+
+		wp_send_json_success(
+			array(
+				'message' => 'dates' === $kind ? __( 'The day(s) were added. The store will be closed then.', 'woocommerce-square-multi-store' ) : __( 'The store is closed now.', 'woocommerce-square-multi-store' ),
+				'html'    => self::render_closures_box( WQMS_Store::get_store( $store['id'] ) ),
+			)
+		);
+	}
+
+	/**
+	 * Remove a closure (this reopens the store if it was in force).
+	 *
+	 * @return void
+	 */
+	public static function ajax_closure_remove() {
+		$store   = self::request_store( false );
+		$closure = isset( $_POST['closure'] ) && is_scalar( $_POST['closure'] ) ? preg_replace( '/[^a-z0-9]/', '', strtolower( (string) wp_unslash( $_POST['closure'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked in request_store().
+		$result  = WQMS_Store::remove_closure( $store['id'], $closure );
+
+		if ( is_wp_error( $result ) ) {
+			wp_send_json_error(
+				array(
+					'message' => $result->get_error_message(),
+					'html'    => self::render_closures_box( WQMS_Store::get_store( $store['id'] ) ),
+				)
+			);
+		}
+
+		$user = wp_get_current_user();
+
+		WQMS::log( sprintf( 'A closure on store %1$s was removed by %2$s.', $store['id'], $user && $user->exists() ? $user->user_login : 'unknown' ), 'info' );
+
+		wp_send_json_success(
+			array(
+				'message' => __( 'Done. If the store was closed by it, it is open again.', 'woocommerce-square-multi-store' ),
+				'html'    => self::render_closures_box( WQMS_Store::get_store( $store['id'] ) ),
+			)
+		);
 	}
 
 	/* ---------------------------------------------------------------------
@@ -404,101 +601,5 @@ class WQMS_Hours_Admin {
 		<?php
 
 		return ob_get_clean();
-	}
-
-	/**
-	 * Close or reopen a store, or change its closed dates.
-	 *
-	 * @return void
-	 */
-	public static function ajax_closure() {
-		$store = self::request_store( false );
-		$op    = isset( $_POST['op'] ) ? sanitize_key( wp_unslash( $_POST['op'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked in request_store().
-		$tz    = WQMS_Store::get_timezone( $store );
-		$now   = WQMS_Hours::now_at_store( $store );
-		$user  = get_current_user_id();
-		$text  = '';
-		$saved = true;
-
-		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Checked in request_store().
-		switch ( $op ) {
-			case 'close_today':
-				// Until midnight at the end of the store's day.
-				$saved = WQMS_Store::set_closure( $store['id'], array( 'until' => $now->setTime( 24, 0 )->getTimestamp(), 'set_by' => $user ) );
-				$text  = __( 'The store is closed for the rest of today.', 'woocommerce-square-multi-store' );
-				break;
-
-			case 'close_for':
-				$minutes = isset( $_POST['minutes'] ) ? min( 24 * 60, max( 5, absint( $_POST['minutes'] ) ) ) : 60;
-				$saved   = WQMS_Store::set_closure( $store['id'], array( 'until' => time() + $minutes * 60, 'set_by' => $user ) );
-				$text    = __( 'The store is closed for now.', 'woocommerce-square-multi-store' );
-				break;
-
-			case 'close_open_ended':
-				$saved = WQMS_Store::set_closure( $store['id'], array( 'until' => 0, 'set_by' => $user ) );
-				$text  = __( 'The store is closed until you reopen it.', 'woocommerce-square-multi-store' );
-				break;
-
-			case 'close_until':
-				$raw   = isset( $_POST['until'] ) ? sanitize_text_field( wp_unslash( $_POST['until'] ) ) : '';
-				$until = DateTimeImmutable::createFromFormat( 'Y-m-d\TH:i', $raw, $tz );
-
-				if ( ! $until || $until->getTimestamp() <= time() || $until->getTimestamp() > time() + self::MAX_CLOSURE_DAYS * DAY_IN_SECONDS ) {
-					wp_send_json_error( array( 'message' => __( 'Choose a time in the future, within the next 60 days.', 'woocommerce-square-multi-store' ) ) );
-				}
-
-				$saved = WQMS_Store::set_closure( $store['id'], array( 'until' => $until->getTimestamp(), 'set_by' => $user ) );
-				$text  = __( 'The store is closed until then.', 'woocommerce-square-multi-store' );
-				break;
-
-			case 'reopen':
-				$saved = WQMS_Store::set_closure( $store['id'], null );
-				$text  = __( 'The store is open again.', 'woocommerce-square-multi-store' );
-				break;
-
-			case 'add_date':
-				$date  = isset( $_POST['date'] ) ? sanitize_text_field( wp_unslash( $_POST['date'] ) ) : '';
-				$label = isset( $_POST['label'] ) ? sanitize_text_field( wp_unslash( $_POST['label'] ) ) : '';
-
-				if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) || $date < $now->format( 'Y-m-d' ) ) {
-					wp_send_json_error( array( 'message' => __( 'Choose today or a day in the future.', 'woocommerce-square-multi-store' ) ) );
-				}
-
-				$dates   = (array) $store['closed_dates'];
-				$dates[] = array( 'date' => $date, 'label' => $label );
-				$saved   = WQMS_Store::set_closed_dates( $store['id'], $dates );
-				$text    = __( 'Closed date added.', 'woocommerce-square-multi-store' );
-				break;
-
-			case 'remove_date':
-				$date  = isset( $_POST['date'] ) ? sanitize_text_field( wp_unslash( $_POST['date'] ) ) : '';
-				$dates = array_filter(
-					(array) $store['closed_dates'],
-					static function ( $entry ) use ( $date ) {
-						return ! is_array( $entry ) || ! isset( $entry['date'] ) || (string) $entry['date'] !== $date;
-					}
-				);
-				$saved = WQMS_Store::set_closed_dates( $store['id'], array_values( $dates ) );
-				$text  = __( 'Closed date removed.', 'woocommerce-square-multi-store' );
-				break;
-
-			default:
-				wp_send_json_error( array( 'message' => __( 'That action is not recognised.', 'woocommerce-square-multi-store' ) ) );
-		}
-		// phpcs:enable WordPress.Security.NonceVerification.Missing
-
-		if ( is_wp_error( $saved ) ) {
-			wp_send_json_error( array( 'message' => $saved->get_error_message() ) );
-		}
-
-		// For support: who closed which store, and how.
-		WQMS::log( sprintf( 'Store %1$s: closure action "%2$s" by user %3$d.', $store['id'], $op, $user ), 'info' );
-
-		wp_send_json_success(
-			array(
-				'message' => $text,
-				'html'    => self::render_closure_box( WQMS_Store::get_store( $store['id'] ) ),
-			)
-		);
 	}
 }

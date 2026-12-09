@@ -275,8 +275,8 @@ class WQMS_Store_Admin {
 	}
 
 	/**
-	 * Render the opening-hours section: the store's hours as Square holds them (read-only) and the Temporarily closed
-	 * controls. The hours are changed in Square, so there is nothing to save here.
+	 * Render the opening-hours section: the store's hours as Square holds them (read-only). The hours are changed in
+	 * Square, so there is nothing to save here.
 	 *
 	 * @param array $store Store record.
 	 * @return void
@@ -286,6 +286,7 @@ class WQMS_Store_Admin {
 		<div class="wqms-card">
 			<div class="wqms-card__body">
 				<?php echo WQMS_Admin::render_hours_fields( $store ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the method. ?>
+				<?php echo WQMS_Admin::render_closures_fields( $store ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the method. ?>
 			</div>
 		</div>
 		<?php

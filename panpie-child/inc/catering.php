@@ -108,14 +108,23 @@ function manoush_cat_pay_state( $order ) {
 }
 
 /**
- * Whether a paid catering order is still waiting for the store to start it (told to the customer as "Order
- * received" until the store marks it In progress in Square). False for every other order.
+ * Whether a paid pickup order (a normal one or a catering prepay one) is still waiting for the store to start it:
+ * the customer is told "Order received" until the store marks it In progress in Square. False for every other order.
  *
  * @param WC_Order $order Order.
  * @return bool
  */
 function manoush_cat_awaiting_store( $order ) {
-    return $order instanceof WC_Order && class_exists( 'WQMS_Catering_Prepay' ) && WQMS_Catering_Prepay::is_awaiting_store( $order );
+    if ( ! $order instanceof WC_Order ) {
+        return false;
+    }
+
+    if ( class_exists( 'WQMS_Order_Status' ) && method_exists( 'WQMS_Order_Status', 'is_awaiting_store' ) ) {
+        return WQMS_Order_Status::is_awaiting_store( $order );
+    }
+
+    // An older plugin without the general rule: catering prepay orders only.
+    return class_exists( 'WQMS_Catering_Prepay' ) && WQMS_Catering_Prepay::is_awaiting_store( $order );
 }
 
 /**

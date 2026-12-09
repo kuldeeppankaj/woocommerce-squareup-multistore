@@ -46,7 +46,6 @@ class WQMS_Order_Sync {
 	const SETTING_LINK = 'order_sync_link';
 
 	/** Settings key: make a Square receipt order for each online catering payment. */
-	const SETTING_CATERING_RECEIPTS = 'catering_payment_receipts';
 
 	/** Settings key: also ask Square for changes on a timer, for sites webhooks cannot reach. */
 	const SETTING_POLL = 'order_sync_poll';
@@ -183,14 +182,21 @@ class WQMS_Order_Sync {
 	/**
 	 * Whether each online catering payment gets a Square order of its own, so Square makes it a receipt.
 	 *
-	 * A catering ticket carries the whole order total, and a part payment cannot be made against it, so the
-	 * receipt comes from a small order made for each payment. On by default; it needs "Link Square order to
-	 * payment" (the same Square connection and customer details).
+	 * OFF, and not a setting: a catering order is ONE Square ticket (the full total, open until the store has
+	 * handed the order over), and the upfront payment is a standalone Square payment. The receipt-order approach
+	 * made a second, already-paid and Completed Square order for the same catering order, which store staff took
+	 * for a normal paid order, so it was switched off (8 December 2026). The code stays for later; return true
+	 * from the filter to try it (it also needs "Link Square order to payment").
 	 *
 	 * @return bool
 	 */
 	public static function catering_receipts_enabled() {
-		return self::is_link_enabled() && 'yes' === WQMS::get_setting( self::SETTING_CATERING_RECEIPTS, 'yes' );
+		/**
+		 * Filter whether each online catering payment gets its own (paid, Completed) Square receipt order.
+		 *
+		 * @param bool $enabled Default false.
+		 */
+		return self::is_link_enabled() && (bool) apply_filters( 'wqms_catering_receipts_enabled', false );
 	}
 
 	/**
@@ -206,13 +212,6 @@ class WQMS_Order_Sync {
 				'label'       => __( 'Create the Square order before payment and pay against it', 'woocommerce-square-multi-store' ),
 				'description' => __( 'The order then shows in Square as one paid order with the product names, staying open until the pickup is completed, instead of Square making its own unnamed receipt order. If the order cannot be created, or its total does not match the payment exactly, checkout carries on as it does today. Needs Square order sync.', 'woocommerce-square-multi-store' ),
 				'default'     => 'no',
-			),
-			self::SETTING_CATERING_RECEIPTS => array(
-				'title'       => __( 'Receipt for each catering payment', 'woocommerce-square-multi-store' ),
-				'type'        => 'checkbox',
-				'label'       => __( 'Give every online catering payment a Square receipt', 'woocommerce-square-multi-store' ),
-				'description' => __( 'The upfront payment and the balance each get a small Square order of their own, named for the catering order, with the GST shown. Square makes the receipt number you can print, as it does for a normal order. A new receipt is made for every payment: a receipt is never changed afterwards. The catering ticket itself is unchanged. Needs "Link Square order to payment" above.', 'woocommerce-square-multi-store' ),
-				'default'     => 'yes',
 			),
 			self::SETTING_POLL => array(
 				'title'       => __( 'Check Square for changes', 'woocommerce-square-multi-store' ),
@@ -481,7 +480,7 @@ class WQMS_Order_Sync {
 			}
 		}
 
-		if ( WQMS_Square_API::is_authentication_error( $error ) ) {
+		if ( WQMS_Square_API::is_authentication_error( $error ) || self::is_merchant_mismatch( $error ) ) {
 			return 'blocked';
 		}
 
@@ -490,6 +489,25 @@ class WQMS_Order_Sync {
 		}
 
 		return 'fail';
+	}
+
+	/**
+	 * Whether Square refused because the order belongs to another Square account than the
+	 * token in use ("Cannot fetch orders for a different merchant"). Waiting never fixes it:
+	 * the store was reconnected to a different Square account, or the order was made with
+	 * another account's credentials (for example sandbox vs live).
+	 *
+	 * @param WP_Error $error Error.
+	 * @return bool
+	 */
+	private static function is_merchant_mismatch( $error ) {
+		foreach ( WQMS_Square_API::get_error_entries( $error ) as $entry ) {
+			if ( false !== stripos( (string) ( $entry['detail'] ?? '' ), 'different merchant' ) ) {
+				return true;
+			}
+		}
+
+		return is_wp_error( $error ) && false !== stripos( $error->get_error_message(), 'different merchant' );
 	}
 
 	/**
@@ -536,11 +554,28 @@ class WQMS_Order_Sync {
 
 		$state = 'blocked' === $kind ? 'blocked' : 'failed';
 
+		// The same failure again (a webhook or a manual refresh hitting an order that already stopped) is
+		// not news: no second note, no second email.
+		$repeat = $state === (string) $order->get_meta( self::META_SYNC_STATE, true ) && $message === (string) $order->get_meta( self::META_SYNC_ERROR, true );
+
 		$order->update_meta_data( self::META_SYNC_STATE, $state );
 		$order->update_meta_data( self::META_SYNC_ERROR, $message );
 		$order->save_meta_data();
 
-		if ( 'blocked' === $kind ) {
+		if ( $repeat ) {
+			return;
+		}
+
+		if ( self::is_merchant_mismatch( $error ) ) {
+			$order->add_order_note(
+				sprintf(
+					/* translators: 1: what was being done, 2: Square's error. */
+					__( 'Square order sync (%1$s) is blocked: %2$s. This order was created in a different Square account than the one this store is connected to now (for example the store was reconnected to another account, or it was paid in Sandbox and the store is now Live). It cannot be read or updated from here; the order in Square, if any, has to be handled in Square.', 'woocommerce-square-multi-store' ),
+					$what,
+					$message
+				)
+			);
+		} elseif ( 'blocked' === $kind ) {
 			$order->add_order_note(
 				sprintf(
 					/* translators: 1: what was being done, 2: Square's error. */
@@ -566,8 +601,8 @@ class WQMS_Order_Sync {
 	}
 
 	/**
-	 * Tell the site admin that an order stopped syncing to Square. Once an hour per
-	 * order at most; never throws, so a mail problem cannot disturb the sync.
+	 * Tell the site admin that an order stopped syncing to Square. Once per problem
+	 * (see below); never throws, so a mail problem cannot disturb the sync.
 	 *
 	 * @param WC_Order $order   Order.
 	 * @param string   $what    What was being done.
@@ -577,13 +612,28 @@ class WQMS_Order_Sync {
 	 */
 	private static function notify_admin_of_failure( $order, $what, $state, $message ) {
 		try {
-			$key = 'wqms_sync_mail_' . $order->get_id();
+			// One email per problem, not per attempt: never again for the same failure on the same order
+			// (until it is fixed), and one a day for the same error on the same store, so a store that
+			// is disconnected does not send an email for every one of its orders.
+			$fingerprint = md5( $what . '|' . $state . '|' . $message );
 
-			if ( false !== get_transient( $key ) ) {
+			if ( $fingerprint === (string) $order->get_meta( '_wqms_sync_notified', true ) ) {
 				return;
 			}
 
-			set_transient( $key, 1, HOUR_IN_SECONDS );
+			$store_key = 'wqms_sync_mail_' . md5( (string) $order->get_meta( '_wqms_store_id', true ) . '|' . $message );
+
+			if ( false !== get_transient( $store_key ) ) {
+				$order->update_meta_data( '_wqms_sync_notified', $fingerprint );
+				$order->save_meta_data();
+
+				return;
+			}
+
+			set_transient( $store_key, 1, DAY_IN_SECONDS );
+
+			$order->update_meta_data( '_wqms_sync_notified', $fingerprint );
+			$order->save_meta_data();
 
 			$to = apply_filters( 'wqms_sync_failure_recipient', get_option( 'admin_email' ), $order );
 
@@ -871,6 +921,7 @@ class WQMS_Order_Sync {
 		$order->update_meta_data( self::META_STATE, isset( $fulfillment['state'] ) ? sanitize_text_field( (string) $fulfillment['state'] ) : 'PROPOSED' );
 		$order->update_meta_data( self::META_SYNC_STATE, 'synced' );
 		$order->delete_meta_data( self::META_SYNC_ERROR );
+		$order->delete_meta_data( '_wqms_sync_notified' );
 		$order->save_meta_data();
 
 		$order->add_order_note(
@@ -2121,6 +2172,7 @@ class WQMS_Order_Sync {
 			$order->update_meta_data( self::META_SYNC_STATE, 'synced' );
 			$order->update_meta_data( self::META_LINK_STATE, 'linked' );
 			$order->delete_meta_data( self::META_SYNC_ERROR );
+			$order->delete_meta_data( '_wqms_sync_notified' );
 			$order->save_meta_data();
 
 			self::track( sprintf( 'Linked Square order created for order %d, ready for payment.', $order->get_id() ), 'info', 'order_link_created', WQMS_Sync_Log::OUT, (string) $square_order['id'] );
@@ -2975,6 +3027,12 @@ class WQMS_Order_Sync {
 						continue;
 					}
 
+					// An order that already stopped (blocked or failed) cannot be fixed by asking Square again
+					// every two minutes. It stays out of the timed check until "Sync order to Square" is used.
+					if ( in_array( (string) $order->get_meta( self::META_SYNC_STATE, true ), array( 'blocked', 'failed' ), true ) ) {
+						continue;
+					}
+
 					$args = array( $order->get_id(), 1 );
 
 					if ( ! function_exists( 'as_has_scheduled_action' ) || ! as_has_scheduled_action( self::HOOK_PULL, $args, self::GROUP ) ) {
@@ -3135,6 +3193,15 @@ class WQMS_Order_Sync {
 			self::handle_failure( $order, self::HOOK_PULL, $attempt, $response, 'update' );
 
 			return;
+		}
+
+		// Square answered, so whatever stopped this order has been fixed: clear the stopped state so the
+		// timed check follows the order again, and a future problem is reported afresh.
+		if ( in_array( (string) $order->get_meta( self::META_SYNC_STATE, true ), array( 'blocked', 'failed', 'retrying' ), true ) ) {
+			$order->update_meta_data( self::META_SYNC_STATE, 'synced' );
+			$order->delete_meta_data( self::META_SYNC_ERROR );
+			$order->delete_meta_data( '_wqms_sync_notified' );
+			$order->save_meta_data();
 		}
 
 		$square_order = isset( $response['order'] ) && is_array( $response['order'] ) ? $response['order'] : array();

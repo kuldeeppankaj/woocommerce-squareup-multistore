@@ -708,7 +708,7 @@ class WQMS_Admin {
 			__( 'Square order sync', 'woocommerce-square-multi-store' ),
 			__( 'Send paid orders to Square and bring status changes back. Off by default.', 'woocommerce-square-multi-store' )
 		);
-		echo $gateway->render_fields( array( WQMS_Order_Sync::SETTING, WQMS_Order_Sync::SETTING_LINK, WQMS_Order_Sync::SETTING_CATERING_RECEIPTS, WQMS_Order_Sync::SETTING_POLL, WQMS_Square_Customers::SETTING ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo $gateway->render_fields( array( WQMS_Order_Sync::SETTING, WQMS_Order_Sync::SETTING_LINK,WQMS_Order_Sync::SETTING_POLL, WQMS_Square_Customers::SETTING ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		self::close_card();
 	}
 
@@ -1469,6 +1469,8 @@ class WQMS_Admin {
 
 					<?php echo self::render_hours_fields( $store ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the method. ?>
 
+					<?php echo self::render_closures_fields( $store ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the method. ?>
+
 					<?php
 					/**
 					 * Render additional fields inside a store's card.
@@ -1840,7 +1842,7 @@ class WQMS_Admin {
 	 * Render the opening hours section for a store.
 	 *
 	 * The hours are copied from the store's Square location and are not edited here, so the section is a header, the hours
-	 * as a read-only list, when they were last copied, and the Temporarily closed controls (see WQMS_Hours_Admin).
+	 * as a read-only list, and when they were last copied (see WQMS_Hours_Admin).
 	 *
 	 * It builds its own collapsible wrapper with the same `.wqms-section` / `.wqms-section__toggle` / aria-expanded /
 	 * aria-controls contract as the other sections, so the shared collapse JS in admin-store-cards.js drives it.
@@ -1871,6 +1873,42 @@ class WQMS_Admin {
 			</div>
 			<div class="wqms-section__body" id="<?php echo esc_attr( $body_id ); ?>">
 				<?php echo WQMS_Hours_Admin::render_controls( $store ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the method. ?>
+			</div>
+		</div>
+		<?php
+
+		return ob_get_clean();
+	}
+
+	/**
+	 * Render the "Store closures" section for a store: close it now, or on a public holiday or other day.
+	 *
+	 * Same collapsible wrapper as the opening hours section above, which the shared collapse JS in admin-store-cards.js
+	 * drives. Public so WQMS_Store_Admin can reuse it on the store owner's own screen.
+	 *
+	 * @param array $store Store record.
+	 * @return string
+	 */
+	public static function render_closures_fields( array $store ) {
+		$body_id = 'wqms-section-closures-' . sanitize_html_class( $store['id'] );
+
+		ob_start();
+		?>
+		<div class="wqms-section wqms-hours-section" data-wqms-section>
+			<div class="wqms-hours-section__header">
+				<button type="button" class="wqms-section__toggle wqms-hours-section__toggle" aria-expanded="true" aria-controls="<?php echo esc_attr( $body_id ); ?>">
+					<span class="wqms-hours-section__icon" aria-hidden="true">
+						<span class="dashicons dashicons-calendar-alt"></span>
+					</span>
+					<span class="wqms-hours-section__titles">
+						<span class="wqms-hours-section__title"><?php esc_html_e( 'Store closures', 'woocommerce-square-multi-store' ); ?></span>
+						<span class="wqms-hours-section__subtitle"><?php esc_html_e( 'Close the store online for a public holiday or an emergency.', 'woocommerce-square-multi-store' ); ?></span>
+					</span>
+					<span class="dashicons dashicons-arrow-down-alt2 wqms-section__chevron" aria-hidden="true"></span>
+				</button>
+			</div>
+			<div class="wqms-section__body" id="<?php echo esc_attr( $body_id ); ?>">
+				<?php echo WQMS_Hours_Admin::render_closures_box( $store ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the method. ?>
 			</div>
 		</div>
 		<?php

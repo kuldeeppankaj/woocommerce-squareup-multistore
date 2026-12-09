@@ -120,9 +120,8 @@ class WQMS_Store {
 			'hours_synced_at' => 0,
 			'timezone_from_square' => false,
 			'hours_sync_error' => '',
-			// A temporary closure set by the store (see WQMS_Hours::get_closure()) and the dates the store is closed.
-			'closure'      => array(),
-			'closed_dates' => array(),
+			// Closures set on this site (public holidays, emergencies): see get_closures(). Square's own hours are never touched by them.
+			'closures'     => array(),
 			// The Square account (business and application) this store belongs to, see WQMS_Account. Empty means the default account.
 			'account_id'   => '',
 			// Retained only to drive the one-time migration off the old
@@ -557,6 +556,201 @@ class WQMS_Store {
 		return true;
 	}
 
+	/* ---------------------------------------------------------------------
+	 * Closures
+	 *
+	 * Square holds only the regular weekly hours, so a public holiday or an emergency is set here. A closure is a
+	 * moment it starts and a moment it ends (0 = until someone reopens the store), kept as Unix timestamps so daylight
+	 * saving cannot move it. It sits on top of the hours from Square and is never overwritten by the sync.
+	 * ------------------------------------------------------------------ */
+
+	/** Most closures a store keeps at once (ended ones are dropped). */
+	const MAX_CLOSURES = 100;
+
+	/**
+	 * A store's closures that have not ended yet, soonest first.
+	 *
+	 * @param array|string $store Store record or store ID.
+	 * @return array[] Each: id, kind (now|dates), start, end (0 = open-ended), reason.
+	 */
+	public static function get_closures( $store ) {
+		$store = is_array( $store ) ? $store : self::get_store( $store );
+
+		if ( ! is_array( $store ) || empty( $store['closures'] ) || ! is_array( $store['closures'] ) ) {
+			return array();
+		}
+
+		$now = time();
+		$out = array();
+
+		foreach ( $store['closures'] as $closure ) {
+			if ( ! is_array( $closure ) || empty( $closure['id'] ) ) {
+				continue;
+			}
+
+			$start = isset( $closure['start'] ) ? (int) $closure['start'] : 0;
+			$end   = isset( $closure['end'] ) ? (int) $closure['end'] : 0;
+
+			if ( $start <= 0 || ( $end > 0 && ( $end <= $start || $end <= $now ) ) ) {
+				continue;
+			}
+
+			$out[] = array(
+				'id'     => (string) $closure['id'],
+				'kind'   => isset( $closure['kind'] ) && 'dates' === $closure['kind'] ? 'dates' : 'now',
+				'start'  => $start,
+				'end'    => $end,
+				'reason' => isset( $closure['reason'] ) ? (string) $closure['reason'] : '',
+			);
+		}
+
+		usort(
+			$out,
+			static function ( $a, $b ) {
+				return $a['start'] <=> $b['start'];
+			}
+		);
+
+		return $out;
+	}
+
+	/**
+	 * Close a store: now (optionally until a time), or on a date or range of dates.
+	 *
+	 * Writes the closures and nothing else on the record, so the store owner's screen can use it safely.
+	 *
+	 * @param string $store_id Internal store ID.
+	 * @param array  $args     kind (now|dates); reason; for "now": reopen (Y-m-d\TH:i in the store's timezone, optional);
+	 *                         for "dates": from (Y-m-d), to (Y-m-d, optional, the last day closed).
+	 * @return string|WP_Error The closure ID.
+	 */
+	public static function add_closure( $store_id, array $args ) {
+		$store_id = self::sanitize_store_id( $store_id );
+		$stores   = self::get_stores();
+
+		if ( '' === $store_id || ! isset( $stores[ $store_id ] ) ) {
+			return new WP_Error( 'wqms_unknown_store', __( 'That store no longer exists.', 'woocommerce-square-multi-store' ) );
+		}
+
+		$store  = $stores[ $store_id ];
+		$tz     = self::get_timezone( $store );
+		$now    = time();
+		$kind   = isset( $args['kind'] ) && 'dates' === $args['kind'] ? 'dates' : 'now';
+		$reason = isset( $args['reason'] ) ? trim( sanitize_text_field( (string) $args['reason'] ) ) : '';
+		$reason = function_exists( 'mb_substr' ) ? mb_substr( $reason, 0, 80 ) : substr( $reason, 0, 80 );
+
+		if ( 'dates' === $kind ) {
+			$from = isset( $args['from'] ) ? trim( (string) $args['from'] ) : '';
+			$to   = isset( $args['to'] ) && '' !== trim( (string) $args['to'] ) ? trim( (string) $args['to'] ) : $from;
+			$a    = DateTimeImmutable::createFromFormat( '!Y-m-d', $from, $tz );
+			$b    = DateTimeImmutable::createFromFormat( '!Y-m-d', $to, $tz );
+
+			if ( ! $a || $a->format( 'Y-m-d' ) !== $from ) {
+				return new WP_Error( 'wqms_closure_date', __( 'Please choose the first day the store is closed.', 'woocommerce-square-multi-store' ) );
+			}
+
+			if ( ! $b || $b->format( 'Y-m-d' ) !== $to || $b < $a ) {
+				return new WP_Error( 'wqms_closure_date', __( 'The last day of the closure cannot be before the first day.', 'woocommerce-square-multi-store' ) );
+			}
+
+			$start = $a->getTimestamp();
+			$end   = $b->modify( '+1 day' )->getTimestamp();
+
+			if ( $end <= $now ) {
+				return new WP_Error( 'wqms_closure_date', __( 'That date has already passed.', 'woocommerce-square-multi-store' ) );
+			}
+		} else {
+			$start  = $now;
+			$end    = 0;
+			$reopen = isset( $args['reopen'] ) ? trim( (string) $args['reopen'] ) : '';
+
+			if ( '' !== $reopen ) {
+				$when = DateTimeImmutable::createFromFormat( 'Y-m-d\TH:i', $reopen, $tz );
+
+				if ( ! $when || $when->format( 'Y-m-d\TH:i' ) !== $reopen ) {
+					return new WP_Error( 'wqms_closure_date', __( 'Please enter the reopening date and time again.', 'woocommerce-square-multi-store' ) );
+				}
+
+				$end = $when->getTimestamp();
+
+				if ( $end <= $now ) {
+					return new WP_Error(
+						'wqms_closure_date',
+						sprintf(
+							/* translators: %s: the store's date and time now. */
+							__( 'The reopening time must be in the future. In the store it is now %s.', 'woocommerce-square-multi-store' ),
+							wp_date( get_option( 'date_format', 'j F Y' ) . ', ' . get_option( 'time_format', 'g:i a' ), $now, $tz )
+						)
+					);
+				}
+			}
+		}
+
+		$closures = self::get_closures( $store );
+
+		if ( count( $closures ) >= self::MAX_CLOSURES ) {
+			return new WP_Error( 'wqms_closure_limit', __( 'This store has too many closures. Remove some that are no longer needed.', 'woocommerce-square-multi-store' ) );
+		}
+
+		$id         = substr( md5( uniqid( (string) wp_rand(), true ) ), 0, 10 );
+		$closures[] = array(
+			'id'     => $id,
+			'kind'   => $kind,
+			'start'  => $start,
+			'end'    => $end,
+			'reason' => $reason,
+		);
+
+		$stores[ $store_id ]['closures']   = $closures;
+		$stores[ $store_id ]['updated_at'] = $now;
+
+		self::save_stores( $stores );
+
+		/** This action is documented above, in save_store(). */
+		do_action( 'wqms_store_saved', $store_id );
+
+		return $id;
+	}
+
+	/**
+	 * Remove a closure: for one that is in force this reopens the store.
+	 *
+	 * @param string $store_id   Internal store ID.
+	 * @param string $closure_id Closure ID.
+	 * @return true|WP_Error
+	 */
+	public static function remove_closure( $store_id, $closure_id ) {
+		$store_id = self::sanitize_store_id( $store_id );
+		$stores   = self::get_stores();
+
+		if ( '' === $store_id || ! isset( $stores[ $store_id ] ) ) {
+			return new WP_Error( 'wqms_unknown_store', __( 'That store no longer exists.', 'woocommerce-square-multi-store' ) );
+		}
+
+		$closures = self::get_closures( $stores[ $store_id ] );
+		$kept     = array();
+
+		foreach ( $closures as $closure ) {
+			if ( $closure['id'] !== (string) $closure_id ) {
+				$kept[] = $closure;
+			}
+		}
+
+		if ( count( $kept ) === count( $closures ) ) {
+			return new WP_Error( 'wqms_unknown_closure', __( 'That closure no longer exists.', 'woocommerce-square-multi-store' ) );
+		}
+
+		$stores[ $store_id ]['closures']   = $kept;
+		$stores[ $store_id ]['updated_at'] = time();
+
+		self::save_stores( $stores );
+
+		/** This action is documented above, in save_store(). */
+		do_action( 'wqms_store_saved', $store_id );
+
+		return true;
+	}
+
 	/**
 	 * Whether a store's opening hours have come from Square.
 	 *
@@ -613,11 +807,20 @@ class WQMS_Store {
 			return $clean;
 		}
 
+		// The website now looks at Square every half minute while it is visited, so most reads change nothing. The "store
+		// saved" hook (it refreshes the availability terms) is for real changes; a read that found the same hours only
+		// records that Square was checked.
+		$changed = empty( $stores[ $store_id ]['hours_synced_at'] ) || $stores[ $store_id ]['hours'] !== $clean;
+
 		$stores[ $store_id ]['hours']            = $clean;
 		$stores[ $store_id ]['hours_synced_at']  = time();
 		$stores[ $store_id ]['hours_sync_error'] = '';
 
 		if ( self::is_square_timezone_usable( $timezone ) ) {
+			if ( $stores[ $store_id ]['timezone'] !== $timezone || empty( $stores[ $store_id ]['timezone_from_square'] ) ) {
+				$changed = true;
+			}
+
 			$stores[ $store_id ]['timezone']              = $timezone;
 			$stores[ $store_id ]['timezone_from_square'] = true;
 		}
@@ -626,7 +829,9 @@ class WQMS_Store {
 
 		self::save_stores( $stores );
 
-		do_action( 'wqms_store_saved', $store_id );
+		if ( $changed ) {
+			do_action( 'wqms_store_saved', $store_id );
+		}
 
 		return true;
 	}
@@ -649,83 +854,6 @@ class WQMS_Store {
 		$stores[ $store_id ]['hours_sync_error'] = sanitize_text_field( (string) $message );
 
 		self::save_stores( $stores );
-	}
-
-	/**
-	 * Set or clear a store's temporary closure.
-	 *
-	 * @param string     $store_id Internal store ID.
-	 * @param array|null $closure  array( until => Unix time, 0 for until reopened; set_by => user ID ), or null to reopen.
-	 * @return true|WP_Error
-	 */
-	public static function set_closure( $store_id, $closure ) {
-		$store_id = self::sanitize_store_id( $store_id );
-		$stores   = self::get_stores();
-
-		if ( '' === $store_id || ! isset( $stores[ $store_id ] ) ) {
-			return new WP_Error( 'wqms_unknown_store', __( 'That store no longer exists.', 'woocommerce-square-multi-store' ) );
-		}
-
-		if ( is_array( $closure ) ) {
-			$closure = array(
-				'until'  => max( 0, (int) ( isset( $closure['until'] ) ? $closure['until'] : 0 ) ),
-				'set_by' => (int) ( isset( $closure['set_by'] ) ? $closure['set_by'] : 0 ),
-				'set_at' => time(),
-			);
-		} else {
-			$closure = array();
-		}
-
-		$stores[ $store_id ]['closure']    = $closure;
-		$stores[ $store_id ]['updated_at'] = time();
-
-		self::save_stores( $stores );
-
-		do_action( 'wqms_store_saved', $store_id );
-
-		return true;
-	}
-
-	/**
-	 * Replace a store's list of closed dates (for example public holidays).
-	 *
-	 * @param string $store_id Internal store ID.
-	 * @param array  $dates    Each: date (Y-m-d) and an optional label.
-	 * @return true|WP_Error
-	 */
-	public static function set_closed_dates( $store_id, array $dates ) {
-		$store_id = self::sanitize_store_id( $store_id );
-		$stores   = self::get_stores();
-
-		if ( '' === $store_id || ! isset( $stores[ $store_id ] ) ) {
-			return new WP_Error( 'wqms_unknown_store', __( 'That store no longer exists.', 'woocommerce-square-multi-store' ) );
-		}
-
-		$clean = array();
-
-		foreach ( $dates as $entry ) {
-			$date = is_array( $entry ) && isset( $entry['date'] ) ? (string) $entry['date'] : '';
-
-			if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) || false === strtotime( $date ) ) {
-				continue;
-			}
-
-			$clean[ $date ] = array(
-				'date'  => $date,
-				'label' => mb_substr( sanitize_text_field( isset( $entry['label'] ) ? (string) $entry['label'] : '' ), 0, 60 ),
-			);
-		}
-
-		ksort( $clean );
-
-		$stores[ $store_id ]['closed_dates'] = array_values( $clean );
-		$stores[ $store_id ]['updated_at']   = time();
-
-		self::save_stores( $stores );
-
-		do_action( 'wqms_store_saved', $store_id );
-
-		return true;
 	}
 
 	/**

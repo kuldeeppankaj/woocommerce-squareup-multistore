@@ -116,11 +116,14 @@ $GLOBALS['t_settings'] = array();
  * Plugin settings for the next tests. Defaults: order sync on, linked orders on, receipt orders on.
  */
 function settings( array $over = array() ) {
+	// Receipt orders are off in the plugin (a filter, default false); the tests that cover them switch the filter on.
+	$GLOBALS['t_receipts_on'] = ! isset( $over['catering_payment_receipts'] ) || 'yes' === $over['catering_payment_receipts'];
+	unset( $over['catering_payment_receipts'] );
+
 	$GLOBALS['t_settings'] = array_merge(
 		array(
 			'order_sync'                => 'yes',
 			'order_sync_link'           => 'yes',
-			'catering_payment_receipts' => 'yes',
 			'order_sync_customers'      => 'no',
 			'order_sync_poll'           => 'no',
 			'environment'               => 'sandbox',
@@ -136,6 +139,13 @@ add_filter(
 	'pre_option_' . WQMS::SETTINGS_OPTION,
 	function () {
 		return array_merge( WQMS::default_settings(), $GLOBALS['t_settings'] );
+	}
+);
+
+add_filter(
+	'wqms_catering_receipts_enabled',
+	function ( $on ) {
+		return ! empty( $GLOBALS['t_receipts_on'] ) ? true : $on; // Untouched (the plugin's own default, off) when a test turns it off.
 	}
 );
 

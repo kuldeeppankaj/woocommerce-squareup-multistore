@@ -149,11 +149,18 @@ class Manoush_OR_Form {
 	/**
 	 * Find the order for this request and decide whether the visitor may review it.
 	 *
+	 * @param int|null    $order_id Order ID; null reads it from the page address (the standalone review page).
+	 * @param string|null $key      Order key; null reads it from the page address.
 	 * @return array { order: WC_Order|null, key: string } order is null when access is refused.
 	 */
-	public static function resolve_access() {
-		$order_id = isset( $_GET['order'] ) ? absint( $_GET['order'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
-		$key      = isset( $_GET['key'] ) ? sanitize_text_field( wp_unslash( $_GET['key'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+	public static function resolve_access( $order_id = null, $key = null ) {
+		if ( null === $order_id ) {
+			$order_id = isset( $_GET['order'] ) ? absint( $_GET['order'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
+			$key      = isset( $_GET['key'] ) ? sanitize_text_field( wp_unslash( $_GET['key'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+		}
+
+		$order_id = absint( $order_id );
+		$key      = (string) $key;
 
 		$none = array( 'order' => null, 'key' => '' );
 
@@ -208,17 +215,42 @@ class Manoush_OR_Form {
 	}
 
 	/**
-	 * Validate and save a submitted review. Does not redirect or output, so it can be tested.
+	 * What a submitted review form sent.
 	 *
-	 * @return array { done: bool, order: WC_Order|null, key: string, errors: string[], values: array }
+	 * @param bool $from_post True when the order and key were posted too (the pop-up and inline forms, by AJAX); false
+	 *                        when they are in the page address (the standalone review page).
+	 * @return array order, key, rating, comment, nonce, ts, trap.
 	 */
-	public static function process_submission() {
-		$access = self::resolve_access();
-		$order  = $access['order'];
+	public static function read_request( $from_post = false ) {
+		$source    = $from_post ? $_POST : $_GET; // phpcs:ignore WordPress.Security.NonceVerification
+		$order_key = $from_post ? 'manoush_order' : 'order';
+		$key_key   = $from_post ? 'manoush_key' : 'key';
 
-		$values = array(
+		return array(
+			'order'   => isset( $source[ $order_key ] ) ? absint( $source[ $order_key ] ) : 0,
+			'key'     => isset( $source[ $key_key ] ) ? sanitize_text_field( wp_unslash( $source[ $key_key ] ) ) : '',
 			'rating'  => isset( $_POST[ self::FIELD_RATING ] ) ? absint( $_POST[ self::FIELD_RATING ] ) : 0, // phpcs:ignore WordPress.Security.NonceVerification
 			'comment' => isset( $_POST[ self::FIELD_COMMENT ] ) ? sanitize_textarea_field( wp_unslash( $_POST[ self::FIELD_COMMENT ] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification
+			'nonce'   => isset( $_POST['manoush_or_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['manoush_or_nonce'] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification
+			'ts'      => isset( $_POST[ self::FIELD_TS ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::FIELD_TS ] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification
+			'trap'    => ! empty( $_POST[ self::FIELD_TRAP ] ), // phpcs:ignore WordPress.Security.NonceVerification
+		);
+	}
+
+	/**
+	 * Validate and save a submitted review. Does not redirect or output, so it can be tested.
+	 *
+	 * @param array|null $request What the form sent (see read_request()); null reads the standalone page's request.
+	 * @return array { done: bool, order: WC_Order|null, key: string, errors: string[], values: array }
+	 */
+	public static function process_submission( $request = null ) {
+		$request = null === $request ? self::read_request( false ) : $request;
+		$access  = self::resolve_access( $request['order'], $request['key'] );
+		$order   = $access['order'];
+
+		$values = array(
+			'rating'  => (int) $request['rating'],
+			'comment' => (string) $request['comment'],
 		);
 
 		$fail = function ( $message ) use ( $order, $access, $values ) {
@@ -229,17 +261,16 @@ class Manoush_OR_Form {
 			return $fail( __( 'This review link is not valid.', 'panpie' ) );
 		}
 
-		$nonce = isset( $_POST['manoush_or_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['manoush_or_nonce'] ) ) : '';
-		if ( ! wp_verify_nonce( $nonce, 'manoush_or_submit_' . $order->get_id() ) ) {
+		if ( ! wp_verify_nonce( $request['nonce'], 'manoush_or_submit_' . $order->get_id() ) ) {
 			return $fail( __( 'Your session expired. Please check your review and submit again.', 'panpie' ) );
 		}
 
 		// Honeypot: pretend it worked, save nothing.
-		if ( ! empty( $_POST[ self::FIELD_TRAP ] ) ) {
+		if ( ! empty( $request['trap'] ) ) {
 			return array( 'done' => true, 'order' => $order, 'key' => $access['key'], 'errors' => array(), 'values' => $values );
 		}
 
-		if ( ! self::timing_ok( $order ) ) {
+		if ( ! self::timing_ok( $order, $request['ts'] ) ) {
 			return $fail( __( 'Please check your review and submit again.', 'panpie' ) );
 		}
 
@@ -256,9 +287,8 @@ class Manoush_OR_Form {
 	}
 
 	/** The form carries a signed timestamp. Too fast means a bot; too old or forged means reload. */
-	private static function timing_ok( $order ) {
-		$raw = isset( $_POST[ self::FIELD_TS ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::FIELD_TS ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-		$bits = explode( '.', $raw );
+	private static function timing_ok( $order, $raw ) {
+		$bits = explode( '.', (string) $raw );
 		if ( 2 !== count( $bits ) || ! ctype_digit( $bits[0] ) ) {
 			return false;
 		}
@@ -273,6 +303,13 @@ class Manoush_OR_Form {
 
 	private static function sign( $issued, $order ) {
 		return wp_hash( $issued . '|' . $order->get_id(), 'nonce' );
+	}
+
+	/** The signed "form issued at" value every review form carries (the speed check reads it back). */
+	public static function ts_value( $order ) {
+		$issued = time();
+
+		return $issued . '.' . self::sign( $issued, $order );
 	}
 
 	/**
@@ -431,7 +468,9 @@ class Manoush_OR_Form {
 		<div class="mor-yours">
 			<h3><?php esc_html_e( 'Your review', 'panpie' ); ?></h3>
 			<span class="mor-stars-static" aria-label="<?php echo esc_attr( sprintf( /* translators: %d: stars. */ __( '%d out of 5 stars', 'panpie' ), $rating ) ); ?>"><?php echo esc_html( Manoush_OR_Review::stars( $rating ) ); ?></span>
-			<p><?php echo esc_html( $post->post_content ); ?></p>
+			<?php if ( '' !== trim( (string) $post->post_content ) ) : ?>
+				<p><?php echo esc_html( $post->post_content ); ?></p>
+			<?php endif; ?>
 		</div>
 		<?php
 	}
@@ -467,7 +506,7 @@ class Manoush_OR_Form {
 
 			<p class="mor-field">
 				<label for="mor-comment" class="mor-sr"><?php esc_html_e( 'Tell us about your order', 'panpie' ); ?></label>
-				<textarea id="mor-comment" name="<?php echo esc_attr( self::FIELD_COMMENT ); ?>" rows="5" minlength="<?php echo esc_attr( Manoush_OR_Review::MIN_COMMENT ); ?>" maxlength="<?php echo esc_attr( Manoush_OR_Review::MAX_COMMENT ); ?>" required placeholder="<?php esc_attr_e( 'Add a comment: what did you enjoy? Anything we could do better?', 'panpie' ); ?>"><?php echo esc_textarea( $text ); ?></textarea>
+				<textarea id="mor-comment" name="<?php echo esc_attr( self::FIELD_COMMENT ); ?>" rows="5" maxlength="<?php echo esc_attr( Manoush_OR_Review::MAX_COMMENT ); ?>" placeholder="<?php esc_attr_e( 'Add a comment (optional): what did you enjoy? Anything we could do better?', 'panpie' ); ?>"><?php echo esc_textarea( $text ); ?></textarea>
 				<span class="mor-count" data-max="<?php echo esc_attr( Manoush_OR_Review::MAX_COMMENT ); ?>" aria-hidden="true"></span>
 			</p>
 

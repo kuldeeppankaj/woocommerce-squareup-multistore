@@ -24,6 +24,7 @@ require_once MANOUSH_OR_DIR . 'class-manoush-or-settings.php';
 require_once MANOUSH_OR_DIR . 'class-manoush-or-request.php';
 require_once MANOUSH_OR_DIR . 'class-manoush-or-form.php';
 require_once MANOUSH_OR_DIR . 'class-manoush-or-account.php';
+require_once MANOUSH_OR_DIR . 'class-manoush-or-compact.php';
 require_once MANOUSH_OR_DIR . 'widget/widget-loader.php';
 require_once MANOUSH_OR_DIR . 'class-manoush-or-shortcode.php';
 
@@ -33,4 +34,5 @@ Manoush_OR_Settings::init();
 Manoush_OR_Request::init();
 Manoush_OR_Form::init();
 Manoush_OR_Account::init();
+Manoush_OR_Compact::init();
 Manoush_OR_Shortcode::init();

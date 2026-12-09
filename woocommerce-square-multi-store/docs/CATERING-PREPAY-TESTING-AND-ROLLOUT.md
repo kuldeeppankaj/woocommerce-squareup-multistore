@@ -165,9 +165,9 @@ Before you start: in the Square developer dashboard, make sure the webhook subsc
 
 | # | Do | Expect |
 |---|----|--------|
-| H1 | WooCommerce > Square Multi-Store > a store card > Opening hours. Press **Sync now** (or wait ten minutes). | The week is listed read-only, written like Square ("7:00 AM–8:00 PM"), with "Copied from Square on ...". There is no hours table, no Manual option and no JSON. |
+| H1 | WooCommerce > Square Multi-Store > a store card > Opening hours. Press **Sync now** (or just open the screen again: it checks Square by itself when the hours are more than half a minute old). | The week is listed read-only, written like Square ("7:00 AM–8:00 PM"), with "Last checked with Square on ...". There is no hours table, no Manual option and no JSON. |
 | H2 | Press **Preview Square hours**. | The hours Square holds for the location, in the same format, and nothing is changed on the website. |
-| H3 | Edit the location's hours in Square (Account & Settings, Business, Locations) and compare. | Within moments (webhook) or within about fifteen minutes the website lists the same hours as Square. The store owner's own screen shows them read-only. |
+| H3 | Edit the location's hours in Square (Account & Settings, Business, Locations) and compare. | Without pressing Sync now: within moments (webhook), or on the next page load after about half a minute (the website checks Square when it is opened), the website lists the same hours as Square. Reload the page to see it. The store owner's own screen shows them read-only. |
 | H4 | Make Square return no hours for a location, then Sync now. | A warning: Square has no hours; the website keeps the hours it had. |
 | H5 | Set "Stop online ordering before closing" to 15. At 15 minutes before a store closes, try to add to the basket. | Blocked with "has stopped taking online orders for now"; the store popup reads "Online ordering has closed for now, store open until ...". Earlier, it reads "Open until 5:00 pm, last online orders 4:45 pm". |
 | H6 | As the store owner (My Store > Opening hours), press **Closed for 1 hour**. | The popup says "Temporarily closed, back ..."; add to basket is blocked; Today disappears from the catering pickup calendar for that store. **Reopen now** puts it back at once. |

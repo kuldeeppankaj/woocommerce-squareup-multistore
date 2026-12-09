@@ -22,6 +22,10 @@
         var wantArrows = root.getAttribute( 'data-arrows' ) === '1';
         var wantDots = root.getAttribute( 'data-dots' ) === '1';
         var autoplay = root.getAttribute( 'data-autoplay' ) === '1' && ! reduceMotion;
+        // Optional settings (the Approved Order Reviews widget sets them; without them nothing changes).
+        var speed = parseInt( root.getAttribute( 'data-speed' ), 10 ) || 5000;
+        var pauseOnHover = root.getAttribute( 'data-pause' ) !== '0';
+        var loop = root.getAttribute( 'data-loop' ) === '1';
         var timer = null;
         var prev, next, dotsWrap, dots = [];
 
@@ -51,8 +55,8 @@
         function update() {
             var c = current();
             if ( prev ) {
-                prev.disabled = c <= 0;
-                next.disabled = c >= pages() - 1;
+                prev.disabled = ! loop && c <= 0;
+                next.disabled = ! loop && c >= pages() - 1;
             }
             dots.forEach( function ( d, i ) {
                 d.classList.toggle( 'is-active', i === c );
@@ -87,8 +91,12 @@
                 prev.type = 'button';
                 prev.className = 'mrc__arrow mrc__arrow--prev';
                 prev.setAttribute( 'aria-label', 'Previous review' );
-                prev.innerHTML = '&#8249;';
-                prev.addEventListener( 'click', function () { go( current() - 1 ); } );
+                // Server-rendered icon markup (Elementor icon picker), else a plain chevron.
+                prev.innerHTML = root.getAttribute( 'data-prev-icon' ) || '&#8249;';
+                prev.addEventListener( 'click', function () {
+                    var c = current();
+                    go( loop && c <= 0 ? pages() - 1 : c - 1 );
+                } );
                 nav.appendChild( prev );
             }
             if ( wantDots ) {
@@ -101,8 +109,11 @@
                 next.type = 'button';
                 next.className = 'mrc__arrow mrc__arrow--next';
                 next.setAttribute( 'aria-label', 'Next review' );
-                next.innerHTML = '&#8250;';
-                next.addEventListener( 'click', function () { go( current() + 1 ); } );
+                next.innerHTML = root.getAttribute( 'data-next-icon' ) || '&#8250;';
+                next.addEventListener( 'click', function () {
+                    var c = current();
+                    go( loop && c >= pages() - 1 ? 0 : c + 1 );
+                } );
                 nav.appendChild( next );
             }
             root.appendChild( nav );
@@ -133,10 +144,13 @@
                 stop();
                 timer = setInterval( function () {
                     go( current() >= pages() - 1 ? 0 : current() + 1 );
-                }, 5000 );
+                }, speed );
             };
-            root.addEventListener( 'mouseenter', stop );
-            root.addEventListener( 'mouseleave', start );
+            // Keyboard focus always pauses it; the mouse only when "Pause on hover" is on.
+            if ( pauseOnHover ) {
+                root.addEventListener( 'mouseenter', stop );
+                root.addEventListener( 'mouseleave', start );
+            }
             root.addEventListener( 'focusin', stop );
             root.addEventListener( 'focusout', start );
             start();
@@ -156,9 +170,12 @@
     // Elementor editor: re-run when the widget is (re)rendered.
     window.addEventListener( 'elementor/frontend/init', function () {
         if ( window.elementorFrontend && window.elementorFrontend.hooks ) {
-            window.elementorFrontend.hooks.addAction( 'frontend/element_ready/manoush-review-cards.default', function ( $scope ) {
-                var el = $scope && $scope[ 0 ] ? $scope[ 0 ].querySelector( '.mrc' ) : null;
-                init( el );
+            // Both widgets share this slider: the static cards and the approved order reviews.
+            [ 'manoush-review-cards', 'manoush-order-reviews' ].forEach( function ( widget ) {
+                window.elementorFrontend.hooks.addAction( 'frontend/element_ready/' + widget + '.default', function ( $scope ) {
+                    var el = $scope && $scope[ 0 ] ? $scope[ 0 ].querySelector( '.mrc' ) : null;
+                    init( el );
+                } );
             } );
         }
     } );

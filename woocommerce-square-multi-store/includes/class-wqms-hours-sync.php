@@ -14,25 +14,34 @@ defined( 'ABSPATH' ) || exit;
  * Every store connected to Square follows its location: there is no typed-in alternative. The website never asks Square while
  * a customer is browsing: the hours are copied into the store (the same fields the hours have always lived in) and everything
  * that reads them carries on unchanged. They are refreshed when the store is connected, when Square says the location changed
- * (the location.updated webhook), every few minutes as a backup (so a site where webhooks cannot arrive still follows Square
- * closely), and on request.
+ * (the location.updated webhook), every time the website is opened and the stored hours are more than half a minute old (so a
+ * refresh of the page shows a change made in Square), every five minutes as a backup, when an administrator or store owner opens
+ * the store's hours screen, and on request. Nobody has to press Sync now; it is only there to force a check at once.
  *
  * Safety first: if Square cannot be reached, or sends no hours, the last good hours are kept. A store with no hours counts
  * as always open, so wiping them would open the store round the clock.
  *
- * What Square holds is only the regular weekly hours. It has no public-holiday or temporary-closure setting in its API:
- * those are handled on the website (see WQMS_Hours::get_closure()).
+ * What Square holds is only the regular weekly hours. It has no public-holiday or temporary-closure setting in its API.
  */
 class WQMS_Hours_Sync {
 
 	/** Cron hook: refresh the stores whose hours are due. */
 	const CRON_HOOK = 'wqms_hours_sync';
 
-	/** Cron schedule (shared with the catering pickup reminders): every ten minutes. */
-	const INTERVAL = 'wqms_ten_minutes';
+	/** Cron schedule: every five minutes (it was ten; a change in Square should reach the website sooner). */
+	const INTERVAL = 'wqms_five_minutes';
 
-	/** A store's hours are read again once they are this old, in seconds. */
-	const MAX_AGE = 900;
+	/** A store's hours are read again once they are this old, in seconds (checked when the website is opened). */
+	const MAX_AGE = 30;
+
+	/** After a failed read (Square down, connection revoked) a store is left alone this long, so a customer never waits twice. */
+	const RETRY_AFTER_FAILURE = 300;
+
+	/** Seconds a customer's page waits for Square at most when it has to refresh the hours. */
+	const VISIT_TIMEOUT = 4;
+
+	/** Pause between two "are any hours due?" checks made on visits, in seconds. */
+	const VISIT_GATE = 10;
 
 	/** Square's weekday codes, as the plugin's day slugs. */
 	const DAYS = array(
@@ -54,11 +63,12 @@ class WQMS_Hours_Sync {
 		add_filter( 'cron_schedules', array( __CLASS__, 'add_cron_schedule' ) ); // phpcs:ignore WordPress.WP.CronInterval.CronSchedulesInterval -- Ten minutes is deliberate.
 		add_action( self::CRON_HOOK, array( __CLASS__, 'run_cron' ) );
 		add_action( 'init', array( __CLASS__, 'schedule' ) );
+		add_action( 'wp', array( __CLASS__, 'maybe_refresh_on_visit' ) );
 		add_action( 'wqms_location_assigned', array( __CLASS__, 'on_location_assigned' ), 10, 2 );
 	}
 
 	/**
-	 * Add the ten-minute schedule, if another part of the plugin has not already.
+	 * Add the five-minute schedule.
 	 *
 	 * @param array $schedules Cron schedules.
 	 * @return array
@@ -66,8 +76,8 @@ class WQMS_Hours_Sync {
 	public static function add_cron_schedule( $schedules ) {
 		if ( ! isset( $schedules[ self::INTERVAL ] ) ) {
 			$schedules[ self::INTERVAL ] = array(
-				'interval' => 600,
-				'display'  => __( 'Every ten minutes', 'woocommerce-square-multi-store' ),
+				'interval' => 300,
+				'display'  => __( 'Every five minutes', 'woocommerce-square-multi-store' ),
 			);
 		}
 
@@ -75,7 +85,7 @@ class WQMS_Hours_Sync {
 	}
 
 	/**
-	 * Make sure the check is scheduled every ten minutes (an older hourly schedule is replaced).
+	 * Make sure the check is scheduled every five minutes (an older ten-minute or hourly schedule is replaced).
 	 *
 	 * @return void
 	 */
@@ -99,10 +109,11 @@ class WQMS_Hours_Sync {
 	/**
 	 * Read a store's location from Square.
 	 *
-	 * @param array|string $store Store record or store ID.
+	 * @param array|string $store   Store record or store ID.
+	 * @param int|null     $timeout Seconds to wait for Square; null for the usual wait.
 	 * @return array|WP_Error The Square location object.
 	 */
-	public static function fetch_location( $store ) {
+	public static function fetch_location( $store, $timeout = null ) {
 		$store = is_array( $store ) ? $store : WQMS_Store::get_store( $store );
 
 		if ( ! is_array( $store ) ) {
@@ -121,7 +132,7 @@ class WQMS_Hours_Sync {
 			return $token;
 		}
 
-		$response = WQMS_Square_API::get_location( $token, $connection['location_id'] );
+		$response = WQMS_Square_API::get_location( $token, $connection['location_id'], $timeout );
 
 		if ( is_wp_error( $response ) ) {
 			return self::explain_square_error( $response, $store, $connection['location_id'] );
@@ -336,10 +347,11 @@ class WQMS_Hours_Sync {
 	 * Copy a store's hours and timezone from Square, keeping the old ones if anything is wrong.
 	 *
 	 * @param string $store_id Internal store ID.
-	 * @param string $reason   Why: manual, webhook, cron, connect. Only for the log.
+	 * @param string   $reason   Why: manual, webhook, cron, visit, admin, connect. Only for the log.
+	 * @param int|null $timeout  Seconds to wait for Square; null for the usual wait.
 	 * @return array|WP_Error array( changed => bool, parsed => array ) or the reason nothing was changed.
 	 */
-	public static function sync_store( $store_id, $reason = 'manual' ) {
+	public static function sync_store( $store_id, $reason = 'manual', $timeout = null ) {
 		$store = WQMS_Store::get_store( $store_id );
 
 		if ( ! $store ) {
@@ -353,7 +365,7 @@ class WQMS_Hours_Sync {
 			return $error;
 		};
 
-		$location = self::fetch_location( $store );
+		$location = self::fetch_location( $store, $timeout );
 
 		if ( is_wp_error( $location ) ) {
 			return $fail(
@@ -400,33 +412,122 @@ class WQMS_Hours_Sync {
 	}
 
 	/**
-	 * Refresh the connected stores whose hours are due.
+	 * Whether a store's hours should be read from Square now.
 	 *
-	 * A store is due once its hours are fifteen minutes old, or at once if it has never been synced. A store whose last
-	 * attempt failed is tried again after fifteen minutes, not on every run.
+	 * Due once they are MAX_AGE old, or at once if never synced, or if the last attempt failed. A store tried a moment ago
+	 * is not due again until MAX_AGE has passed, so a store that keeps failing is not hammered.
+	 *
+	 * @param array $store Store record.
+	 * @return bool
+	 */
+	private static function is_due( array $store ) {
+		if ( ! WQMS_Store::is_connected( $store ) ) {
+			return false;
+		}
+
+		$age = time() - (int) $store['hours_synced_at'];
+
+		if ( $age < self::MAX_AGE && '' === (string) $store['hours_sync_error'] ) {
+			return false;
+		}
+
+		return ! get_transient( 'wqms_hours_try_' . $store['id'] );
+	}
+
+	/**
+	 * Read a store's hours from Square if they are due, and return the store as it is afterwards.
+	 *
+	 * The one place that decides and records a refresh: the store is marked as tried first (so two visitors at once do not
+	 * both ask Square), and after a failure it is left alone for a few minutes.
+	 *
+	 * @param array    $store   Store record.
+	 * @param string   $reason  Why, for the log: cron, visit, admin.
+	 * @param int|null $timeout Seconds to wait for Square; null for the usual wait.
+	 * @return array The store record, fresh if it was refreshed.
+	 */
+	public static function refresh_if_due( array $store, $reason, $timeout = null ) {
+		if ( ! self::is_due( $store ) ) {
+			return $store;
+		}
+
+		$throttle = 'wqms_hours_try_' . $store['id'];
+
+		set_transient( $throttle, 1, self::MAX_AGE );
+
+		$result = self::sync_store( $store['id'], $reason, $timeout );
+
+		if ( is_wp_error( $result ) ) {
+			set_transient( $throttle, 1, self::RETRY_AFTER_FAILURE );
+		}
+
+		$fresh = WQMS_Store::get_store( $store['id'] );
+
+		return is_array( $fresh ) ? $fresh : $store;
+	}
+
+	/**
+	 * Refresh the connected stores whose hours are due. Run by the five-minute cron.
 	 *
 	 * @return void
 	 */
 	public static function run_cron() {
 		foreach ( WQMS_Store::get_stores() as $store ) {
-			if ( ! WQMS_Store::is_connected( $store ) ) {
-				continue;
-			}
-
-			$age      = time() - (int) $store['hours_synced_at'];
-			$throttle = 'wqms_hours_try_' . $store['id'];
-
-			if ( $age < self::MAX_AGE && '' === (string) $store['hours_sync_error'] ) {
-				continue;
-			}
-
-			if ( get_transient( $throttle ) ) {
-				continue;
-			}
-
-			set_transient( $throttle, 1, self::MAX_AGE );
-			self::sync_store( $store['id'], 'cron' );
+			self::refresh_if_due( $store, 'cron' );
 		}
+	}
+
+	/**
+	 * A visitor opens a page of the website: bring any store's hours that are more than half a minute old up to date first.
+	 *
+	 * This is what makes a change in Square show on the website when the page is refreshed, with nobody pressing Sync now. It
+	 * runs before the page is built, so the page the visitor gets already has the new hours. Only the visitor who happens to
+	 * arrive when the hours are due pays for it (one short call to Square); everyone else in the next half minute reads the
+	 * stored hours as always. The call waits a few seconds at most, and a store whose read failed is left alone for five
+	 * minutes, so Square being down never slows the website down for long. The check itself is throttled to once every ten
+	 * seconds.
+	 *
+	 * Front-end pages only: the hook does not fire in the admin, for AJAX, the REST API (webhooks) or cron.
+	 *
+	 * @return void
+	 */
+	public static function maybe_refresh_on_visit() {
+		if ( is_admin() || wp_doing_ajax() || wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+			return;
+		}
+
+		if ( false !== get_transient( 'wqms_hours_visit_gate' ) ) {
+			return;
+		}
+
+		set_transient( 'wqms_hours_visit_gate', 1, self::VISIT_GATE );
+
+		foreach ( WQMS_Store::get_stores() as $store ) {
+			self::refresh_if_due( $store, 'visit', self::VISIT_TIMEOUT );
+		}
+	}
+	/**
+	 * The Square location a location notice is about.
+	 *
+	 * Square puts the location's ID in the notice's data (data.id); older or other shapes carry it as location_id or
+	 * inside the location object, so all are read.
+	 *
+	 * @param array $event The webhook event.
+	 * @return string Empty when the notice names no location.
+	 */
+	public static function location_id_from_event( array $event ) {
+		if ( ! empty( $event['location_id'] ) ) {
+			return (string) $event['location_id'];
+		}
+
+		if ( ! empty( $event['data']['id'] ) ) {
+			return (string) $event['data']['id'];
+		}
+
+		if ( ! empty( $event['data']['object']['location']['id'] ) ) {
+			return (string) $event['data']['object']['location']['id'];
+		}
+
+		return '';
 	}
 
 	/**
@@ -439,13 +540,7 @@ class WQMS_Hours_Sync {
 	 * @return void
 	 */
 	public static function handle_location_event( array $event, $merchant_id ) {
-		$location_id = '';
-
-		if ( ! empty( $event['location_id'] ) ) {
-			$location_id = (string) $event['location_id'];
-		} elseif ( ! empty( $event['data']['id'] ) ) {
-			$location_id = (string) $event['data']['id'];
-		}
+		$location_id = self::location_id_from_event( $event );
 
 		if ( '' === $location_id ) {
 			return;

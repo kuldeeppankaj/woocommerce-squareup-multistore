@@ -213,11 +213,6 @@ class WQMS_Catering_Pickup {
 	 * @return bool
 	 */
 	public static function today_available( $store = null ) {
-		// The store has closed itself for now (or today is a closed date): there is no "today".
-		if ( is_array( $store ) && ! self::test_mode() && null !== WQMS_Hours::get_closure( $store ) ) {
-			return false;
-		}
-
 		$tz  = self::timezone( $store );
 		$now = new DateTimeImmutable( 'now', $tz );
 
@@ -228,12 +223,50 @@ class WQMS_Catering_Pickup {
 		$clock = $now->format( 'H:i' );
 
 		foreach ( self::periods( $store, $now ) as $period ) {
-			if ( isset( $period['close'] ) && strcmp( (string) $period['close'], $clock ) > 0 ) {
+			if ( ! isset( $period['close'] ) || strcmp( (string) $period['close'], $clock ) <= 0 ) {
+				continue;
+			}
+
+			// Still open later today, unless a closure set on the website covers the rest of it.
+			list( $hour, $minute ) = array_map( 'intval', explode( ':', (string) $period['close'] ) );
+			$last                  = $now->setTime( $hour, $minute )->modify( '-1 minute' );
+
+			if ( ! self::closed_at( $store, $now->getTimestamp() ) || ! self::closed_at( $store, $last->getTimestamp() ) ) {
 				return true;
 			}
 		}
 
 		return false;
+	}
+
+	/**
+	 * Whether a closure set on the website covers a moment at a store. Test mode ignores closures, as it ignores hours.
+	 *
+	 * @param array|null $store Store record, or null.
+	 * @param int        $ts    Unix timestamp.
+	 * @return bool
+	 */
+	private static function closed_at( $store, $ts ) {
+		if ( ! is_array( $store ) || self::test_mode() || ! class_exists( 'WQMS_Hours' ) ) {
+			return false;
+		}
+
+		return null !== WQMS_Hours::closure_at( $store, new DateTimeImmutable( '@' . (int) $ts ) );
+	}
+
+	/**
+	 * The sentence for a day the store is closed all day from the website, or '' when it is not.
+	 *
+	 * @param array|null $store Store record, or null.
+	 * @param string     $date  Y-m-d.
+	 * @return string
+	 */
+	private static function closed_day_message( $store, $date ) {
+		if ( ! is_array( $store ) || self::test_mode() || ! class_exists( 'WQMS_Hours' ) || null === WQMS_Hours::closure_on_day( $store, $date ) ) {
+			return '';
+		}
+
+		return __( 'The store is closed on that day. Please choose another day.', 'woocommerce-square-multi-store' );
 	}
 
 	/**
@@ -256,11 +289,6 @@ class WQMS_Catering_Pickup {
 		// Test mode keeps every store open (the plugin's Test mode setting), so any hour of any day can be picked.
 		if ( self::test_mode() ) {
 			return array( array( 'open' => '00:00', 'close' => '24:00' ) );
-		}
-
-		// A date the store is closed (a public holiday): no pickup times that day.
-		if ( is_array( $store ) && null !== WQMS_Hours::closed_date_label( $store, $day->format( 'Y-m-d' ) ) ) {
-			return array();
 		}
 
 		$hours = is_array( $store ) ? WQMS_Store::get_hours( $store ) : array();
@@ -320,6 +348,11 @@ class WQMS_Catering_Pickup {
 			$ts     = $moment->getTimestamp();
 
 			if ( $ts < $min_ts || $ts > $max_ts ) {
+				continue;
+			}
+
+			// Closed from the website (a public holiday, an emergency): nothing can be booked in that time.
+			if ( self::closed_at( $store, $ts ) ) {
 				continue;
 			}
 
@@ -431,6 +464,12 @@ class WQMS_Catering_Pickup {
 			if ( $slot['value'] === $time ) {
 				return array( (int) $slot['ts'], '', '' );
 			}
+		}
+
+		$closed = self::closed_day_message( $store, $date );
+
+		if ( '' !== $closed ) {
+			return array( 0, $closed, '' );
 		}
 
 		return array(
@@ -644,7 +683,8 @@ class WQMS_Catering_Pickup {
 			// Today has no times to choose from: it is "as soon as possible", if the store is still open.
 			$message = self::today_available( $store ) ? '' : __( 'The store is closed for the rest of today. Please choose another day.', 'woocommerce-square-multi-store' );
 		} elseif ( '' !== $date && ! $out ) {
-			$message = __( 'The store has no pickup times on that day. Please choose another day.', 'woocommerce-square-multi-store' );
+			$closed  = self::closed_day_message( $store, $date );
+			$message = '' !== $closed ? $closed : __( 'The store has no pickup times on that day. Please choose another day.', 'woocommerce-square-multi-store' );
 		}
 
 		wp_send_json_success(

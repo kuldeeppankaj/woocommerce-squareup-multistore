@@ -23,7 +23,7 @@ class Manoush_OR_Settings {
 	public static function defaults() {
 		return array(
 			'send_requests'   => 'no',
-			'delay_hours'     => 1,
+			'delay_hours'     => 0, // Straight away. (It was 1 hour; see maybe_upgrade().)
 			'max_age_days'    => 14,
 			'include_catering' => 'yes',
 		);
@@ -41,8 +41,29 @@ class Manoush_OR_Settings {
 	}
 
 	public static function init() {
+		add_action( 'init', array( __CLASS__, 'maybe_upgrade' ), 5 );
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ), 20 );
 		add_action( 'admin_init', array( __CLASS__, 'register' ) );
+	}
+
+	/**
+	 * Once: the wait before the review request used to default to 1 hour, and that value was saved with the settings. The
+	 * request now goes straight away, so a saved 1 is moved to 0. Any other saved value (2, 24...) was a deliberate choice
+	 * and is left alone; the owner can set any wait again on the Review Settings screen.
+	 */
+	public static function maybe_upgrade() {
+		if ( get_option( 'manoush_or_delay_instant' ) ) {
+			return;
+		}
+
+		$saved = get_option( self::OPTION, null );
+
+		if ( is_array( $saved ) && isset( $saved['delay_hours'] ) && 1 === (int) $saved['delay_hours'] ) {
+			$saved['delay_hours'] = 0;
+			update_option( self::OPTION, $saved );
+		}
+
+		update_option( 'manoush_or_delay_instant', 1 );
 	}
 
 	public static function menu() {
@@ -69,7 +90,7 @@ class Manoush_OR_Settings {
 
 		return array(
 			'send_requests'    => ( isset( $input['send_requests'] ) && 'yes' === $input['send_requests'] ) ? 'yes' : 'no',
-			'delay_hours'      => max( 0, min( 720, (int) ( $input['delay_hours'] ?? 1 ) ) ),
+			'delay_hours'      => max( 0, min( 720, (int) ( $input['delay_hours'] ?? 0 ) ) ),
 			'max_age_days'     => max( 1, min( 365, (int) ( $input['max_age_days'] ?? 14 ) ) ),
 			'include_catering' => ( isset( $input['include_catering'] ) && 'yes' === $input['include_catering'] ) ? 'yes' : 'no',
 		);

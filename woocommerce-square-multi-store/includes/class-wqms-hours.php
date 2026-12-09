@@ -120,9 +120,8 @@ class WQMS_Hours {
 	/**
 	 * Whether a store can take an online order now.
 	 *
-	 * Not open for orders while: the store has a temporary closure set, today is one of its closed dates, or it is within
-	 * the cut-off before closing. A store with no hours configured is open (unless closed some other way). Test mode and
-	 * the wqms_store_is_open filter have the last word.
+	 * Not open for orders outside its opening hours, or within the cut-off before closing. A store with no hours
+	 * configured is open. Test mode and the wqms_store_is_open filter have the last word.
 	 *
 	 * @param array|string           $store Store record or store ID.
 	 * @param DateTimeInterface|null $at    Optional moment to evaluate.
@@ -135,18 +134,17 @@ class WQMS_Hours {
 			return true;
 		}
 
-		if ( null !== self::get_closure( $store, $at ) ) {
-			$open = false;
-		} else {
-			$hours = WQMS_Store::get_hours( $store );
+		$hours = WQMS_Store::get_hours( $store );
 
+		if ( null !== self::closure_at( $store, $at ) ) {
+			// Closed from the website (a public holiday, an emergency): it overrides the hours from Square, whatever they say.
+			$open = false;
+		} elseif ( empty( $hours ) ) {
 			// No hours configured means the store keeps no hours, not that it is shut.
-			if ( empty( $hours ) ) {
-				$open = true;
-			} else {
-				$period = self::get_current_period( $store, $at );
-				$open   = null !== $period && self::before_cutoff( $store, $period, $at );
-			}
+			$open = true;
+		} else {
+			$period = self::get_current_period( $store, $at );
+			$open   = null !== $period && self::before_cutoff( $store, $period, $at );
 		}
 
 		/**
@@ -162,7 +160,7 @@ class WQMS_Hours {
 	}
 
 	/**
-	 * Whether the store is inside its opening hours, ignoring the cut-off and any closure. The doors, not online ordering.
+	 * Whether the store is inside its opening hours, ignoring the cut-off. The doors, not online ordering.
 	 *
 	 * @param array|string           $store Store record or store ID.
 	 * @param DateTimeInterface|null $at    Optional moment to evaluate.
@@ -175,7 +173,52 @@ class WQMS_Hours {
 			return true;
 		}
 
+		// A closure set on the website shuts the doors too, so the "closed" message names it, not the cut-off.
+		if ( null !== self::closure_at( $store, $at ) ) {
+			return false;
+		}
+
 		return empty( WQMS_Store::get_hours( $store ) ) || null !== self::get_current_period( $store, $at );
+	}
+
+	/**
+	 * When an opening period really ends.
+	 *
+	 * Square splits an overnight period, or an all-day one, into a part ending at 24:00 and a part starting at 00:00 the
+	 * next day. They are one stretch of trading, so the end is where the chain stops: the cut-off must not fall at midnight
+	 * in the middle of it.
+	 *
+	 * @param array             $store  Store record.
+	 * @param array             $period The opening period (open, close).
+	 * @param DateTimeInterface $moment Any moment on the day of the period, in any timezone.
+	 * @return DateTimeImmutable In the store's timezone.
+	 */
+	private static function effective_close( array $store, array $period, DateTimeInterface $moment ) {
+		$hours = WQMS_Store::get_hours( $store );
+		$day   = self::now_at_store( $store, $moment )->setTime( 0, 0 );
+		$close = (string) $period['close'];
+
+		for ( $i = 0; $i < 7 && '24:00' === $close; $i++ ) {
+			$day  = $day->modify( '+1 day' );
+			$next = null;
+
+			foreach ( (array) ( isset( $hours[ self::day_slug( $day ) ] ) ? $hours[ self::day_slug( $day ) ] : array() ) as $candidate ) {
+				if ( isset( $candidate['open'], $candidate['close'] ) && '00:00' === $candidate['open'] ) {
+					$next = $candidate;
+					break;
+				}
+			}
+
+			if ( null === $next ) {
+				return $day; // The chain ends at midnight.
+			}
+
+			$close = (string) $next['close'];
+		}
+
+		list( $hour, $minute ) = array_map( 'intval', explode( ':', $close ) );
+
+		return $day->setTime( $hour, $minute );
 	}
 
 	/**
@@ -187,11 +230,64 @@ class WQMS_Hours {
 	 * @return DateTimeImmutable In the store's timezone.
 	 */
 	private static function last_order_time( array $store, array $period, DateTimeInterface $moment ) {
-		list( $hour, $minute ) = array_map( 'intval', explode( ':', $period['close'] ) );
+		return self::effective_close( $store, $period, $moment )->modify( sprintf( '-%d minutes', self::get_cutoff_minutes() ) );
+	}
 
-		return self::now_at_store( $store, $moment )
-			->setTime( $hour, $minute )
-			->modify( sprintf( '-%d minutes', self::get_cutoff_minutes() ) );
+	/* ---------------------------------------------------------------------
+	 * Closures set on the website
+	 * ------------------------------------------------------------------ */
+
+	/**
+	 * The closure in force at a moment, if any.
+	 *
+	 * When several overlap, the one that lasts longest is returned (an open-ended one lasts longest).
+	 *
+	 * @param array|string           $store Store record or store ID.
+	 * @param DateTimeInterface|null $at    Optional moment to evaluate.
+	 * @return array|null Closure (id, kind, start, end, reason), or null.
+	 */
+	public static function closure_at( $store, $at = null ) {
+		$ts   = $at instanceof DateTimeInterface ? $at->getTimestamp() : time();
+		$best = null;
+
+		foreach ( WQMS_Store::get_closures( $store ) as $closure ) {
+			if ( $closure['start'] > $ts || ( $closure['end'] > 0 && $ts >= $closure['end'] ) ) {
+				continue;
+			}
+
+			if ( null === $best || 0 === $closure['end'] || ( 0 !== $best['end'] && $closure['end'] > $best['end'] ) ) {
+				$best = $closure;
+			}
+		}
+
+		return $best;
+	}
+
+	/**
+	 * The closure that covers the whole of a day, if any.
+	 *
+	 * @param array|string $store Store record or store ID.
+	 * @param string       $date  Y-m-d, in the store's timezone.
+	 * @return array|null
+	 */
+	public static function closure_on_day( $store, $date ) {
+		$store = is_array( $store ) ? $store : WQMS_Store::get_store( $store );
+		$day   = is_array( $store ) ? DateTimeImmutable::createFromFormat( '!Y-m-d', (string) $date, WQMS_Store::get_timezone( $store ) ) : false;
+
+		if ( ! $day ) {
+			return null;
+		}
+
+		$from = $day->getTimestamp();
+		$to   = $day->modify( '+1 day' )->getTimestamp();
+
+		foreach ( WQMS_Store::get_closures( $store ) as $closure ) {
+			if ( $closure['start'] <= $from && ( 0 === $closure['end'] || $closure['end'] >= $to ) ) {
+				return $closure;
+			}
+		}
+
+		return null;
 	}
 
 	/**
@@ -206,67 +302,6 @@ class WQMS_Hours {
 		$now = self::now_at_store( $store, $at );
 
 		return $now < self::last_order_time( $store, $period, $now );
-	}
-
-	/**
-	 * Whether a date is one of a store's closed dates.
-	 *
-	 * @param array  $store Store record.
-	 * @param string $date  Y-m-d, in the store's timezone.
-	 * @return string|null The label ('' when it has none), or null when the store is open that date.
-	 */
-	public static function closed_date_label( array $store, $date ) {
-		foreach ( (array) $store['closed_dates'] as $entry ) {
-			if ( is_array( $entry ) && isset( $entry['date'] ) && (string) $entry['date'] === (string) $date ) {
-				return isset( $entry['label'] ) ? (string) $entry['label'] : '';
-			}
-		}
-
-		return null;
-	}
-
-	/**
-	 * The reason a store is closed other than its regular hours, if there is one right now: a temporary closure the store
-	 * set, or a closed date (a public holiday).
-	 *
-	 * @param array|string           $store Store record or store ID.
-	 * @param DateTimeInterface|null $at    Optional moment to evaluate.
-	 * @return array|null type (closure or date), until (Unix time; 0 when until reopened), label.
-	 */
-	public static function get_closure( $store, $at = null ) {
-		$store = is_array( $store ) ? $store : WQMS_Store::get_store( $store );
-
-		if ( ! is_array( $store ) ) {
-			return null;
-		}
-
-		$moment = self::now_at_store( $store, $at );
-		$ts     = $moment->getTimestamp();
-		$set    = is_array( $store['closure'] ) ? $store['closure'] : array();
-
-		if ( ! empty( $set['set_at'] ) && $ts >= (int) $set['set_at'] ) {
-			$until = isset( $set['until'] ) ? (int) $set['until'] : 0;
-
-			if ( 0 === $until || $ts < $until ) {
-				return array(
-					'type'  => 'closure',
-					'until' => $until,
-					'label' => '',
-				);
-			}
-		}
-
-		$label = self::closed_date_label( $store, $moment->format( 'Y-m-d' ) );
-
-		if ( null !== $label ) {
-			return array(
-				'type'  => 'date',
-				'until' => 0,
-				'label' => $label,
-			);
-		}
-
-		return null;
 	}
 
 	/**
@@ -317,32 +352,33 @@ class WQMS_Hours {
 			return null;
 		}
 
-		$hours = WQMS_Store::get_hours( $store );
+		$hours  = WQMS_Store::get_hours( $store );
+		$moment = self::now_at_store( $store, $at );
+		$active = self::closure_at( $store, $moment );
 
 		if ( empty( $hours ) ) {
-			return null;
+			// No hours to wait for: a store closed from the website simply reopens when the closure ends.
+			return $active && $active['end'] > 0 ? self::now_at_store( $store, new DateTimeImmutable( '@' . $active['end'] ) ) : null;
 		}
 
-		$moment  = self::now_at_store( $store, $at );
-		$closure = self::get_closure( $store, $at );
+		// A closure that ends while the store would be open: it reopens then, not at the next opening time.
+		if ( $active && $active['end'] > 0 ) {
+			$end    = self::now_at_store( $store, new DateTimeImmutable( '@' . $active['end'] ) );
+			$period = self::get_current_period( $store, $end );
 
-		// A temporary closure with an end time: nothing opens before then.
-		if ( null !== $closure && 'closure' === $closure['type'] && $closure['until'] > 0 ) {
-			$ends = ( new DateTimeImmutable( '@' . $closure['until'] ) )->setTimezone( WQMS_Store::get_timezone( $store ) );
-
-			if ( $ends > $moment ) {
-				$moment = $ends;
+			if ( null !== $period && self::before_cutoff( $store, $period, $end ) ) {
+				return $end;
 			}
 		}
 
-		$start = self::now_at_store( $store, $at );
+		$start = $moment;
 
-		// A week and a bit is enough: the schedule repeats weekly. A closed date is skipped.
-		for ( $offset = 0; $offset <= 14; $offset++ ) {
+		// The schedule repeats weekly, so a week and a bit is enough unless a closure holds the store shut for longer.
+		for ( $offset = 0; $offset <= 120; $offset++ ) {
 			$day  = $start->modify( sprintf( '+%d days', $offset ) );
 			$slug = self::day_slug( $day );
 
-			if ( empty( $hours[ $slug ] ) || null !== self::closed_date_label( $store, $day->format( 'Y-m-d' ) ) ) {
+			if ( empty( $hours[ $slug ] ) ) {
 				continue;
 			}
 
@@ -350,8 +386,24 @@ class WQMS_Hours {
 				list( $hour, $minute ) = array_map( 'intval', explode( ':', $period['open'] ) );
 				$candidate             = $day->setTime( $hour, $minute );
 
-				if ( $candidate > $moment ) {
+				if ( $candidate <= $moment ) {
+					continue;
+				}
+
+				$closure = self::closure_at( $store, $candidate );
+
+				if ( null === $closure ) {
 					return $candidate;
+				}
+
+				// Closed at that opening time: if the closure ends while the store is still open that day, it reopens then.
+				if ( $closure['end'] > 0 ) {
+					$end    = self::now_at_store( $store, new DateTimeImmutable( '@' . $closure['end'] ) );
+					$latest = self::last_order_time( $store, $period, $day );
+
+					if ( $end > $candidate && $end < $latest && null === self::closure_at( $store, $end ) ) {
+						return $end;
+					}
 				}
 			}
 		}
@@ -367,7 +419,7 @@ class WQMS_Hours {
 	 * A short sentence describing a store's current state.
 	 *
 	 * @param array|string $store Store record or store ID.
-	 * @return string Empty when the store keeps no hours and has no closure.
+	 * @return string Empty when the store keeps no hours.
 	 */
 	public static function get_status_label( $store ) {
 		$store = is_array( $store ) ? $store : WQMS_Store::get_store( $store );
@@ -383,27 +435,12 @@ class WQMS_Hours {
 
 		$format   = get_option( 'time_format', 'g:i a' );
 		$timezone = WQMS_Store::get_timezone( $store );
-		$closure  = self::get_closure( $store );
+
+		// A closure set on the website comes first, even for a store that keeps no hours.
+		$closure = self::closure_at( $store );
 
 		if ( null !== $closure ) {
-			if ( 'date' === $closure['type'] ) {
-				return '' !== $closure['label']
-					/* translators: %s: reason, for example a public holiday. */
-					? sprintf( __( 'Closed today (%s)', 'woocommerce-square-multi-store' ), $closure['label'] )
-					: __( 'Closed today', 'woocommerce-square-multi-store' );
-			}
-
-			if ( $closure['until'] > 0 ) {
-				$same_day = wp_date( 'Y-m-d', $closure['until'], $timezone ) === wp_date( 'Y-m-d', time(), $timezone );
-
-				return sprintf(
-					/* translators: %s: when the store reopens. */
-					__( 'Temporarily closed — back %s', 'woocommerce-square-multi-store' ),
-					wp_date( $same_day ? $format : 'D ' . $format, $closure['until'], $timezone )
-				);
-			}
-
-			return __( 'Temporarily closed', 'woocommerce-square-multi-store' );
+			return self::closure_label( $store, $closure );
 		}
 
 		if ( empty( WQMS_Store::get_hours( $store ) ) ) {
@@ -413,8 +450,7 @@ class WQMS_Hours {
 		$period = self::get_current_period( $store );
 
 		if ( null !== $period ) {
-			list( $hour, $minute ) = array_map( 'intval', explode( ':', $period['close'] ) );
-			$closes                = self::now_at_store( $store )->setTime( $hour, $minute );
+			$closes = self::effective_close( $store, $period, self::now_at_store( $store ) );
 
 			if ( ! self::before_cutoff( $store, $period ) ) {
 				// The doors are still open, online ordering has stopped.
@@ -469,6 +505,48 @@ class WQMS_Hours {
 	}
 
 	/**
+	 * The badge text while a closure set on the website is in force, such as "Closed (Christmas Day) — opens Friday at 10:00 am".
+	 *
+	 * @param array $store   Store record.
+	 * @param array $closure The closure in force.
+	 * @return string
+	 */
+	private static function closure_label( array $store, array $closure ) {
+		$reason = trim( (string) $closure['reason'] );
+		$label  = '' !== $reason
+			? sprintf(
+				/* translators: %s: why the store is closed, such as "Christmas Day". */
+				__( 'Closed (%s)', 'woocommerce-square-multi-store' ),
+				$reason
+			)
+			: __( 'Temporarily closed', 'woocommerce-square-multi-store' );
+
+		$next = self::get_next_opening( $store );
+
+		if ( null === $next ) {
+			return $label;
+		}
+
+		$format   = get_option( 'time_format', 'g:i a' );
+		$timezone = WQMS_Store::get_timezone( $store );
+
+		if ( $next->format( 'Y-m-d' ) === self::now_at_store( $store )->format( 'Y-m-d' ) ) {
+			return $label . ' — ' . sprintf(
+				/* translators: %s: opening time. */
+				__( 'opens at %s', 'woocommerce-square-multi-store' ),
+				wp_date( $format, $next->getTimestamp(), $timezone )
+			);
+		}
+
+		return $label . ' — ' . sprintf(
+			/* translators: 1: day name, 2: opening time. */
+			__( 'opens %1$s at %2$s', 'woocommerce-square-multi-store' ),
+			wp_date( 'l', $next->getTimestamp(), $timezone ),
+			wp_date( $format, $next->getTimestamp(), $timezone )
+		);
+	}
+
+	/**
 	 * Today's opening times for a store, as a single line.
 	 *
 	 * Separate from get_status_label(): the store chooser shows whether a store
@@ -492,7 +570,7 @@ class WQMS_Hours {
 
 		$today = self::day_slug( self::now_at_store( $store ) );
 
-		if ( empty( $hours[ $today ] ) || null !== self::closed_date_label( $store, self::now_at_store( $store )->format( 'Y-m-d' ) ) ) {
+		if ( empty( $hours[ $today ] ) || null !== self::closure_on_day( $store, self::now_at_store( $store )->format( 'Y-m-d' ) ) ) {
 			return __( 'Closed today', 'woocommerce-square-multi-store' );
 		}
 
@@ -626,12 +704,36 @@ class WQMS_Hours {
 	 */
 	public static function get_closed_message( array $store ) {
 		$next     = self::get_next_opening( $store );
-		$closure  = self::get_closure( $store );
 		$format   = get_option( 'time_format', 'g:i a' );
 		$timezone = WQMS_Store::get_timezone( $store );
+		$closure  = self::closure_at( $store );
+
+		// Closed from the website: say why, and when it reopens if that is known.
+		if ( null !== $closure ) {
+			$reason = trim( (string) $closure['reason'] );
+			$base   = '' !== $reason
+				? sprintf(
+					/* translators: 1: store name, 2: why it is closed, such as "Christmas Day". */
+					__( '%1$s is closed (%2$s) and cannot take orders.', 'woocommerce-square-multi-store' ),
+					$store['name'],
+					$reason
+				)
+				: sprintf(
+					/* translators: %s: store name. */
+					__( '%s is temporarily closed and cannot take orders.', 'woocommerce-square-multi-store' ),
+					$store['name']
+				);
+
+			return null === $next ? $base . ' ' . __( 'Please check back later.', 'woocommerce-square-multi-store' ) : $base . ' ' . sprintf(
+				/* translators: 1: when, such as "today", "tomorrow", "on Tuesday", 2: time. */
+				__( 'We\'re open again %1$s at %2$s.', 'woocommerce-square-multi-store' ),
+				self::describe_day( $next, $store ),
+				wp_date( $format, $next->getTimestamp(), $timezone )
+			);
+		}
 
 		// The doors are open but online ordering has stopped for today.
-		if ( null === $closure && self::is_in_hours( $store ) && ! empty( WQMS_Store::get_hours( $store ) ) ) {
+		if ( self::is_in_hours( $store ) && ! empty( WQMS_Store::get_hours( $store ) ) ) {
 			$stop = sprintf(
 				/* translators: 1: store name, 2: minutes. */
 				_n( '%1$s has stopped taking online orders for now (ordering stops %2$d minute before closing).', '%1$s has stopped taking online orders for now (ordering stops %2$d minutes before closing).', self::get_cutoff_minutes(), 'woocommerce-square-multi-store' ),
@@ -640,35 +742,6 @@ class WQMS_Hours {
 			);
 
 			return null === $next ? $stop : $stop . ' ' . sprintf(
-				/* translators: 1: when, such as "today", "tomorrow", "on Tuesday", 2: time. */
-				__( 'We\'re open again %1$s at %2$s.', 'woocommerce-square-multi-store' ),
-				self::describe_day( $next, $store ),
-				wp_date( $format, $next->getTimestamp(), $timezone )
-			);
-		}
-
-		// A closure the store set, or a closed date.
-		if ( null !== $closure ) {
-			// A closure that ends while the store is still trading: the store is back when the closure ends.
-			if ( 'closure' === $closure['type'] && $closure['until'] > 0 ) {
-				$ends = ( new DateTimeImmutable( '@' . $closure['until'] ) )->setTimezone( $timezone );
-
-				if ( self::is_open( $store, $ends ) ) {
-					$next = $ends;
-				}
-			}
-
-			$lead = 'date' === $closure['type']
-				/* translators: %s: store name. */
-				? sprintf( __( '%s is closed today.', 'woocommerce-square-multi-store' ), $store['name'] )
-				/* translators: %s: store name. */
-				: sprintf( __( '%s is temporarily closed.', 'woocommerce-square-multi-store' ), $store['name'] );
-
-			if ( null === $next ) {
-				return $lead;
-			}
-
-			return $lead . ' ' . sprintf(
 				/* translators: 1: when, such as "today", "tomorrow", "on Tuesday", 2: time. */
 				__( 'We\'re open again %1$s at %2$s.', 'woocommerce-square-multi-store' ),
 				self::describe_day( $next, $store ),

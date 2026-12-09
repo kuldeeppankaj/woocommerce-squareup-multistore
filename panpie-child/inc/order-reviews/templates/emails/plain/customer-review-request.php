@@ -24,7 +24,7 @@ echo esc_html( sprintf(
 	$order->get_order_number()
 ) ) . "\n\n";
 
-echo esc_html__( 'Rate your order:', 'panpie' ) . ' ' . esc_url_raw( $review_url ) . "\n\n";
+echo esc_html__( 'Rate Your Order:', 'panpie' ) . ' ' . esc_url_raw( $review_url ) . "\n\n";
 
 if ( $additional_content ) {
 	echo esc_html( wp_strip_all_tags( wptexturize( $additional_content ) ) ) . "\n\n";

@@ -1,0 +1,417 @@
+/*
+ * Order review: the compact form and its pop-up.
+ * Loaded on the My Account pages and the Order Received page. One small card, no scrolling on a normal screen.
+ */
+
+/* ---------- The form (also used inline on pages) ---------- */
+
+.mor-c,
+.mor-c *,
+.mor-c *::before,
+.mor-c *::after {
+	box-sizing: border-box;
+}
+
+.mor-c {
+	--mor-olive: var(--md-olive, #62652b);
+	--mor-olive-dark: var(--md-olive-dark, #4b4e20);
+	--mor-soft: var(--md-olive-soft, #eef0dc);
+	--mor-line: var(--md-line, #e4dfd1);
+	--mor-muted: var(--md-muted, #5c5c52);
+	--mor-star: #d99a00;
+
+	position: relative;
+	padding: 30px 30px 24px;
+	text-align: center;
+	color: #1c1c18;
+	font: inherit;
+}
+
+/* The parent theme restyles headings, buttons and form fields: set what this card needs explicitly. */
+body .mor-c h2.mor-c__title {
+	margin: 0 0 6px;
+	padding: 0;
+	font-size: 26px;
+	line-height: 1.15;
+	font-weight: 700;
+	letter-spacing: 0;
+	text-transform: none;
+	text-align: center;
+	color: #2f3114;
+}
+
+body .mor-c h2.mor-c__title:focus {
+	outline: none;
+}
+
+.mor-c__order {
+	margin: 0 0 16px;
+	font-size: 14px;
+	line-height: 1.4;
+	color: var(--mor-muted);
+}
+
+.mor-c__dot {
+	margin: 0 2px;
+}
+
+.mor-c__sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+}
+
+.mor-c__trap {
+	position: absolute;
+	left: -9999px;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+}
+
+/* Stars: radio buttons drawn as stars. The DOM runs 5 to 1 and is shown in reverse, so "this star and every lower one" is
+   just "this and the siblings after it". */
+.mor-c__rating {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	min-width: 0;
+}
+
+.mor-c__stars {
+	position: relative;
+	display: flex;
+	flex-direction: row-reverse;
+	justify-content: center;
+	gap: 6px;
+}
+
+.mor-c__stars input {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.mor-c__stars label {
+	display: block;
+	margin: 0;
+	padding: 2px;
+	line-height: 0;
+	border-radius: 10px;
+	cursor: pointer;
+}
+
+.mor-c__stars svg {
+	display: block;
+	fill: transparent;
+	stroke: var(--mor-olive);
+	transition: fill 0.12s ease, stroke 0.12s ease, transform 0.12s ease;
+}
+
+.mor-c__stars input:checked ~ label svg,
+.mor-c__stars label:hover svg,
+.mor-c__stars label:hover ~ label svg {
+	fill: var(--mor-star);
+	stroke: var(--mor-star);
+}
+
+.mor-c__stars label:hover svg {
+	transform: scale(1.08);
+}
+
+.mor-c__stars input:focus-visible + label {
+	outline: 2px solid var(--mor-olive);
+	outline-offset: 2px;
+}
+
+.mor-c__hint {
+	min-height: 22px;
+	margin: 6px 0 0;
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--mor-olive);
+}
+
+/* Comment. */
+.mor-c__field {
+	margin: 10px 0 0;
+}
+
+body .mor-c .mor-c__field textarea {
+	display: block;
+	width: 100%;
+	min-height: 0;
+	margin: 0;
+	padding: 12px 14px;
+	border: 1px solid #d9d3c2;
+	border-radius: 14px;
+	background: #fff;
+	box-shadow: none;
+	color: #1c1c18;
+	font: inherit;
+	font-size: 15px;
+	line-height: 1.45;
+	resize: none;
+}
+
+body .mor-c .mor-c__field textarea:focus {
+	outline: none;
+	border-color: var(--mor-olive);
+	box-shadow: 0 0 0 3px var(--mor-soft);
+}
+
+.mor-c__count {
+	display: block;
+	min-height: 16px;
+	margin-top: 4px;
+	text-align: right;
+	font-size: 12px;
+	color: var(--mor-muted);
+}
+
+.mor-c__error {
+	margin: 6px 0 0;
+	padding: 10px 12px;
+	border-radius: 10px;
+	background: #fbeaea;
+	color: #8a1f1f;
+	font-size: 14px;
+	line-height: 1.4;
+	text-align: left;
+}
+
+.mor-c__note {
+	margin: 12px 0 0;
+	font-size: 12px;
+	line-height: 1.5;
+	color: var(--mor-muted);
+}
+
+/* The parent theme paints buttons with ::before/::after layers and uppercases them: reset that here. */
+body .mor-c .mor-c__submit {
+	display: block;
+	width: 100%;
+	margin: 14px 0 0;
+	padding: 14px 24px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--mor-olive);
+	box-shadow: none;
+	color: #fff;
+	font: inherit;
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 1.2;
+	text-transform: none;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background 0.15s ease;
+}
+
+body .mor-c .mor-c__submit::before,
+body .mor-c .mor-c__submit::after {
+	display: none;
+}
+
+body .mor-c .mor-c__submit:hover,
+body .mor-c .mor-c__submit:focus-visible {
+	background: var(--mor-olive-dark);
+	color: #fff;
+}
+
+body .mor-c .mor-c__submit:disabled {
+	opacity: 0.6;
+	cursor: default;
+}
+
+/* ---------- Thank-you state ---------- */
+
+.mor-c--done {
+	padding-bottom: 26px;
+}
+
+.mor-c__badge {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 56px;
+	height: 56px;
+	margin: 0 0 12px;
+	border-radius: 50%;
+	background: var(--mor-olive);
+	color: #fff;
+}
+
+.mor-c__stars-static {
+	margin: 0 0 8px;
+	font-size: 28px;
+	line-height: 1;
+	letter-spacing: 0.12em;
+	color: var(--mor-star);
+}
+
+.mor-c__quote {
+	margin: 0 0 4px;
+	padding: 10px 14px;
+	border-radius: 12px;
+	background: #fff;
+	border: 1px solid var(--mor-line);
+	font-size: 15px;
+	line-height: 1.5;
+	color: #1c1c18;
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+}
+
+/* The Done button only makes sense inside the pop-up. */
+body .mor-c .mor-c__done-btn {
+	display: none;
+}
+
+body .mor-c-dialog .mor-c .mor-c__done-btn {
+	display: block;
+}
+
+/* ---------- Pop-up ---------- */
+
+.mor-c-dialog {
+	width: min(460px, calc(100vw - 32px));
+	max-width: 100%;
+	max-height: calc(100vh - 32px);
+	max-height: calc(100dvh - 32px);
+	margin: auto;
+	padding: 0;
+	border: 0;
+	border-radius: 22px;
+	background: #fffdf8;
+	box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+	color: #1c1c18;
+	overflow: auto;
+}
+
+.mor-c-dialog::backdrop {
+	background: rgba(28, 28, 24, 0.55);
+}
+
+.mor-c-dialog[open] {
+	animation: mor-c-in 0.18s ease-out;
+}
+
+@keyframes mor-c-in {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+body .mor-c-dialog .mor-c-dialog__close {
+	position: absolute;
+	top: 10px;
+	right: 12px;
+	z-index: 1;
+	width: 36px;
+	height: 36px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	box-shadow: none;
+	color: #5c5c52;
+	font: inherit;
+	font-size: 28px;
+	line-height: 1;
+	text-transform: none;
+	cursor: pointer;
+}
+
+body .mor-c-dialog .mor-c-dialog__close::before,
+body .mor-c-dialog .mor-c-dialog__close::after {
+	display: none;
+}
+
+body .mor-c-dialog .mor-c-dialog__close:hover,
+body .mor-c-dialog .mor-c-dialog__close:focus-visible {
+	background: #eef0dc;
+	color: #1c1c18;
+}
+
+.mor-c-loading {
+	margin: 0;
+	padding: 56px 28px;
+	text-align: center;
+	color: #5c5c52;
+}
+
+.mor-c-loading--error {
+	color: #8a1f1f;
+}
+
+html.mor-c-lock {
+	overflow: hidden;
+}
+
+/* ---------- "Reviewed" chip in the orders list ---------- */
+
+.mor-c-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 8px 14px;
+	border-radius: 999px;
+	background: var(--md-olive-soft, #eef0dc);
+	color: #4b4e20;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.2;
+	white-space: nowrap;
+}
+
+.mor-c-chip > span {
+	color: #d99a00;
+	letter-spacing: 0.05em;
+}
+
+/* ---------- Small screens: the pop-up becomes a sheet from the bottom ---------- */
+
+@media (max-width: 600px) {
+	.mor-c-dialog {
+		width: 100%;
+		margin: auto 0 0;
+		border-radius: 22px 22px 0 0;
+		max-height: 94vh;
+		max-height: 94dvh;
+	}
+
+	.mor-c {
+		padding: 26px 18px 20px;
+	}
+
+	body .mor-c h2.mor-c__title {
+		font-size: 23px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.mor-c-dialog[open] {
+		animation: none;
+	}
+
+	.mor-c__stars svg {
+		transition: none;
+	}
+}
+
+.mor-c--done .mor-c__title {
+	margin-bottom: 10px;
+}

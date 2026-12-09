@@ -340,10 +340,11 @@ class WQMS_Square_API {
 	 *
 	 * @param string $access_token Seller-scoped access token.
 	 * @param string $location_id  Square location ID.
+	 * @param int    $timeout      Seconds to wait for Square; null for the usual wait.
 	 * @return array|WP_Error
 	 */
-	public static function get_location( $access_token, $location_id ) {
-		return self::request( 'GET', '/v2/locations/' . rawurlencode( $location_id ), null, $access_token );
+	public static function get_location( $access_token, $location_id, $timeout = null ) {
+		return self::request( 'GET', '/v2/locations/' . rawurlencode( $location_id ), null, $access_token, array(), $timeout );
 	}
 
 	/* ---------------------------------------------------------------------

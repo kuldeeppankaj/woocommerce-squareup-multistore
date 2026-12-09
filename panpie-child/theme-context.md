@@ -26,9 +26,12 @@ panpie-child/
     checkout.php             Payment heading/button text, coupon changes, GST helpers for orders
     my-account.php           My Account helpers, body class, mobile bottom bar + drawer
     thankyou.php             Order Received status text, steps, assets
+    order-reviews/           Order Reviews module: customers review an order, admin moderates,
+                             approved ones show in an Elementor widget (section 12)
   assets/
     typography.css           Barlow (headings) + Inter (body)
     checkout.css             Checkout, order summary, Pay Now page, logged-out pay sign-in
+    checkout-loader.css      Checkout loader: the site logo flips instead of WooCommerce's grey spinner
     my-account.css           Whole logged-in My Account redesign + login-page bits
     my-account.js            Mobile Account drawer
     thankyou.css             Order Received page
@@ -38,13 +41,15 @@ panpie-child/
   template-parts/header/     header-top-1.php, mobile-menu.php (parent overrides)
   wc-template-parts/         content-shop-header/top/footer.php (parent overrides)
   widget-elementor/          11 custom Elementor widgets + CSS/JS (section 7)
+  widget-elementor-reviews/  Review Cards widget (static, hand-entered). Its CSS and slider script are
+                             also used by the Approved Order Reviews widget (section 12)
   login-design.html          Static mock-up of the login page. NOT loaded by the site
   screenshot.jpg             Theme screenshot
 ```
 
 ## 3. How it loads
 
-`functions.php` requires, in order: the Elementor widgets, `inc/thankyou.php`, `inc/my-account.php`, `inc/catering.php`, `inc/checkout.php`, and (at the very end) `dev-dependencies.php`.
+`functions.php` requires, in order: the Elementor widgets, `inc/thankyou.php`, `inc/my-account.php`, `inc/catering.php`, `inc/checkout.php`, `inc/order-reviews/order-reviews.php`, and (at the very end) `dev-dependencies.php`.
 
 Stylesheets, in the order they win:
 
@@ -73,6 +78,7 @@ Also removed on the front end: Select2 / selectWoo, the emoji and classic-theme 
 - **`style.css`:** shop page, mobile menu, login page (split layout, tabs, passwordless panels, reset form), dropdowns, checkout "order review" card styles, store disclaimer (`.wqms-cart-disclaimer`), classic checkout two-column grid, catering form tweaks, shop layout 4 card tweaks.
 - **`custom-design.css`:** tokens, global polish, home (menu grid, cards, filter pills, buttons, colour contrast, footer, "design layer v2"), inner-page banners and rhythm, sorting/sidebar/pagination, single product (PDP) and related-products layout, cart (cards, totals, coupon field), header mini-cart and its position, touch-screen add-to-cart, motion preferences, phone top bar rules.
 - **`assets/checkout.css`:** checkout order summary footer rows, payment section, Pay Now (order-pay) page and its logged-out sign-in layout, coupon toggle hidden.
+- **`assets/checkout-loader.css`** (enqueued by `inc/checkout.php`, checkout page only, not Order Received): restyles WooCommerce's `.blockUI.blockOverlay`. Placing the order = full-screen veil, the flipping logo and "Placing your order…"; refreshing totals or payment methods = a soft veil and a smaller flipping logo on that box. The logo is Theme Options > logo (falls back to the Customizer logo; with none, the default spinner stays) and is passed in as the CSS variable `--manoush-loader-logo`. Reduced-motion users get a pulse instead of a flip.
 - **`assets/my-account.css`:** account hero, sidebar card, dashboard cards, Orders table, order detail (view-order), notices, mobile bottom bar and drawer.
 - **`assets/thankyou.css`:** Order Received cards, status text, 4-step progress bar.
 
@@ -83,7 +89,7 @@ Also removed on the front end: Select2 / selectWoo, the emoji and classic-theme 
 | `checkout/form-checkout.php` | Core 9.4.0 copy. The right column is wrapped in `.manoush-checkout-side`, with the payment block printed there after the order review. Hooks and fields unchanged. |
 | `checkout/review-order.php` | Order summary table: items listed **without GST**, "Price (ex GST)", per-unit price under quantities, rows Subtotal (ex GST), coupon/discount, GST row(s), Total (incl. GST). |
 | `checkout/thankyou.php` | Custom Order Received page for pickup orders: meta row, status text, 4-step bar (Order received, Preparing, Ready for pickup, Completed), Order details card, Payment method card, Billing details card. Uses the GST helpers from `inc/checkout.php`. Fires the plugin's pay box for pending catering orders. |
-| `checkout/form-pay.php` | Pay Now page: notice bar, "Order Summary" card with Subtotal, GST row, Total, Due now; WooCommerce 10.9.0 base. |
+| `checkout/form-pay.php` | Pay Now page: notice bar, "Order Summary" card headed with the order number ("Order #8100") only for a catering deposit or remaining-balance payment (the "Pay remaining ... online" email link) and not on any other order's pay page, with Subtotal, GST row, Total, Due now; WooCommerce 10.9.0 base. |
 | `global/form-login.php` | When the pay link is opened logged out and WQMS is active, shows the same WQMS sign-in as My Account, then returns. Otherwise includes WooCommerce's own file. |
 | `myaccount/my-account.php` | Wrapper: hero (title, subtitle, breadcrumbs) + navigation and content columns. |
 | `myaccount/navigation.php` | Sidebar card from WooCommerce's own menu items (so plugin items such as "My Store" still appear). |
@@ -117,7 +123,7 @@ Also removed on the front end: Select2 / selectWoo, the emoji and classic-theme 
 ### `inc/checkout.php`
 
 - **Payment heading:** the card gateway (`wqms_square`) is titled "Pay with Card".
-- **Button text:** "Pay $4.40" for the card method; "Pay for Order" on the order-pay page.
+- **Button text:** "Pay $4.40" for the card method; "Pay for Order" on the order-pay page. For a catering order made through the plugin's prepay flow (`WQMS_Catering_Prepay::is_prepay_order()`), the order-pay button names what is being paid: "Pay upfront $X" while the upfront payment is due, "Pay remaining $X" for the later balance (the amount comes from `WQMS_Catering_Payment::amount_due()`, guarded so the theme works without the plugin).
 - **Coupon changes:** the "Have a coupon?" link is removed from checkout (the field is on the cart, hook removed on `wp`). The cart's coupon button reads "Apply" instead of "Apply coupon" (`gettext` filter, cart only).
 - **Cart totals read like checkout** (only while the cart totals box is printing, so the mini-cart keeps WooCommerce's figures): coupon row labelled **Discount** (cart and checkout), Subtotal (ex GST), discount without GST, a **GST** row, Total without the "(includes $x Tax)" note.
 - **Placed-order GST helpers**, used by the Order Received page and My Account order detail: `manoush_order_splits_gst()`, `manoush_order_line_total_html()`, `manoush_order_totals_with_gst()`. They show lines and subtotal without GST, then Discount, GST, Total, so the rows add up. They do nothing when prices are shown without tax, when there is no tax, or when the order has shipping or fees.
@@ -133,13 +139,15 @@ Order Received logic. The custom layout is used only for orders that have a stor
 
 ### `inc/catering.php`
 
-Catering orders on the theme side: `manoush_cat_is_catering()` (asks the plugin), the "Catering" tag next to the order number, and summary rows (Subtotal, GST, Total and, once something is paid, Upfront paid and Remaining). Every plugin call is guarded so the theme works if the plugin is off.
+Catering orders on the theme side: `manoush_cat_is_catering()` (asks the plugin), the "Catering" tag next to the order number, and summary rows (Subtotal, GST, Total and, once something is paid, Upfront paid and Remaining). Every plugin call is guarded so the theme works if the plugin is off. **Order received until the store starts it:** `manoush_cat_awaiting_store()` now asks the plugin's `WQMS_Order_Status::is_awaiting_store()`, so a normal pickup order (not only a catering prepay one) reads "Order received" on the thank-you page (headline, subtitle, progress bar) and in My Account until the store marks it In progress in Square, then Preparing, Ready for pickup, Picked up; wording only. **Payment wording (catering orders that have had something paid):** `manoush_cat_pay_state()` says where the payments stand (state `upfront` while a balance is still to be paid at the store, `full` once everything is paid; null for other orders and for orders with nothing paid yet, which keep their usual wording), `manoush_cat_status_sentence()` builds the sentence used for the thank-you subtitle and status text ("We've received your upfront payment of $X and your order is being prepared. The remaining $Y is paid when you collect it.", and for a Ready order "Please collect it and pay the remaining $Y at the store."), and `manoush_cat_plain_price()` is a price as plain text. On the Order Received page and the My Account order view the Payment method card shows an "Upfront paid" badge with "$Y due at pickup" while a balance is owed, "Paid in full" once nothing is owed, and the old "Paid" / "Pending" for every other order. An order the plugin settled early (meta `_wqms_prepay_settled_early`, the "settle when Ready" setting) counts as still owing its balance until it is Picked Up, and the summary table's Remaining payment row agrees. `inc/thankyou.php` gained `manoush_ty_subtitle()` (the line under the title; the template now calls it). Styles for the badge and the due line are at the end of `assets/catering.css`. **Pickup date and time:** `manoush_cat_summary_rows()` puts a "Pickup" row first in the order summary (Order Received and My Account order view) when the order has a booked pickup (`WQMS_Catering_Pickup::label()`); orders without one are unchanged. **"Order received" stage:** `manoush_cat_awaiting_store()` is true for a paid prepay catering order the store has not started yet (WooCommerce status Preparing, Square pickup state New). Then the Order Received page headline, subtitle and status sentence say "Order received", the progress bar stays on "Order received", and the My Account status reads "Order received" (`manoush_ty_status_copy`, `manoush_ty_subtitle`, `manoush_ty_get_steps`, `manoush_cat_status_sentence`, `manoush_acc_order_status_html`). It becomes "Preparing" when the store marks the order In progress in Square.
 
 ## 7. Elementor widgets (`widget-elementor/`)
 
 Loaded only when Elementor is active, under a "Manoush & Co" category in the panel. One shared stylesheet and script. Classes extend `class-manoush-widget-base.php`.
 
 Banner, Intro, Occasions, Packages (Products), Why Us, Steps, Enquiry Form, Reviews, FAQs, Stores, Call to Action.
+
+The review widgets are separate modules: **Review Cards** (`widget-elementor-reviews/`, hand-entered reviews) and **Approved Order Reviews** (`inc/order-reviews/widget/`, real customer reviews). See section 12.
 
 ## 8. JavaScript
 
@@ -177,4 +185,92 @@ The theme depends on these plugin pieces. Change them together.
 - **Statuses:** the plugin adds **Prepared** (`wc-prepared`) and relabels *Processing* as **Preparing** and *Completed* as **Picked Up**. The progress bar keys off these.
 - **Sign-in:** `WQMS_Auth::render_form()` is the My Account login and the pay-link login.
 - **Header menu:** capability `wqms_manage_own_store`, role `wqms_store_owner`.
-- **Emails, Square sync and store-owner screens** live in the plugin, not here. The theme does not change them.
+- **Emails, Square sync and store-owner screens** live in the plugin, not here. The theme does not change them. (The two Order Review emails are the theme's own, see section 12.)
+- **Order Reviews read** (read-only, nothing in the plugin is changed): the WooCommerce `completed` status (the plugin calls it Picked Up; for catering it is set when the final payment is recorded, so Picked Up means fully paid), `manoush_cat_is_catering()` for the Catering tag, and the order meta `_wqms_pickup_at` (catering pickup time, a Unix timestamp) for the age rule of review requests.
+
+## 12. Order Reviews (`inc/order-reviews/`)
+
+Customers review an **order** (not a product). A review starts Pending; an admin approves or rejects it; only Approved reviews appear on the website, in an Elementor slider. Theme-only: no plugin file is touched. Added 2026-12 in six phases. The logic was tested from the command line and over HTTP on the local site; nothing was looked at in a browser, so styling is unchecked.
+
+### The journey
+
+1. An order becomes **Picked Up** (`completed`). If sending is on (WooCommerce > Review Settings), a request email is queued in Action Scheduler and sent after the delay.
+2. The email links to `/rate-order/?order=ID&key=ORDER_KEY`. A logged-in owner can also open `/rate-order/?order=ID` from My Account. Same page for guests and customers.
+3. The customer picks 1 to 5 stars and writes one comment. The review is saved as **Pending** and the admin gets an email.
+4. The admin approves or rejects it under **WooCommerce > Order Reviews**.
+5. The **Approved Order Reviews** Elementor widget shows approved ones, with a "Catering" tag on catering orders.
+
+### Files
+
+| File | Job |
+|---|---|
+| `order-reviews.php` | Loader. Defines `MANOUSH_OR_DIR`, requires the classes, calls each `init()`. |
+| `class-manoush-or-review.php` | **Data layer.** `create()`, `get_for_order()`, `can_review()`, `set_status()`, `approved()` (cached query for the widget), `display_name()`, `stars()`. Everything else goes through here. |
+| `class-manoush-or-post-type.php` | Post type `manoush_review`, the **Rejected** status, cache-version bump, clears the order pointer when a review is deleted. |
+| `class-manoush-or-admin.php` | The admin list (tabs, columns, Approve / Reject / Mark pending, bulk actions, pending badge) and the Moderation box on the edit screen. |
+| `class-manoush-or-settings.php` | WooCommerce > Review Settings (option `manoush_or_settings`). |
+| `class-manoush-or-request.php` | Schedules and sends the request email, sends the admin email, adds the "Send review request to customer" order action. Registers both WooCommerce emails. |
+| `emails/`, `templates/emails/` | The two `WC_Email` classes and their HTML and plain-text templates. A copy in `your-theme/woocommerce/emails/` overrides a template. |
+| `class-manoush-or-form.php` | The `/rate-order/` page: shortcode `[manoush_rate_order]`, access rules, form, submit handling, anti-spam. |
+| `class-manoush-or-account.php` | The "Rate order" button in the My Account orders list and the review card on the order page and Order Received page. |
+| `class-manoush-or-compact.php` | **The compact review form and its pop-up (phase 1 of the review flow change).** `form_html()` (stars first, optional comment, one screen, no scrolling), `done_html()` (thank-you state), `reviewed_chip()` (stars + "Reviewed" in the orders list), and two AJAX endpoints: `manoush_or_form` (hands out the form for an order, or "already reviewed") and `manoush_or_submit` (saves the review through `Manoush_OR_Form::process_submission()`, so every old protection still applies: order key / ownership, form token, speed check, spam trap, attempts per order, one review per order, moderation). Enqueues its CSS/JS on the My Account pages and the Order Received page. |
+| `class-manoush-or-shortcode.php` | `[manoush_order_reviews]`: the same approved-reviews cards and slider for any page (normal editor, Elementor Shortcode widget, templates). Attributes: limit, type, min_rating, orderby, layout, columns, autoplay, speed, arrows, dots, tag, verified, date, empty. |
+| `widget/` | The Elementor widget (`class-manoush-or-widget.php`), its loader and its small stylesheet. |
+| `assets/` | `rate-order.css/js` (the standalone page form), `review-card.css` (the account/thank-you card), `review-compact.css/js` (the compact form and the pop-up: a native `<dialog>`, opened from the `a.manoush_rate` link in the orders list; any `form[data-mor-form]` is sent by AJAX and replaced in place; without JavaScript the link and the form fall back to the `/rate-order/` page). |
+
+**Review flow (changed, in phases).** The comment is now **optional** (stars are required; `Manoush_OR_Review::create()` has no minimum, `MAX_COMMENT` 250 stays). A stars-only review counts but is never shown on the website: `approved()` filters empty text out, so the widget and the shortcode are unchanged. Phase 1 (done): compact form + pop-up on the orders list + the "Reviewed" chip. Next phases: the same form inline on the Order Received and order pages (replacing the "Rate Your Order" button and the invite card), the email's tappable stars and the link going to the Order Received page, and a redesigned fallback page. Tests: `php tests/order-reviews-unit-tests.php` (development copy of the site only: it adds and removes test reviews).
+
+Template edits outside this folder: `woocommerce/myaccount/view-order.php` (card; the duplicate "Rate order" button is filtered out), `woocommerce/checkout/thankyou.php` (card in both the custom and the default layout). One shared script edit: `widget-elementor-reviews/assets/review-cards.js` (new optional data attributes; defaults keep the old behaviour).
+
+### Data
+
+- **Post type** `manoush_review`, not WordPress comments (comments are switched off site-wide in `functions.php`). Only users with `manage_woocommerce` can see or edit; "Add New" is blocked.
+- **Statuses:** Pending = `pending`, Approved = `publish`, Rejected = `rejected` (custom).
+- **Capabilities (do not change `map_meta_cap`):** every capability of the post type is mapped to `manage_woocommerce`, and `map_meta_cap` MUST stay `false` in `class-manoush-or-post-type.php`. With `true`, WordPress treats `manage_woocommerce` as the post type's own meta capability and then answers `current_user_can( 'manage_woocommerce' )` with **no for everyone, administrators included**. WooCommerce > Settings and Status, the plugin's settings and the WooCommerce Status widget disappear and `wc-settings` says "Sorry, you are not allowed to access this page". This happened on staging in 2026-12 and was reproduced locally. Nothing is written to the database, so the fix is only the file; the menus return on the next page load. If a capability check is ever added here, test it as an administrator, a customer and a logged-out visitor.
+- **Post meta:** `_order_id`, `_rating` (1 to 5), `_order_type` (`normal` or `catering`), `_user_id` (0 for guests), `_customer_name` (first name and last initial), `_moderated_by`, `_moderated_at`. The review text is the post content (5 to 250 characters, `Manoush_OR_Review::MAX_COMMENT`).
+- **Order meta:** `_manoush_review_id` (pointer to the review; display relies on it), `_manoush_review_request_sent` (timestamp; one request per order).
+- **One review per order.** `create()` checks by pointer and by order ID, and a lowest-ID tie-break removes a duplicate made by a double submit.
+- **Trashing** a review frees the order to be reviewed again. Restoring it from the bin afterwards could leave two reviews on one order; delete the extra one.
+
+### Rules worth knowing
+
+- **Who may review:** anyone with the order key in the link, or the logged-in owner. Everyone else gets one generic "link is not valid" message. The order must be Picked Up.
+- **A rejected review looks the same to the customer as an approved one** ("Thanks for your review"); only Pending says "Under review". A rejection is never revealed.
+- **Request emails** are **off by default**. Settings: master switch, delay in hours (0 = next queue run), skip orders older than N days (default 14), include catering. The age is measured from the catering pickup time (`_wqms_pickup_at`) when there is one, otherwise from the date placed, so catering booked weeks ahead still gets asked. Only a status change to Picked Up queues a request: orders already Picked Up are not asked later. The order action "Send review request to customer" ignores all of these.
+- **Email wording** (subject, heading, extra text, admin recipient) is edited under WooCommerce > Settings > Emails: "Order review request" and "New order review".
+- **The review page** is a real page (slug `rate-order`, option `manoush_or_page_id`) created on the first admin load and recreated if deleted. It is never cached, marked `noindex`, left out of the sitemap, and sends `Referrer-Policy: same-origin` so the key in the URL is not passed to other sites. Do not add it to a menu or share its URL with a key in it.
+- **Anti-spam:** nonce, hidden honeypot field (a bot that fills it sees a fake success and nothing is saved), signed timestamp (faster than 3 seconds, forged or older than 24 hours is refused), and at most 10 attempts per hour **per order**. Per order, not per IP, because behind a proxy or CDN every visitor can share one IP.
+- **Cost on the orders list:** account pages do not search for a review by order ID (`get_for_order( $order, false )`); only `create()` does the deeper search.
+
+### The Elementor widget "Approved Order Reviews"
+
+Group "Manoush & Co". Reuses the markup, CSS and slider script of Review Cards (handle `manoush-review-cards`), so it only registers if `widget-elementor-reviews/` is loaded. Settings:
+
+- **Content:** number of reviews, show from (all / normal / catering), minimum rating, order (newest / highest rated), star rating, Catering tag and its text, "Verified order" label and its text, date, message when empty.
+- **Layout:** slider or grid, cards per row (responsive), space between cards (responsive), alignment (responsive).
+- **Slider:** autoplay, time per slide, pause on hover, loop arrows, arrows, dots.
+- **Icons:** rating icon, previous and next arrow icons (Elementor icon picker; empty = built-in).
+- **Heading:** small title (default "Reviews"), heading ("What Our Customers Say"), heading tag, optional description, alignment; styled in Style > Heading. Rendered by `Manoush_OR_Shortcode::heading_html()` so the shortcode (`eyebrow`, `heading`, `description`) matches. Empty texts leave no block.
+- **Top-right pill** (same soft pill as the Google / Uber Eats badges on Review Cards): only on catering reviews, text editable (default Catering). Other orders get no pill. "Verified order" is off by default so the cards match the Review Cards design.
+- **Use anywhere (shortcode):** a note in the panel showing `[manoush_order_reviews]` and its options, for pages not built with Elementor. The shortcode uses the standard look; the Style tab applies to the widget only.
+- **Style:** cards (background, border, radius, padding, shadow), text (name, verified/date, review: typography and colour), stars (size, space, filled and empty colour), Catering tag, arrows (size, icon size, radius, spacing, normal and hover colours), dots.
+
+The shortcode `[manoush_order_reviews]` renders the same cards for places Elementor is not used; it registers the shared CSS and script itself when Elementor has not. The cache version is `microtime`, not `time()`: with whole seconds, two changes in one second left a stale cached list for 12 hours.
+
+Reviews come from `Manoush_OR_Review::approved()`, cached in a transient keyed by the settings and by the option `manoush_or_cache_version`. That option is bumped whenever an approved review is added, edited, rejected, un-approved, trashed or deleted, so a moderation change shows at once. Old transients expire after 12 hours. Elementor 4 skips most style controls on the public frontend; they load in the editor and when CSS is generated, so testing the widget's controls from a plain page request shows them missing.
+
+### Deploying
+
+1. Copy the theme. Visit any wp-admin page once: that creates the **Rate your order** page. Check it opens at `/rate-order/` and that no older page with that slug holds different content.
+2. WooCommerce > Review Settings: set the delay and age, then **tick "Ask customers for a review"** when ready. It is off until then.
+3. Check WooCommerce > Settings > Emails: both review emails are enabled; adjust the wording.
+4. Make sure Action Scheduler runs (WP-Cron or a real cron). Requests are queued there and arrive late if it does not.
+5. Add the **Approved Order Reviews** widget to the pages you want, and set its style. It shows nothing to visitors until at least one review is approved (set "message when empty" if you want text).
+6. Test once with a real order: mark it Picked Up, use "Send review request to customer", submit a review, approve it.
+
+### Not done
+
+- Reviews cannot be edited or withdrawn by the customer.
+- No reply from the store to a review.
+- No review schema (structured data) is output. The `review-schema` plugins are installed but were not touched.
+- No automated test suite in the theme (the theme is not under git). The checks were run as throwaway scripts.

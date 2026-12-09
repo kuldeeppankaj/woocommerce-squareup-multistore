@@ -387,10 +387,9 @@ p.submit {
 	border: 1px solid #3858e9;
 }
 
-/* ---- Opening hours: where they come from, and closing a store on demand ---- */
+/* ---- Opening hours: where they come from ---- */
 
-.wqms-hours-source,
-.wqms-closure {
+.wqms-hours-source {
 	margin: 0 0 16px;
 	padding: 14px 16px;
 	border: 1px solid #dcdcde;
@@ -398,8 +397,7 @@ p.submit {
 	background: #f6f7f7;
 }
 
-.wqms-hours-source p,
-.wqms-closure p {
+.wqms-hours-source p {
 	margin: 0 0 8px;
 }
 
@@ -439,16 +437,14 @@ p.submit {
 	vertical-align: text-bottom;
 }
 
-.wqms-hours-source__output:not( [hidden] ),
-.wqms-closure__message:not( [hidden] ) {
+.wqms-hours-source__output:not( [hidden] ) {
 	margin-top: 8px;
 	padding: 8px 12px;
 	border-left: 4px solid #2271b1;
 	background: #fff;
 }
 
-.wqms-hours-source__output.is-error,
-.wqms-closure__message.is-error {
+.wqms-hours-source__output.is-error {
 	border-left-color: #b32d2e;
 	color: #8a2424;
 }
@@ -457,18 +453,8 @@ p.submit {
 	margin: 8px 0;
 }
 
-.wqms-closure__actions .button,
 .wqms-hours-source__actions .button {
 	margin: 0 6px 6px 0;
-}
-
-.wqms-closure__dates {
-	margin: 0 0 8px 18px;
-	list-style: disc;
-}
-
-.wqms-closure__add input[type="text"] {
-	min-width: 180px;
 }
 
 .wqms-account__results {
@@ -636,4 +622,169 @@ p.submit {
 	.wqms-stepper {
 		flex-direction: column;
 	}
+}
+
+/* ---- Store closures: close now, close on a day, the list ---- */
+
+.wqms-closures {
+	margin: 0 0 16px;
+}
+
+.wqms-closures__state {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin: 0 0 14px;
+	padding: 10px 14px;
+	border-radius: 6px;
+	border: 1px solid #dcdcde;
+	background: #f6f7f7;
+}
+
+.wqms-closures__state.is-closed {
+	border-color: #d63638;
+	background: #fcf0f1;
+	color: #8a2424;
+}
+
+.wqms-closures__state.is-open {
+	color: #1a6b32;
+}
+
+.wqms-closures__state .dashicons {
+	flex: none;
+}
+
+.wqms-closures__forms {
+	display: grid;
+	grid-template-columns: repeat( auto-fit, minmax( 280px, 1fr ) );
+	gap: 14px;
+}
+
+.wqms-closures__form {
+	margin: 0;
+	padding: 12px 16px 4px;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	background: #fff;
+}
+
+.wqms-closures__form legend {
+	padding: 0 6px;
+	font-weight: 600;
+}
+
+.wqms-closures__form label {
+	display: block;
+	font-weight: 500;
+}
+
+.wqms-closures__form input[type="text"],
+.wqms-closures__form input[type="date"],
+.wqms-closures__form input[type="datetime-local"] {
+	display: block;
+	width: 100%;
+	max-width: 340px;
+	margin-top: 4px;
+}
+
+.wqms-closures__dates {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.wqms-closures__dates label {
+	flex: 1 1 140px;
+}
+
+.wqms-closures__output:not( [hidden] ) {
+	margin: 12px 0 0;
+	padding: 8px 12px;
+	border-left: 4px solid #2271b1;
+	background: #fff;
+}
+
+.wqms-closures__output.is-error {
+	border-left-color: #b32d2e;
+	color: #8a2424;
+}
+
+.wqms-closures__heading {
+	margin: 18px 0 6px;
+}
+
+.wqms-closures__list {
+	margin: 0 0 10px;
+	padding: 0;
+	list-style: none;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	background: #fff;
+}
+
+.wqms-closures__list li {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 10px 14px;
+	border-top: 1px solid #f0f0f1;
+}
+
+.wqms-closures__list li:first-child {
+	border-top: 0;
+}
+
+.wqms-closures__what {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.wqms-closures__what .description {
+	display: block;
+}
+
+.wqms-closures__tag {
+	flex: none;
+	padding: 2px 8px;
+	border-radius: 10px;
+	font-size: 12px;
+	font-weight: 600;
+	background: #f0f0f1;
+}
+
+.wqms-closures__tag.is-active {
+	background: #fcf0f1;
+	color: #8a2424;
+}
+
+.wqms-closures__tag.is-upcoming {
+	background: #f0f6fc;
+	color: #1d4f91;
+}
+
+.wqms-closures__clock {
+	margin: 0 0 12px;
+	color: #50575e;
+}
+
+.wqms-closures__clock .dashicons {
+	vertical-align: text-bottom;
+}
+
+.wqms-closures__label {
+	margin: 0 0 4px;
+	font-weight: 500;
+}
+
+.wqms-closures__form select {
+	display: block;
+	width: 100%;
+	max-width: 340px;
+	margin-top: 4px;
+}
+
+.wqms-closures__dates select {
+	max-width: none;
 }

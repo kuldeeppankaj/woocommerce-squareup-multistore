@@ -37,7 +37,7 @@ do_action( 'woocommerce_email_header', $email_heading, $email );
 
 <p style="margin:28px 0;text-align:center;">
 	<a href="<?php echo esc_url( $review_url ); ?>" style="display:inline-block;background:#62652b;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 32px;border-radius:999px;">
-		<?php esc_html_e( 'Rate your order', 'panpie' ); ?>
+		<?php esc_html_e( 'Rate Your Order', 'panpie' ); ?>
 	</a>
 </p>
 

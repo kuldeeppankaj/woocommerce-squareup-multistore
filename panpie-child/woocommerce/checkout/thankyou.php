@@ -107,6 +107,12 @@ defined( 'ABSPATH' ) || exit;
                 </section>
 
                 <?php
+                // Order review: the customer's own review once they have left one. The invitation to review is the
+                // "Rate Your Order" button under the Billing details card below, so it is not repeated here (inc/order-reviews).
+                if ( class_exists( 'Manoush_OR_Account' ) ) {
+                    echo Manoush_OR_Account::card( $order, false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                }
+
                 // The order table that fires this hook is replaced by the cards, so
                 // fire it for catering orders awaiting payment: the plugin shows its
                 // Pay Now box there.
@@ -199,6 +205,14 @@ defined( 'ABSPATH' ) || exit;
                             </div>
                         </section>
 
+                        <?php
+                        // "Rate Your Order", under the Billing details card: only once the order is Picked Up (completed) and
+                        // not reviewed yet (inc/order-reviews).
+                        if ( class_exists( 'Manoush_OR_Account' ) ) {
+                            echo Manoush_OR_Account::rate_button( $order ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                        }
+                        ?>
+
                     </div>
                 </div>
 
@@ -243,6 +257,13 @@ defined( 'ABSPATH' ) || exit;
             <?php endif; ?>
 
         </ul>
+
+        <?php
+        // Order review for orders that do not use the custom layout (inc/order-reviews).
+        if ( class_exists( 'Manoush_OR_Account' ) ) {
+            echo Manoush_OR_Account::card( $order ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        }
+        ?>
 
     <?php endif; ?>
 

@@ -19,7 +19,7 @@ class Manoush_OR_Review {
 	const STATUS_APPROVED = 'publish';
 	const STATUS_REJECTED = 'rejected';
 
-	const MIN_COMMENT = 5;
+	/** The comment is optional: the stars are what is required. A comment may be any length up to MAX_COMMENT. */
 	const MAX_COMMENT = 250;
 
 	/** Order meta that points back to the review. */
@@ -135,9 +135,6 @@ class Manoush_OR_Review {
 		// A browser counts a line break as one character but submits it as two: count it as one, store it as one.
 		$comment = trim( str_replace( array( "\r\n", "\r" ), "\n", sanitize_textarea_field( (string) $comment ) ) );
 		$length  = function_exists( 'mb_strlen' ) ? mb_strlen( $comment ) : strlen( $comment );
-		if ( $length < self::MIN_COMMENT ) {
-			return new WP_Error( 'manoush_or_short', __( 'Please write a short comment about your order.', 'panpie' ) );
-		}
 		if ( $length > self::MAX_COMMENT ) {
 			return new WP_Error( 'manoush_or_long', sprintf( /* translators: %d: maximum characters. */ __( 'Your comment is too long. Please keep it to %d characters or fewer.', 'panpie' ), self::MAX_COMMENT ) );
 		}
@@ -288,8 +285,20 @@ class Manoush_OR_Review {
 			$query['order']   = 'DESC';
 		}
 
+		// A review with stars only counts for the store but has nothing to show on the website, so it is left out here.
+		$query['suppress_filters'] = false;
+		$only_text                 = static function ( $where ) {
+			global $wpdb;
+
+			return $where . " AND {$wpdb->posts}.post_content <> ''";
+		};
+
+		add_filter( 'posts_where', $only_text );
+		$posts = get_posts( $query );
+		remove_filter( 'posts_where', $only_text );
+
 		$rows = array();
-		foreach ( get_posts( $query ) as $post ) {
+		foreach ( $posts as $post ) {
 			$rows[] = array(
 				'id'     => $post->ID,
 				'name'   => (string) get_post_meta( $post->ID, '_customer_name', true ),
@@ -326,6 +335,24 @@ class Manoush_OR_Review {
 		}
 
 		return $first;
+	}
+
+	/**
+	 * Short word for a star rating, shown under the stars while the customer chooses.
+	 *
+	 * @param int $rating 1 to 5.
+	 * @return string
+	 */
+	public static function rating_label( $rating ) {
+		$labels = array(
+			1 => __( 'Poor', 'panpie' ),
+			2 => __( 'Fair', 'panpie' ),
+			3 => __( 'Good', 'panpie' ),
+			4 => __( 'Very good', 'panpie' ),
+			5 => __( 'Excellent', 'panpie' ),
+		);
+
+		return isset( $labels[ (int) $rating ] ) ? $labels[ (int) $rating ] : '';
 	}
 
 	/**

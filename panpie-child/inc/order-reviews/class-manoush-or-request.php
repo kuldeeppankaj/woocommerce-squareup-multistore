@@ -69,8 +69,11 @@ class Manoush_OR_Request {
 			return;
 		}
 
-		if ( function_exists( 'as_schedule_single_action' ) ) {
-			// Even "0 hours" goes through the queue, so marking an order Picked Up never waits on an email server.
+		if ( 0 === $delay && function_exists( 'as_enqueue_async_action' ) ) {
+			// "0 hours" means straight away. An async action runs as soon as this request ends (Action Scheduler starts it
+			// at once), so the email goes within seconds, and marking an order Picked Up still never waits on an email server.
+			as_enqueue_async_action( self::HOOK, $args, self::GROUP );
+		} elseif ( function_exists( 'as_schedule_single_action' ) ) {
 			as_schedule_single_action( time() + max( 30, $delay ), self::HOOK, $args, self::GROUP );
 		} else {
 			wp_schedule_single_event( time() + max( 30, $delay ), self::HOOK, $args );

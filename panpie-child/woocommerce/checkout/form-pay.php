@@ -3,8 +3,8 @@
  * Pay for order form — Manoush & Co.
  *
  * Same form, fields, hooks and payment section as WooCommerce's template. Only
- * the order table is wrapped in an "Order Summary" card, and its total rows are
- * listed as Subtotal, Total, Payment Method and (catering) Due now.
+ * the order table is wrapped in an "Order Summary" card (headed with the order number for a catering deposit or
+ * balance payment), and its total rows are listed as Subtotal, Total, Payment Method and (catering) Due now.
  *
  * @package panpie-child
  * @version 10.9.0
@@ -17,6 +17,13 @@
 defined( 'ABSPATH' ) || exit;
 
 $totals = $order->get_order_item_totals(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+
+// The order number is shown only when a catering deposit or remaining balance is being paid (the page a customer
+// reaches from the "Pay remaining ... online" email link), so they can tell which order it is. Any other order's
+// pay page is left as it was.
+$show_order_number = class_exists( 'WQMS_Catering' ) && class_exists( 'WQMS_Catering_Payment' )
+	&& WQMS_Catering::is_catering_order( $order )
+	&& WQMS_Catering_Payment::amount_due( $order ) > 0;
 
 // Total straight after the subtotal, then the payment method, then anything else
 // (for a catering order that is "Due now").
@@ -67,7 +74,17 @@ if ( $totals ) {
 <form id="order_review" method="post">
 
 	<section class="manoush-pay-card manoush-pay-card--summary">
-		<h2 class="manoush-pay-card__title"><?php esc_html_e( 'Order Summary', 'panpie' ); ?></h2>
+		<h2 class="manoush-pay-card__title">
+			<span class="manoush-pay-card__label"><?php esc_html_e( 'Order Summary', 'panpie' ); ?></span>
+			<?php if ( $show_order_number ) : ?>
+				<span class="manoush-pay-card__order">
+					<?php
+					/* translators: %s: order number. */
+					echo esc_html( sprintf( __( 'Order #%s', 'panpie' ), $order->get_order_number() ) );
+					?>
+				</span>
+			<?php endif; ?>
+		</h2>
 
 		<div class="manoush-pay-card__body">
 			<table class="shop_table manoush-pay-table">

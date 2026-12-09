@@ -80,6 +80,11 @@ do_action( 'woocommerce_before_account_orders', $has_orders );
                                             unset( $action_aria_label );
                                         }
                                     }
+
+                                    // Reviewed orders show their stars instead of the Rate Your Order button (inc/order-reviews).
+                                    if ( class_exists( 'Manoush_OR_Compact' ) ) {
+                                        echo Manoush_OR_Compact::reviewed_chip( $order ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                                    }
                                     ?>
                                 <?php endif; ?>
 

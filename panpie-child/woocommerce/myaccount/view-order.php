@@ -22,7 +22,8 @@ $totals  = manoush_order_totals_with_gst( $order, $order->get_order_item_totals(
 $actions = array_filter(
     wc_get_account_orders_actions( $order ),
     function ( $key ) {
-        return 'view' !== $key;
+        // "Rate order" is shown as its own review card below, so it is not repeated as a button.
+        return 'view' !== $key && 'manoush_rate' !== $key;
     },
     ARRAY_FILTER_USE_KEY
 );
@@ -74,6 +75,11 @@ $actions = array_filter(
 
     if ( '' !== $extra ) {
         echo '<div class="manoush-view__extra">' . $extra . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+    }
+
+    // Order review: invitation once picked up, or the customer's own review (inc/order-reviews).
+    if ( class_exists( 'Manoush_OR_Account' ) ) {
+        echo Manoush_OR_Account::card( $order ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
     }
     ?>
 

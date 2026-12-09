@@ -1,4 +1,4 @@
-/* Opening hours controls on the store screens: Sync now, Preview Square hours, Temporarily closed and closed dates. */
+/* Opening hours controls on the store screens: Sync now and Preview Square hours. */
 ( function () {
 	'use strict';
 
@@ -51,10 +51,127 @@
 		button.classList.toggle( 'is-busy', on );
 	}
 
+	// "Reopens" day and time: when the day is the store's today, times that have already passed there cannot be chosen.
+	function syncReopenTimes( root ) {
+		( root || document ).querySelectorAll( '[data-wqms-closures-box]' ).forEach( function ( box ) {
+			var day = box.querySelector( '[data-wqms-closure-field="reopen_date"]' );
+			var time = box.querySelector( '[data-wqms-closure-field="reopen_time"]' );
+
+			if ( ! day || ! time ) {
+				return;
+			}
+
+			var gone = day.value === day.getAttribute( 'data-wqms-today' ) ? parseInt( time.getAttribute( 'data-wqms-now-minutes' ), 10 ) : -1;
+			var first = null;
+
+			Array.prototype.forEach.call( time.options, function ( option ) {
+				var parts = option.value.split( ':' );
+				var past = ( parseInt( parts[ 0 ], 10 ) * 60 + parseInt( parts[ 1 ], 10 ) ) <= gone;
+
+				option.disabled = past;
+				option.hidden = past;
+
+				if ( ! past && null === first ) {
+					first = option;
+				}
+			} );
+
+			// Keep the choice if it is still allowed; otherwise move to the first time that is.
+			if ( time.selectedOptions.length && time.selectedOptions[ 0 ].disabled && first ) {
+				time.value = first.value;
+			}
+		} );
+	}
+
+	document.addEventListener( 'change', function ( e ) {
+		if ( e.target.closest && e.target.closest( '[data-wqms-closure-field="reopen_date"]' ) ) {
+			syncReopenTimes( e.target.closest( '[data-wqms-closures-box]' ).parentNode );
+		}
+	} );
+
+	if ( 'loading' === document.readyState ) {
+		document.addEventListener( 'DOMContentLoaded', function () {
+			syncReopenTimes();
+		} );
+	} else {
+		syncReopenTimes();
+	}
+
+	// The closures boxes sit inside WordPress's own settings form: Enter in one of their fields must not save that form.
+	document.addEventListener( 'keydown', function ( e ) {
+		if ( 'Enter' === e.key && e.target.closest && e.target.closest( '[data-wqms-closures-box]' ) && 'TEXTAREA' !== e.target.tagName ) {
+			e.preventDefault();
+		}
+	} );
+
+	// Store closures: close now, close on days, reopen or remove. The box is redrawn from the server's reply.
+	function closureAction( button ) {
+		var box = button.closest( '[data-wqms-closures-box]' );
+		var add = button.getAttribute( 'data-wqms-closure-add' );
+		var data = { store: box.getAttribute( 'data-store' ) };
+
+		if ( add ) {
+			var form = button.closest( 'fieldset' );
+
+			data.action = 'wqms_closure_add';
+			data.kind = add;
+
+			form.querySelectorAll( '[data-wqms-closure-field]' ).forEach( function ( field ) {
+				data[ field.getAttribute( 'data-wqms-closure-field' ) ] = field.value;
+			} );
+
+			// The reopening day and time are two dropdowns in the store's own time; the server wants them as one value.
+			if ( data.reopen_date ) {
+				data.reopen = data.reopen_date + 'T' + ( data.reopen_time || '09:00' );
+			}
+
+			delete data.reopen_date;
+			delete data.reopen_time;
+
+			if ( 'now' === add && ! window.confirm( cfg.i18n.confirmClose ) ) {
+				return;
+			}
+		} else {
+			if ( ! window.confirm( cfg.i18n.confirmRemove ) ) {
+				return;
+			}
+
+			data.action = 'wqms_closure_remove';
+			data.closure = button.getAttribute( 'data-closure' );
+		}
+
+		var output = box.querySelector( '[data-wqms-closures-output]' );
+
+		busy( button, true );
+		say( box, '[data-wqms-closures-output]', cfg.i18n.working, false );
+
+		post( data ).then( function ( res ) {
+			var reply = res && res.data ? res.data : {};
+			var fresh = reply.html ? swap( box, reply.html ) : box;
+
+			busy( button, false );
+			say( fresh, '[data-wqms-closures-output]', reply.message || cfg.i18n.failed, ! ( res && res.success ) );
+		} ).catch( function () {
+			busy( button, false );
+
+			if ( output ) {
+				say( box, '[data-wqms-closures-output]', cfg.i18n.failed, true );
+			}
+		} );
+	}
+
 	document.addEventListener( 'click', function ( e ) {
+		var closure = e.target.closest( '[data-wqms-closure-add], [data-wqms-closure-remove]' );
+
+		if ( closure ) {
+			e.preventDefault();
+			closureAction( closure );
+
+			return;
+		}
+
 		var sync = e.target.closest( '[data-wqms-hours-sync]' );
 		var preview = e.target.closest( '[data-wqms-hours-preview]' );
-		var closure = e.target.closest( '[data-wqms-closure-op]' );
 
 		if ( sync || preview ) {
 			var button = sync || preview;
@@ -100,44 +217,6 @@
 			} );
 
 			return;
-		}
-
-		if ( closure ) {
-			var wrap = closure.closest( '[data-wqms-closure]' );
-			var op = closure.getAttribute( 'data-wqms-closure-op' );
-			var data = { action: 'wqms_store_closure', store: wrap.getAttribute( 'data-store' ), op: op };
-
-			e.preventDefault();
-
-			if ( 'close_for' === op ) {
-				data.minutes = closure.getAttribute( 'data-minutes' ) || '60';
-			} else if ( 'close_until' === op ) {
-				data.until = wrap.querySelector( '[data-wqms-closure-until]' ).value;
-			} else if ( 'add_date' === op ) {
-				data.date = wrap.querySelector( '[data-wqms-closure-date]' ).value;
-				data.label = wrap.querySelector( '[data-wqms-closure-label]' ).value;
-			} else if ( 'remove_date' === op ) {
-				data.date = closure.getAttribute( 'data-date' );
-			}
-
-			busy( closure, true );
-			say( wrap, '[data-wqms-closure-message]', cfg.i18n.working, false );
-
-			post( data ).then( function ( res ) {
-				var out = res && res.data ? res.data : {};
-
-				if ( res && res.success && out.html ) {
-					var fresh = swap( wrap, out.html );
-
-					say( fresh, '[data-wqms-closure-message]', out.message, false );
-				} else {
-					busy( closure, false );
-					say( wrap, '[data-wqms-closure-message]', out.message || cfg.i18n.failed, true );
-				}
-			} ).catch( function () {
-				busy( closure, false );
-				say( wrap, '[data-wqms-closure-message]', cfg.i18n.failed, true );
-			} );
 		}
 	} );
 }() );
