@@ -27,7 +27,7 @@ do_action( 'woocommerce_email_header', $email_heading, $email );
 <p>
 	<?php
 	/* translators: 1: order number, 2: catering reference, 3: upfront amount. */
-	echo wp_kses_post( sprintf( __( 'Your catering order #%1$s (%2$s) is saved, but it is not confirmed yet. To confirm it, please pay the upfront payment of <strong>%3$s</strong>.', 'woocommerce-square-multi-store' ), esc_html( $data['number'] ), esc_html( $data['reference'] ), esc_html( call_user_func( $m, $due ) ) ) );
+	echo wp_kses_post( sprintf( $after > 0 ? __( 'Your catering order #%1$s (%2$s) is saved, but it is not confirmed yet. To confirm it, please pay the upfront payment of <strong>%3$s</strong>.', 'woocommerce-square-multi-store' ) : __( 'Your catering order #%1$s (%2$s) is saved, but it is not confirmed yet. To confirm it, please pay <strong>%3$s</strong>, the full amount of your order.', 'woocommerce-square-multi-store' ), esc_html( $data['number'] ), esc_html( $data['reference'] ), esc_html( call_user_func( $m, $due ) ) ) );
 	?>
 </p>
 
@@ -45,7 +45,7 @@ do_action( 'woocommerce_email_header', $email_heading, $email );
 		<a href="<?php echo esc_url( $data['pay_url'] ); ?>" style="display:inline-block;padding:12px 24px;background:#5b6320;color:#ffffff;text-decoration:none;font-weight:bold;border-radius:4px">
 			<?php
 			/* translators: %s: amount. */
-			echo esc_html( sprintf( __( 'Pay upfront payment %s', 'woocommerce-square-multi-store' ), call_user_func( $m, $due ) ) );
+			echo esc_html( sprintf( $after > 0 ? __( 'Pay upfront payment %s', 'woocommerce-square-multi-store' ) : __( 'Pay %s', 'woocommerce-square-multi-store' ), call_user_func( $m, $due ) ) );
 			?>
 		</a>
 	</p>
@@ -54,7 +54,9 @@ do_action( 'woocommerce_email_header', $email_heading, $email );
 <p>
 	<?php
 	/* translators: 1: order total, 2: amount paid at pickup. */
-	echo esc_html( sprintf( __( 'The order total is %1$s. The remaining %2$s is paid when you collect your order.', 'woocommerce-square-multi-store' ), call_user_func( $m, (float) $data['total'] ), call_user_func( $m, $after ) ) );
+	echo $after > 0
+		? esc_html( sprintf( __( 'The order total is %1$s. The remaining %2$s is paid when you collect your order.', 'woocommerce-square-multi-store' ), call_user_func( $m, (float) $data['total'] ), call_user_func( $m, $after ) ) )
+		: esc_html( sprintf( __( 'The order total is %s. Nothing is left to pay when you collect your order.', 'woocommerce-square-multi-store' ), call_user_func( $m, (float) $data['total'] ) ) );
 	?>
 </p>
 
@@ -62,7 +64,7 @@ do_action( 'woocommerce_email_header', $email_heading, $email );
 	<p>
 		<?php
 		/* translators: %s: date and time. */
-		echo esc_html( sprintf( __( 'If we have not received the upfront payment by %s, your catering request will be cancelled automatically.', 'woocommerce-square-multi-store' ), $data['deadline'] ) );
+		echo esc_html( sprintf( $after > 0 ? __( 'If we have not received the upfront payment by %s, your catering request will be cancelled automatically.', 'woocommerce-square-multi-store' ) : __( 'If we have not received the payment by %s, your catering request will be cancelled automatically.', 'woocommerce-square-multi-store' ), $data['deadline'] ) );
 		?>
 	</p>
 <?php endif; ?>

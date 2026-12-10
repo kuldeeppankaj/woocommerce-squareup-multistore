@@ -975,6 +975,10 @@ test( 'T17', 'Catering pickup note and booking: what is paid, what to collect, r
 	check( 'booked: preparation time of 24 hours', 'PT24H' === ( $bp['prep_time_duration'] ?? '' ), $bp['prep_time_duration'] ?? null );
 	check( 'booked: the pickup time is also written in the note for staff', false !== strpos( $bp['note'], 'PICKUP ' ), $bp['note'] );
 
+	// The note carries the store's clock time AND its timezone, so a Square screen set to another timezone cannot mislead staff.
+	$expect = strtoupper( WQMS_Catering_Pickup::label( wc_get_order( $booked->get_id() ), false ) ) . ' ' . WQMS_Catering_Pickup::order_timezone_label( wc_get_order( $booked->get_id() ) ) . '.';
+	check( 'booked: the note gives the time in the store timezone (AEDT/AEST)', false !== strpos( $bp['note'], 'PICKUP ' . $expect ) && (bool) preg_match( '/PICKUP [^.]* AE(D|S)T\./', $bp['note'] ), $bp['note'] );
+
 	$unbooked = pickup( payload( make_catering() ) );
 	check( 'not booked: ASAP, no time sent', 'ASAP' === $unbooked['schedule_type'] && ! isset( $unbooked['pickup_at'] ) );
 } );
@@ -1103,6 +1107,197 @@ test( 'T20', 'Sending a catering order: Square refusing the booked time still ge
 	WQMS_Order_Sync::run_push( $o2->get_id(), 1 );
 	check( 'a refusal unrelated to the pickup is not resent without the schedule', 1 === count( fake_calls( 'POST /v2/orders' ) ) );
 	check( 'it is recorded as failed', 'failed' === meta( $o2, WQMS_Order_Sync::META_SYNC_STATE ) );
+} );
+
+test( 'T21', 'Catering: no minimum order; under $300 pays everything online, from $300 the 25% upfront share applies', function () {
+	settings( array( 'catering_prepay_enabled' => 'yes' ) );
+
+	check( 'there is no minimum order any more', 0.0 === WQMS_Catering::min_order_total(), WQMS_Catering::min_order_total() );
+
+	$cases = array(
+		array( 0.01, true, 0.01 ),
+		array( 110.00, true, 110.00 ),
+		array( 299.99, true, 299.99 ),
+		array( 300.00, false, 75.00 ),
+		array( 301.00, false, 75.25 ),
+		array( 1000.00, false, 250.00 ),
+	);
+
+	foreach ( $cases as $c ) {
+		list( $total, $full, $upfront ) = $c;
+		check( sprintf( '$%s: %s', $total, $full ? 'paid in full online' : '25% upfront' ), $full === WQMS_Catering_Prepay::pays_in_full( $total ), WQMS_Catering_Prepay::pays_in_full( $total ) );
+		check( sprintf( '$%s: pay %s now', $total, $upfront ), abs( WQMS_Catering_Prepay::upfront_amount( $total ) - $upfront ) < 0.005, WQMS_Catering_Prepay::upfront_amount( $total ) );
+	}
+
+	check( 'nothing in the basket: nothing to pay', 0.0 === WQMS_Catering_Prepay::upfront_amount( 0 ) );
+
+	$small = WQMS_Catering_Prepay::filter_quote( array( 'total' => 110.0 ) );
+	check( 'quote under $300: full payment, nothing remaining', true === $small['prepay']['full'] && 0.0 === (float) $small['prepay']['remaining'] && abs( $small['prepay']['upfront'] - 110.0 ) < 0.005, $small );
+	$big = WQMS_Catering_Prepay::filter_quote( array( 'total' => 400.0 ) );
+	check( 'quote from $300: 25% now, the rest at pickup', false === $big['prepay']['full'] && abs( $big['prepay']['upfront'] - 100.0 ) < 0.005 && abs( $big['prepay']['remaining'] - 300.0 ) < 0.005, $big );
+
+	// A basket under what used to be the minimum is no longer a problem in the quote.
+	$products = WQMS_Catering::get_products();
+
+	if ( $products ) {
+		$first = reset( $products );
+		$quote = WQMS_Catering::quote( array( $first->get_id() => 1 ) );
+		check( 'a small basket has no minimum problem', true === $quote['minimum']['met'] && empty( array_filter( (array) $quote['problems'], static function ( $p ) { return false !== stripos( $p, 'minimum order' ); } ) ), $quote['problems'] );
+	}
+} );
+
+test( 'T22', 'Catering prepay under $300: the first payment is the whole order and everything reads that way', function () {
+	settings( array( 'catering_prepay_enabled' => 'yes' ) );
+
+	$o = make_catering( array( 'status' => 'pending', 'deposit' => '110.00' ) ); // 110.00 total, the whole of it as the first payment.
+	WQMS_Catering_Prepay::mark_order( $o );
+	$o->save();
+	$o = wc_get_order( $o->get_id() );
+
+	check( 'it is recognised as paid by one full payment', true === WQMS_Catering_Prepay::is_full_payment_order( $o ) );
+	check( 'the pay page asks for the whole total', abs( WQMS_Catering_Payment::amount_due( $o ) - 110.0 ) < 0.005, WQMS_Catering_Payment::amount_due( $o ) );
+
+	$notice = WQMS_Catering_Prepay::filter_pay_notice( 'standard', $o, 110.0 );
+	check( 'the pay notice says it is the full amount and nothing is left for pickup', false !== strpos( $notice, 'full amount' ) && false === strpos( $notice, 'remaining' ), $notice );
+
+	ob_start();
+	WQMS_Catering_Payment::render_choices( $o );
+	$choices = ob_get_clean();
+	check( 'the button just says Pay $110.00, not "upfront"', false !== strpos( $choices, 'Pay $110.00' ) && false === stripos( $choices, 'upfront' ), $choices );
+	check( 'no "pay at the store" choice for a prepay order', false === strpos( $choices, 'I will pay at the store' ) );
+
+	// The Square receipt order for this payment is named for what it is.
+	$p = WQMS_Order_Sync::build_payment_order_payload( $o, T_LOCATION, 11000 );
+	check( 'Square ticket: PAID IN FULL', false !== strpos( $p['ticket_name'], 'PAID IN FULL' ), $p['ticket_name'] );
+	check( 'Square line: payment in full (not "upfront payment (100% ...)")', false !== strpos( $p['line_items'][0]['name'], 'payment in full' ) && false === strpos( $p['line_items'][0]['name'], 'upfront' ), $p['line_items'][0]['name'] );
+	check( 'Square note says paid in full', false !== strpos( $p['line_items'][0]['note'], 'Paid in full.' ), $p['line_items'][0]['note'] );
+
+	// Pay it.
+	WQMS_Catering_Payment::record_payment( $o, 110.00, 'square', 'completed', 'PAYFULL' . $o->get_id(), false, array( 'receipt' => 'RFULL' ) );
+	$o = wc_get_order( $o->get_id() );
+
+	check( 'the order is confirmed (Preparing)', 'processing' === $o->get_status(), $o->get_status() );
+	check( 'nothing remains', abs( WQMS_Catering_Payment::remaining( $o ) ) < 0.005, WQMS_Catering_Payment::remaining( $o ) );
+	check( 'it is stamped paid in full', '' !== (string) $o->get_meta( WQMS_Catering_Payment::META_PAID_IN_FULL, true ) );
+	check( 'the notes say it was paid in full online', any_note_matches( $o, '/paid in full online/' ), notes( $o ) );
+	check( 'nothing more can be paid online', 0.0 === WQMS_Catering_Payment::amount_due( $o ) );
+	check( 'no balance email was sent', '' === (string) $o->get_meta( WQMS_Catering_Payment::META_BALANCE_SENT, true ) );
+	check( 'the Square note says PAID IN FULL', false !== strpos( WQMS_Order_Sync::catering_note( $o ), 'PAID IN FULL' ), WQMS_Order_Sync::catering_note( $o ) );
+
+	// An order from $300 up is unchanged: 25% now, a balance after.
+	$b = make_catering( array( 'status' => 'pending', 'items' => array( array( 'Big Platter', 4, 100.00 ) ), 'deposit' => '110.00' ) ); // 440 total.
+	WQMS_Catering_Prepay::mark_order( $b );
+	$b->save();
+	$b = wc_get_order( $b->get_id() );
+	check( 'a $440 order is not a full payment', false === WQMS_Catering_Prepay::is_full_payment_order( $b ) );
+	check( 'its upfront rule is 25%', abs( WQMS_Catering_Prepay::upfront_amount( $b->get_total() ) - 110.0 ) < 0.005, WQMS_Catering_Prepay::upfront_amount( $b->get_total() ) );
+	$bn = WQMS_Catering_Prepay::filter_pay_notice( 'standard', $b, 110.0 );
+	check( 'its pay notice still says upfront and what remains', false !== strpos( $bn, 'upfront payment' ) && false !== strpos( $bn, 'remaining' ), $bn );
+} );
+
+test( 'T23', 'Catering prepay: the upfront-payment consent is asked for from $300 up, never under it, and is enforced on the server', function () {
+	settings( array( 'catering_prepay_enabled' => 'yes' ) );
+
+	foreach ( array( array( 0.01, false ), array( 110.0, false ), array( 299.99, false ), array( 300.0, true ), array( 528.0, true ), array( 0.0, false ) ) as $c ) {
+		check( sprintf( '$%s: consent %s', $c[0], $c[1] ? 'asked for' : 'not asked for' ), $c[1] === WQMS_Catering_Prepay::consent_required( array( 'total' => $c[0] ) ), WQMS_Catering_Prepay::consent_required( array( 'total' => $c[0] ) ) );
+	}
+
+	settings( array( 'catering_prepay_enabled' => 'no' ) );
+	check( 'prepay off: no consent asked for', false === WQMS_Catering_Prepay::consent_required( array( 'total' => 900.0 ) ) );
+	settings( array( 'catering_prepay_enabled' => 'yes' ) );
+
+	$stores = WQMS_Catering_Prepay::eligible_stores();
+
+	if ( ! $stores ) {
+		throw new WQMS_Test_Skip( 'no store can take catering orders here, so the submission check cannot be run' );
+	}
+
+	$store = (string) key( $stores );
+	$old   = $_POST;
+
+	$run = static function ( $total, $post ) use ( $store ) {
+		$_POST = array_merge( array( 'store' => $store, 'expected' => (string) $total ), $post );
+		return WQMS_Catering_Prepay::filter_submit_checks( null, array( 'total' => $total ), 'a@b.co' );
+	};
+
+	$r = $run( 528.0, array() );
+	check( 'from $300, no tick: refused', is_wp_error( $r ) && 'wqms_no_consent' === $r->get_error_code(), $r );
+	$r = $run( 528.0, array( 'consent' => '0' ) );
+	check( 'from $300, consent 0: refused', is_wp_error( $r ) && 'wqms_no_consent' === $r->get_error_code(), $r );
+	$r = $run( 528.0, array( 'consent' => '1' ) );
+	check( 'from $300, ticked: accepted', ! is_wp_error( $r ), $r );
+	$r = $run( 110.0, array() );
+	check( 'under $300, no tick: accepted (nothing to agree to)', ! is_wp_error( $r ), $r );
+
+	// The total moved since the review: not refused for the tick, so the form can show the new review with a fresh box.
+	$_POST = array( 'store' => $store, 'expected' => '110.00' );
+	$r     = WQMS_Catering_Prepay::filter_submit_checks( null, array( 'total' => 528.0 ), 'a@b.co' );
+	check( 'the total changed since the review: the form is sent the new review instead of a refusal', ! is_wp_error( $r ), $r );
+
+	$_POST = $old;
+} );
+
+test( 'T24', 'Catering pay page: the amount row says "Upfront payment" from $300 up and is left out under it (also no Remaining payment row on the order page); the note sits between the summary and the payment section', function () {
+	settings( array( 'catering_prepay_enabled' => 'yes' ) );
+
+	check( 'the note is printed between the order summary and the payment section', false !== has_action( 'woocommerce_pay_order_before_payment', array( 'WQMS_Catering_Payment', 'render_pay_notice' ) ) );
+	check( 'and no longer above the whole form', false === has_action( 'before_woocommerce_pay_form', array( 'WQMS_Catering_Payment', 'render_pay_notice' ) ) );
+
+	global $wp;
+	$had = isset( $wp->query_vars['order-pay'] ) ? $wp->query_vars['order-pay'] : null;
+	$wp->query_vars['order-pay'] = '1';
+
+	$label = static function ( $order ) {
+		$rows = WQMS_Catering_Payment::filter_pay_totals( array(), $order );
+		return isset( $rows['wqms_due_now'] ) ? wp_strip_all_tags( $rows['wqms_due_now']['label'] ) : '(none)';
+	};
+
+	$small = make_catering( array( 'status' => 'pending', 'deposit' => '110.00' ) ); // 110.00 total, all of it now.
+	WQMS_Catering_Prepay::mark_order( $small );
+	$small->save();
+	check( 'under $300 (the whole order is paid now): no extra amount row, the Total row says it', '(none)' === $label( $small ), $label( $small ) );
+
+	$big = make_catering( array( 'status' => 'pending', 'deposit' => '27.50' ) ); // 110.00 total, a part now.
+	WQMS_Catering_Prepay::mark_order( $big );
+	$big->save();
+	check( 'part of the order paid now: "Upfront payment:"', 'Upfront payment:' === $label( $big ), $label( $big ) );
+
+	// The note is printed from the pay page's own URL (that hook passes no order).
+	$wp->query_vars['order-pay'] = (string) $big->get_id();
+	ob_start();
+	do_action( 'woocommerce_pay_order_before_payment' );
+	$printed = wp_strip_all_tags( (string) ob_get_clean() );
+	check( 'the note is printed there with the upfront wording', false !== strpos( $printed, 'upfront payment of' ), $printed );
+
+	$wp->query_vars['order-pay'] = (string) $small->get_id();
+	ob_start();
+	do_action( 'woocommerce_pay_order_before_payment' );
+	$printed = wp_strip_all_tags( (string) ob_get_clean() );
+	check( 'and with the full-amount wording under $300', false !== strpos( $printed, 'full amount' ), $printed );
+	$wp->query_vars['order-pay'] = '1';
+
+	// After the upfront payment the balance keeps the standard "Due now".
+	WQMS_Catering_Payment::record_payment( $big, 27.50, 'square', 'completed', 'T24PAY' . $big->get_id() );
+	$big = wc_get_order( $big->get_id() );
+	check( 'the later balance keeps "Due now:"', 'Due now:' === $label( $big ), $label( $big ) );
+
+	// The thank-you / order page rows (child theme): no "Remaining payment" when the first payment was the whole order.
+	if ( function_exists( 'manoush_cat_summary_rows' ) ) {
+		$keys = static function ( $order ) {
+			return array_map( static function ( $r ) { return $r[0]; }, manoush_cat_summary_rows( $order ) );
+		};
+
+		WQMS_Catering_Payment::record_payment( $small, 110.00, 'square', 'completed', 'T24FULL' . $small->get_id() );
+		$small = wc_get_order( $small->get_id() );
+		check( 'under $300, paid: Payment row shown, no Remaining payment row', in_array( 'upfront', $keys( $small ), true ) && ! in_array( 'remaining', $keys( $small ), true ), $keys( $small ) );
+		check( 'from $300 (a part paid): Remaining payment row still shown', in_array( 'remaining', $keys( $big ), true ), $keys( $big ) );
+	}
+
+	if ( null === $had ) {
+		unset( $wp->query_vars['order-pay'] );
+	} else {
+		$wp->query_vars['order-pay'] = $had;
+	}
 } );
 
 /* =============================================================================

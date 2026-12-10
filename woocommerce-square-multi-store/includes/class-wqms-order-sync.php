@@ -1388,7 +1388,10 @@ class WQMS_Order_Sync {
 
 		// The pickup the customer booked, so staff see it at the counter whatever Square's apps show.
 		$pickup = class_exists( 'WQMS_Catering_Pickup' ) ? WQMS_Catering_Pickup::label( $order, false ) : '';
-		$when   = '' !== $pickup ? 'PICKUP ' . strtoupper( $pickup ) . '. ' : '';
+		// The timezone is written out (AEDT/AEST): Square's own pickup field is shown in the timezone of whoever is looking at it,
+		// so a screen set to another timezone shows another clock time for the same moment. This line is always the store's time.
+		$zone   = '' !== $pickup && class_exists( 'WQMS_Catering_Pickup' ) ? WQMS_Catering_Pickup::order_timezone_label( $order ) : '';
+		$when   = '' !== $pickup ? 'PICKUP ' . strtoupper( $pickup . ( '' !== $zone ? ' ' . $zone : '' ) ) . '. ' : '';
 
 		// The receipt Square made for the website payment(s). The upfront payment is a payment of its own in Square, so this
 		// ticket has no "Receipt" line of its own: the number is here so staff and the customer can find it.
@@ -2456,7 +2459,8 @@ class WQMS_Order_Sync {
 		$left     = max( 0.0, round( $total - $paid, wc_get_price_decimals() ) );
 		$upfront  = WQMS_Catering_Payment::due_is_deposit( $order );
 		$final    = ! $upfront && $left <= 0; // This payment clears the balance: the order is paid in full.
-		$label    = $upfront ? 'UPFRONT PAYMENT' : ( $final ? 'BALANCE PAYMENT, PAID IN FULL' : 'BALANCE PAYMENT' );
+		$whole    = $upfront && $left <= 0; // The first payment is the whole order (an order under the upfront threshold).
+		$label    = $whole ? 'PAYMENT IN FULL' : ( $upfront ? 'UPFRONT PAYMENT' : ( $final ? 'BALANCE PAYMENT, PAID IN FULL' : 'BALANCE PAYMENT' ) );
 		$money    = static function ( $value ) use ( $currency ) {
 			return html_entity_decode( wp_strip_all_tags( wc_price( (float) $value, array( 'currency' => $currency ) ) ), ENT_QUOTES, 'UTF-8' );
 		};
@@ -2498,11 +2502,13 @@ class WQMS_Order_Sync {
 		}
 
 		$kind      = $upfront ? 'UPFRONT' : 'BALANCE';
-		$ticket    = $upfront ? 'UPFRONT' : ( $final ? 'PAID IN FULL' : 'BALANCE' );
+		$ticket    = $whole ? 'PAID IN FULL' : ( $upfront ? 'UPFRONT' : ( $final ? 'PAID IN FULL' : 'BALANCE' ) );
 		$percent   = $total > 0 ? (int) round( $amount / $total * 100 ) : 0;
-		$line_name = $upfront
+		$line_name = $whole
+			? sprintf( 'Catering order #%s: payment in full', $number )
+			: ( $upfront
 			? sprintf( 'Catering order #%1$s: upfront payment (%2$d%% of the order)', $number, $percent )
-			: ( $final ? sprintf( 'Catering order #%s: balance payment, paid in full', $number ) : sprintf( 'Catering order #%s: balance payment', $number ) );
+			: ( $final ? sprintf( 'Catering order #%s: balance payment, paid in full', $number ) : sprintf( 'Catering order #%s: balance payment', $number ) ) );
 
 		$payload = array(
 			'location_id'  => $location_id,

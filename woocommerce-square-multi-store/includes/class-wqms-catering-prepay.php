@@ -47,6 +47,9 @@ class WQMS_Catering_Prepay {
 	/** Order meta: the pickup store the customer chose on the form (an ID from the store registry). */
 	const META_STORE = '_wqms_prepay_store';
 
+	/** Order meta: the customer's agreement to the upfront payment (JSON: time, upfront amount, order total). */
+	const META_CONSENT = '_wqms_prepay_consent';
+
 	/** Settings key: also settle the Square order, and record the balance here, when the store marks it Ready (for when Square will not let an unpaid order be marked Picked up). */
 	const SETTING_SETTLE_READY = 'catering_prepay_settle_at_ready';
 
@@ -295,7 +298,22 @@ class WQMS_Catering_Prepay {
 	 * ------------------------------------------------------------------ */
 
 	/**
-	 * The upfront amount for an order total: the deposit percentage of it (25% by default), no threshold.
+	 * Whether an order of this total pays everything online (no upfront share, no balance at pickup).
+	 *
+	 * Orders under the deposit threshold ($300 by default, incl. GST) are paid in full online. From the threshold up, the
+	 * customer pays the deposit percentage (25% by default) now and the rest at pickup.
+	 *
+	 * @param float $total Order total.
+	 * @return bool
+	 */
+	public static function pays_in_full( $total ) {
+		return round( (float) $total, wc_get_price_decimals() ) < round( (float) WQMS_Catering::deposit_threshold(), wc_get_price_decimals() );
+	}
+
+	/**
+	 * What the customer pays online for an order total.
+	 *
+	 * Under the deposit threshold: the whole total. From the threshold up: the deposit percentage of it (25% by default).
 	 *
 	 * @param float $total Order total.
 	 * @return float
@@ -303,9 +321,31 @@ class WQMS_Catering_Prepay {
 	public static function upfront_amount( $total ) {
 		$decimals = wc_get_price_decimals();
 		$total    = round( (float) $total, $decimals );
-		$upfront  = round( $total * WQMS_Catering::deposit_percent() / 100, $decimals );
+
+		if ( self::pays_in_full( $total ) ) {
+			return max( 0.0, $total );
+		}
+
+		$upfront = round( $total * WQMS_Catering::deposit_percent() / 100, $decimals );
 
 		return max( 0.0, min( $upfront, $total ) );
+	}
+
+	/**
+	 * Whether a prepay order is paid for entirely by its first (online) payment.
+	 *
+	 * @param WC_Order $order Order.
+	 * @return bool
+	 */
+	public static function is_full_payment_order( $order ) {
+		if ( ! $order instanceof WC_Order || ! self::is_prepay_order( $order ) ) {
+			return false;
+		}
+
+		$decimals = wc_get_price_decimals();
+		$deposit  = WQMS_Catering_Payment::deposit_amount( $order );
+
+		return $deposit > 0 && round( (float) $order->get_total() - $deposit, $decimals ) <= 0;
 	}
 
 	/**
@@ -337,6 +377,7 @@ class WQMS_Catering_Prepay {
 
 		$result['prepay'] = array(
 			'percent'       => (float) WQMS_Catering::deposit_percent(),
+			'full'          => $remaining <= 0 && $upfront > 0,
 			'upfront'       => $upfront,
 			'remaining'     => $remaining,
 			'upfront_fmt'   => self::money( $upfront ),
@@ -455,6 +496,12 @@ class WQMS_Catering_Prepay {
 					__( 'To confirm your catering order you pay the upfront %s on the next step. The remaining balance is paid when you collect your order. Your order is not confirmed until the upfront payment is made.', 'woocommerce-square-multi-store' ),
 					$percent
 				),
+				// An order under the threshold is paid in full online: no upfront share, no balance at pickup.
+				'payNowFull'    => __( 'Payment now (the full amount)', 'woocommerce-square-multi-store' ),
+				'prepayNoteFull' => __( 'To confirm your catering order you pay the full amount on the next step. Nothing is left to pay at pickup. Your order is not confirmed until the payment is made.', 'woocommerce-square-multi-store' ),
+				/* translators: 1: upfront amount, 2: deposit percentage, 3: amount paid at pickup. */
+				'consent'       => __( 'I agree to pay the upfront payment of %1$s (%2$s of the order total) now to confirm my catering order. I understand that the remaining %3$s is paid when I collect my order.', 'woocommerce-square-multi-store' ),
+				'consentNeeded' => __( 'Please tick the box to agree to the upfront payment before you continue.', 'woocommerce-square-multi-store' ),
 				'submit'        => __( 'Continue to payment', 'woocommerce-square-multi-store' ),
 				'redirecting'   => __( 'Taking you to payment…', 'woocommerce-square-multi-store' ),
 			)
@@ -496,7 +543,46 @@ class WQMS_Catering_Prepay {
 			);
 		}
 
+		// An order that is not paid in full at once needs the customer's consent to the upfront payment. If the total moved
+		// since the review was shown, the form re-shows the review (with the new amounts and a fresh tick box) first, so this
+		// only applies to a submission made on the amounts the customer saw.
+		if ( self::consent_required( $quote ) && ! self::posted_consent() && self::posted_total_matches( $quote ) ) {
+			return new WP_Error( 'wqms_no_consent', __( 'Please tick the box to agree to the upfront payment before you continue.', 'woocommerce-square-multi-store' ) );
+		}
+
 		return $refused;
+	}
+
+	/**
+	 * Whether the customer must agree to the upfront payment for this quote: an order from the threshold up, where only
+	 * part is paid now. An order under it is paid in full and needs no such consent.
+	 *
+	 * @param array $quote Quote.
+	 * @return bool
+	 */
+	public static function consent_required( $quote ) {
+		return self::is_enabled() && is_array( $quote ) && isset( $quote['total'] ) && (float) $quote['total'] > 0 && ! self::pays_in_full( $quote['total'] );
+	}
+
+	/**
+	 * Whether the form posted the consent tick.
+	 *
+	 * @return bool
+	 */
+	private static function posted_consent() {
+		return ! empty( $_POST['consent'] ) && '0' !== (string) $_POST['consent']; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+	}
+
+	/**
+	 * Whether the total the customer was shown is the one the server worked out now.
+	 *
+	 * @param array $quote Quote.
+	 * @return bool
+	 */
+	private static function posted_total_matches( $quote ) {
+		$seen = isset( $_POST['expected'] ) ? sanitize_text_field( wp_unslash( $_POST['expected'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+
+		return '' !== $seen && abs( (float) $seen - (float) $quote['total'] ) <= 0.009;
 	}
 
 	/**
@@ -521,6 +607,15 @@ class WQMS_Catering_Prepay {
 
 		self::mark_order( $order );
 		$order->update_meta_data( self::META_STORE, $store_id );
+
+		// Keep the customer's agreement to the upfront payment (when one was asked for): the amount and when.
+		// (The order's own totals are worked out after this, so this uses the total the customer was shown, which the
+		// submission has already checked against the server's.)
+		$seen = isset( $_POST['expected'] ) ? (float) sanitize_text_field( wp_unslash( $_POST['expected'] ) ) : 0.0; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+
+		if ( self::consent_required( array( 'total' => $seen ) ) && self::posted_consent() ) {
+			$order->update_meta_data( self::META_CONSENT, wp_json_encode( array( 'at' => time(), 'upfront' => self::upfront_amount( $seen ), 'total' => $seen ) ) );
+		}
 	}
 
 	/* ---------------------------------------------------------------------
@@ -697,12 +792,21 @@ class WQMS_Catering_Prepay {
 
 		$after = max( 0.0, round( WQMS_Catering_Payment::remaining( $order ) - (float) $due, wc_get_price_decimals() ) );
 
-		$text = sprintf(
-			/* translators: 1: upfront amount, 2: amount paid at pickup. */
-			__( 'Pay the upfront payment of %1$s to confirm your catering order. The remaining %2$s is paid when you collect your order.', 'woocommerce-square-multi-store' ),
-			self::money( $due ),
-			self::money( $after )
-		);
+		if ( $after <= 0 ) {
+			// Under the threshold: the whole order is paid now.
+			$text = sprintf(
+				/* translators: %s: the amount to pay, which is the whole order. */
+				__( 'Pay %s to confirm your catering order. This is the full amount, so nothing is left to pay at pickup.', 'woocommerce-square-multi-store' ),
+				self::money( $due )
+			);
+		} else {
+			$text = sprintf(
+				/* translators: 1: upfront amount, 2: amount paid at pickup. */
+				__( 'Pay the upfront payment of %1$s to confirm your catering order. The remaining %2$s is paid when you collect your order.', 'woocommerce-square-multi-store' ),
+				self::money( $due ),
+				self::money( $after )
+			);
+		}
 
 		$deadline = self::deadline_text( $order );
 

@@ -591,6 +591,31 @@
     font-size: 1.2rem;
 }
 
+/* Allergen disclaimer under the phone line (catering order form only). */
+.manoush-enquiry .manoush-enquiry__disclaimer {
+    margin: 28px 0 0;
+    padding: 16px 20px;
+    border: 1px solid #dcdad0;
+    border-radius: 14px;
+    background: #fff;
+    color: #4a4a4a;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.manoush-enquiry .manoush-enquiry__disclaimer p {
+    margin: 0 0 8px;
+}
+
+.manoush-enquiry .manoush-enquiry__disclaimer p:last-child {
+    margin-bottom: 0;
+}
+
+.manoush-enquiry .manoush-enquiry__disclaimer strong {
+    color: var(--m-olive, #55581f);
+    font-weight: 700;
+}
+
 /* Light styling for whatever form plugin the shortcode outputs */
 .manoush-enquiry .manoush-form-card__form label {
     color: var(--m-ink);

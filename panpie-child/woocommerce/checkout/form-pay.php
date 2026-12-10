@@ -26,7 +26,7 @@ $show_order_number = class_exists( 'WQMS_Catering' ) && class_exists( 'WQMS_Cate
 	&& WQMS_Catering_Payment::amount_due( $order ) > 0;
 
 // Total straight after the subtotal, then the payment method, then anything else
-// (for a catering order that is "Due now").
+// (for a catering order the amount due now: "Upfront payment", or "Due now" for the balance; none when the whole order is the total).
 if ( $totals ) {
 	$ordered = array();
 

@@ -52,6 +52,13 @@ class Manoush_Enquiry_Widget extends Manoush_Widget_Base {
             'dynamic' => array( 'active' => true ),
         ) );
 
+        $this->add_control( 'disclaimer', array(
+            'label'       => __( 'Allergen Disclaimer', 'panpie' ),
+            'type'        => Controls_Manager::WYSIWYG,
+            'default'     => __( '<strong>Allergen Disclaimer:</strong> Our kitchen handles wheat, dairy, sesame, soy, egg, shellfish and tree nuts. Despite taking precautions, cross-contamination may occur. Please notify our team of any allergies or dietary requirements before ordering.', 'panpie' ),
+            'description' => __( 'Shown under the phone line, beside the catering order form. Leave empty to hide it.', 'panpie' ),
+        ) );
+
         $this->add_control( 'anchor_id', array(
             'label'       => __( 'Section ID (anchor)', 'panpie' ),
             'type'        => Controls_Manager::TEXT,
@@ -99,6 +106,17 @@ class Manoush_Enquiry_Widget extends Manoush_Widget_Base {
                                     <span><?php echo esc_html( $s['phone'] ); ?></span>
                                 <?php endif; ?>
                             </p>
+                        <?php endif; ?>
+
+                        <?php
+                        // The allergen disclaimer sits under the phone line, beside the catering order form (only that form).
+                        if ( false !== strpos( (string) $s['shortcode'], 'wqms_catering_form' ) ) :
+                            // The text is edited in the widget's "Allergen Disclaimer" field (Elementor, Content panel).
+                            $disclaimer = isset( $s['disclaimer'] ) ? trim( (string) $s['disclaimer'] ) : '';
+                            ?>
+                            <?php if ( '' !== wp_strip_all_tags( $disclaimer ) ) : ?>
+                                <div class="manoush-enquiry__disclaimer"><?php echo wp_kses_post( $this->parse_text_editor( $disclaimer ) ); ?></div>
+                            <?php endif; ?>
                         <?php endif; ?>
                     </div>
 

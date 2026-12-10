@@ -1,0 +1,71 @@
+/* Rating badge on product cards: "4.5 star (3.2K Reviews)" on the photo's top-left corner. Loaded on every front-end page. */
+
+.food-box .img-wrap {
+	position: relative;
+}
+
+body[class] .mor-card-badge {
+	position: absolute;
+	top: 10px;
+	left: 10px;
+	z-index: 4;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	max-width: calc(100% - 20px);
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+	color: #1b1b18;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+body[class] .mor-card-badge:hover,
+body[class] .mor-card-badge:focus-visible {
+	text-decoration: none;
+	color: #1b1b18;
+}
+
+.mor-card-badge__score {
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
+	padding: 6px 10px;
+	border-radius: 999px;
+	background: var(--md-olive, #62652b);
+	color: #fff;
+	font-size: 14px;
+	font-weight: 700;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+.mor-card-badge__count {
+	padding: 6px 10px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.94);
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* Narrow cards (phones, two to a row): keep the number, drop the word "Reviews". */
+@media (max-width: 575px) {
+	.mor-card-badge__word {
+		display: none;
+	}
+
+	.mor-card-badge__score {
+		font-size: 13px;
+		padding: 5px 8px;
+	}
+
+	.mor-card-badge__count {
+		padding: 5px 8px;
+	}
+}

@@ -76,11 +76,6 @@ $actions = array_filter(
     if ( '' !== $extra ) {
         echo '<div class="manoush-view__extra">' . $extra . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
     }
-
-    // Order review: invitation once picked up, or the customer's own review (inc/order-reviews).
-    if ( class_exists( 'Manoush_OR_Account' ) ) {
-        echo Manoush_OR_Account::card( $order ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-    }
     ?>
 
     <div class="manoush-view__grid">
@@ -190,5 +185,13 @@ $actions = array_filter(
 
         </div>
     </div>
+
+    <?php
+    // Order review, right here on the page and below the order details: the form once picked up, or the customer's own
+    // review (inc/order-reviews).
+    if ( class_exists( 'Manoush_OR_Compact' ) ) {
+        echo Manoush_OR_Compact::inline( $order ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+    }
+    ?>
 
 </div>

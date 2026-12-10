@@ -20,6 +20,9 @@
 	var dialog = null;
 	var trigger = null;
 
+	// Lets the stylesheet show the Cancel button, which only works with JavaScript.
+	document.documentElement.classList.add( 'mor-js' );
+
 	function stars( rating ) {
 		var n = Math.max( 0, Math.min( 5, parseInt( rating, 10 ) || 0 ) );
 
@@ -160,6 +163,44 @@
 			return;
 		}
 
+		// Cancel: closes the pop-up; on a page it clears the form (stars and text) so nothing is half-sent.
+		var cancel = e.target.closest ? e.target.closest( '[data-mor-cancel]' ) : null;
+
+		if ( cancel ) {
+			if ( dialog && dialog.contains( cancel ) ) {
+				dialog.close();
+
+				return;
+			}
+
+			var cform = cancel.closest( 'form' );
+
+			if ( cform ) {
+				var chint = cform.querySelector( '[data-mor-hint]' );
+				var ccount = cform.querySelector( '[data-mor-count]' );
+				var cerr = cform.querySelector( '[data-mor-error]' );
+
+				cform.reset();
+				cform.querySelectorAll( '.mor-c__stars input' ).forEach( function ( input ) {
+					input.checked = false;
+				} );
+
+				if ( chint ) {
+					chint.textContent = ' ';
+				}
+
+				if ( ccount ) {
+					ccount.textContent = '0 / ' + ccount.getAttribute( 'data-max' );
+				}
+
+				if ( cerr ) {
+					cerr.hidden = true;
+				}
+			}
+
+			return;
+		}
+
 		var closer = e.target.closest ? e.target.closest( '[data-mor-close]' ) : null;
 
 		if ( closer && dialog && dialog.contains( closer ) ) {
@@ -197,7 +238,7 @@
 		var count = area.closest( 'form' ).querySelector( '[data-mor-count]' );
 
 		if ( count ) {
-			count.textContent = area.value.length ? area.value.length + ' / ' + count.getAttribute( 'data-max' ) : '';
+			count.textContent = area.value.length + ' / ' + count.getAttribute( 'data-max' );
 		}
 	} );
 

@@ -104,7 +104,7 @@ class Manoush_OR_Form {
 	}
 
 	/** Is the current request the page that shows the form? */
-	private static function is_form_page() {
+	public static function is_form_page() {
 		if ( ! is_singular( 'page' ) ) {
 			return false;
 		}
@@ -358,18 +358,8 @@ class Manoush_OR_Form {
 		$existing = Manoush_OR_Review::get_for_order( $order );
 
 		if ( $existing ) {
-			$just_now = isset( $_GET['done'] ); // phpcs:ignore WordPress.Security.NonceVerification
-			$text     = Manoush_OR_Review::STATUS_PENDING === $existing->post_status
-				? __( 'Your review will appear on our website once our team has approved it.', 'panpie' )
-				: __( 'We really appreciate you taking the time.', 'panpie' );
-
-			self::notice(
-				$just_now ? __( 'Thank you for your review!', 'panpie' ) : __( 'You have already reviewed this order', 'panpie' ),
-				$text,
-				'success'
-			);
-			self::order_card( $order );
-			self::existing_review( $existing );
+			// The customer's own review (right after sending it without JavaScript, or on a later visit).
+			echo '<section class="mor-inline">' . Manoush_OR_Compact::done_html( $order, $existing, isset( $_GET['done'] ) ) . '</section>'; // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.EscapeOutput.OutputNotEscaped
 			return;
 		}
 
@@ -383,18 +373,15 @@ class Manoush_OR_Form {
 			return;
 		}
 
-		?>
-		<div class="mor-card">
-			<?php self::badge(); ?>
-			<h2 class="mor-card__title"><?php esc_html_e( 'Rate Your Order', 'panpie' ); ?></h2>
-			<p class="mor-card__hello"><?php esc_html_e( 'Thank you for your order!', 'panpie' ); ?></p>
-			<p class="mor-card__sub"><?php esc_html_e( 'If you enjoyed your experience, please let us know by giving us a rating.', 'panpie' ); ?></p>
-			<?php
-			self::order_card( $order );
-			self::form( $order, $key );
-			?>
-		</div>
-		<?php
+		// The same compact form as the pop-up and the thank-you page. This page also takes the plain post of that form (without
+		// JavaScript), and shows its messages and what was typed.
+		$opts = array(
+			'rating'  => (int) ( self::$state['values']['rating'] ?? 0 ),
+			'comment' => (string) ( self::$state['values']['comment'] ?? '' ),
+			'errors'  => self::$state['errors'],
+		);
+
+		echo '<section class="mor-inline">' . Manoush_OR_Compact::form_html( $order, $key, $opts ) . '</section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 
 	/** The round check badge with rays, drawn inline so it takes the brand colour and needs no image. */
@@ -459,69 +446,6 @@ class Manoush_OR_Form {
 				</p>
 			<?php endif; ?>
 		</div>
-		<?php
-	}
-
-	private static function existing_review( $post ) {
-		$rating = (int) get_post_meta( $post->ID, '_rating', true );
-		?>
-		<div class="mor-yours">
-			<h3><?php esc_html_e( 'Your review', 'panpie' ); ?></h3>
-			<span class="mor-stars-static" aria-label="<?php echo esc_attr( sprintf( /* translators: %d: stars. */ __( '%d out of 5 stars', 'panpie' ), $rating ) ); ?>"><?php echo esc_html( Manoush_OR_Review::stars( $rating ) ); ?></span>
-			<?php if ( '' !== trim( (string) $post->post_content ) ) : ?>
-				<p><?php echo esc_html( $post->post_content ); ?></p>
-			<?php endif; ?>
-		</div>
-		<?php
-	}
-
-	private static function form( $order, $key ) {
-		$errors = self::$state['errors'];
-		$rating = (int) ( self::$state['values']['rating'] ?? 0 );
-		$text   = (string) ( self::$state['values']['comment'] ?? '' );
-		$issued = time();
-		$action = self::review_url( $order, '' !== $key );
-		?>
-		<form class="mor-form" method="post" action="<?php echo esc_url( $action ); ?>">
-			<?php if ( $errors ) : ?>
-				<div class="mor-error" role="alert">
-					<?php foreach ( $errors as $error ) : ?>
-						<p><?php echo esc_html( $error ); ?></p>
-					<?php endforeach; ?>
-				</div>
-			<?php endif; ?>
-
-			<fieldset class="mor-rating">
-				<legend class="mor-sr"><?php esc_html_e( 'How would you rate your order?', 'panpie' ); ?></legend>
-				<div class="mor-rating__stars">
-					<?php for ( $i = 5; $i >= 1; $i-- ) : ?>
-						<input type="radio" id="mor-star-<?php echo esc_attr( $i ); ?>" name="<?php echo esc_attr( self::FIELD_RATING ); ?>" value="<?php echo esc_attr( $i ); ?>" <?php checked( $rating, $i ); ?> required>
-						<label for="mor-star-<?php echo esc_attr( $i ); ?>" title="<?php echo esc_attr( sprintf( /* translators: %d: stars. */ _n( '%d star', '%d stars', $i, 'panpie' ), $i ) ); ?>">
-							<svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true" focusable="false"><path d="M12 2.8l2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z" stroke-width="1.7" stroke-linejoin="round"/></svg>
-							<span class="screen-reader-text"><?php echo esc_html( sprintf( /* translators: %d: stars. */ _n( '%d star', '%d stars', $i, 'panpie' ), $i ) ); ?></span>
-						</label>
-					<?php endfor; ?>
-				</div>
-			</fieldset>
-
-			<p class="mor-field">
-				<label for="mor-comment" class="mor-sr"><?php esc_html_e( 'Tell us about your order', 'panpie' ); ?></label>
-				<textarea id="mor-comment" name="<?php echo esc_attr( self::FIELD_COMMENT ); ?>" rows="5" maxlength="<?php echo esc_attr( Manoush_OR_Review::MAX_COMMENT ); ?>" placeholder="<?php esc_attr_e( 'Add a comment (optional): what did you enjoy? Anything we could do better?', 'panpie' ); ?>"><?php echo esc_textarea( $text ); ?></textarea>
-				<span class="mor-count" data-max="<?php echo esc_attr( Manoush_OR_Review::MAX_COMMENT ); ?>" aria-hidden="true"></span>
-			</p>
-
-			<div class="mor-trap" aria-hidden="true">
-				<label for="mor-website"><?php esc_html_e( 'Leave this field empty', 'panpie' ); ?></label>
-				<input type="text" id="mor-website" name="<?php echo esc_attr( self::FIELD_TRAP ); ?>" value="" tabindex="-1" autocomplete="off">
-			</div>
-
-			<input type="hidden" name="<?php echo esc_attr( self::FIELD_TS ); ?>" value="<?php echo esc_attr( $issued . '.' . self::sign( $issued, $order ) ); ?>">
-			<?php wp_nonce_field( 'manoush_or_submit_' . $order->get_id(), 'manoush_or_nonce' ); ?>
-
-			<p class="mor-note"><?php esc_html_e( 'Your review is checked by our team before it appears on the website. Only your first name and last initial are shown.', 'panpie' ); ?></p>
-
-			<button type="submit" name="manoush_or_submit" value="1" class="mor-btn mor-btn--primary"><?php esc_html_e( 'Submit Rating', 'panpie' ); ?></button>
-		</form>
 		<?php
 	}
 }

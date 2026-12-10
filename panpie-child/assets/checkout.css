@@ -247,6 +247,8 @@ body[class].woocommerce-order-pay .woocommerce-info {
 	font-size: 14px;
 	line-height: 1.5;
 }
+/* Inside the pay form (between the Order Summary and the payment section) the form's own gap spaces it. */
+body[class].woocommerce-order-pay form#order_review .woocommerce-info { margin: 0; }
 body[class].woocommerce-order-pay .woocommerce-info::before {
 	content: "";
 	position: absolute;

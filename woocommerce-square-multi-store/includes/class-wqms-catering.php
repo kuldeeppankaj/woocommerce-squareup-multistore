@@ -40,8 +40,11 @@ class WQMS_Catering {
 	/** Orders above this total need a 25% deposit; below it the admin chooses. */
 	const DEPOSIT_THRESHOLD = 300;
 
-	/** The smallest catering order that can be placed: the order total (incl. GST). Below it the form refuses the order. */
-	const MIN_ORDER_TOTAL = 300;
+	/**
+	 * The smallest catering order that can be placed: the order total (incl. GST). 0 means there is no minimum: any order can be
+	 * placed. (An order under the deposit threshold pays its whole total online; see WQMS_Catering_Prepay::upfront_amount().)
+	 */
+	const MIN_ORDER_TOTAL = 0;
 
 	/** Default deposit percentage above the threshold. */
 	const DEPOSIT_PERCENT = 25;
@@ -597,7 +600,7 @@ class WQMS_Catering {
 
 				<?php if ( self::min_order_total() > 0 ) : ?>
 					<?php /* Shown only while the basket is under the minimum: calm when empty, a warning with a progress bar once items are in. */ ?>
-					<div class="wqms-catering__min" data-minimum role="status" aria-live="polite" tabindex="-1">
+					<div class="wqms-catering__min" data-minimum role="status" aria-live="polite" tabindex="-1" hidden>
 						<svg class="wqms-catering__min-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5v5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.5" r="1.2" fill="currentColor"/></svg>
 						<div class="wqms-catering__min-body">
 							<p class="wqms-catering__min-text">
@@ -653,9 +656,16 @@ class WQMS_Catering {
 					</section>
 					</div>
 
-					<div class="wqms-catering__notice">
+					<div class="wqms-catering__notice" data-notice>
 						<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><line x1="12" y1="7" x2="12" y2="13"/><circle cx="12" cy="16.6" r="0.6" fill="currentColor"/></svg>
 						<p data-deposit></p>
+					</div>
+					<?php /* Prepay journey only (the script shows it): the customer agrees to the upfront payment, for orders from the threshold up. */ ?>
+					<div class="wqms-catering__consent" data-consent hidden>
+						<label>
+							<input type="checkbox" data-consent-input />
+							<span data-consent-text></span>
+						</label>
 					</div>
 					<p class="wqms-catering__error" role="alert" data-modal-error hidden></p>
 

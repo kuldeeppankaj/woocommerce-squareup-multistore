@@ -146,6 +146,10 @@ class Manoush_OR_Review {
 			'post_title'   => sprintf( __( 'Review for order #%s', 'panpie' ), $order->get_order_number() ),
 			'post_content' => $comment,
 			'post_author'  => 0,
+			// Keep the day the customer wrote it: without this a Pending post has no GMT date and approving it would
+			// stamp the approval day on the review (which now also shows on the product pages).
+			'post_date'     => current_time( 'mysql' ),
+			'post_date_gmt' => current_time( 'mysql', true ),
 		), true );
 
 		if ( is_wp_error( $post_id ) ) {

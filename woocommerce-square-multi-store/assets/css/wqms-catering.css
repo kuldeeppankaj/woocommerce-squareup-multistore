@@ -1259,3 +1259,64 @@ body.wqms-catering-open {
 	.wqms-catering .wqms-catering__min.is-flash { animation: none; }
 	.wqms-catering .wqms-catering__min-bar > span { transition: none; }
 }
+
+/* Consent to the upfront payment (prepay journey, orders from the threshold up). */
+.wqms-catering .wqms-catering__consent {
+	margin: 14px 0;
+	padding: 14px 20px;
+	border: 1px solid var(--wqms-line);
+	border-radius: 14px;
+	background: #fff;
+	color: var(--wqms-ink);
+	font-size: 15px;
+	line-height: 1.5;
+}
+
+.wqms-catering .wqms-catering__consent[hidden] {
+	display: none;
+}
+
+.wqms-catering .wqms-catering__consent label {
+	display: flex;
+	align-items: flex-start;
+	gap: 14px;
+	margin: 0;
+	cursor: pointer;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 1.6;
+	text-transform: none;
+	letter-spacing: 0;
+}
+
+.wqms-catering .wqms-catering__consent label > span {
+	flex: 1 1 auto;
+	min-width: 0;
+	font-weight: 400;
+}
+
+/* The amounts stand out a little; the rest of the wording is regular weight. */
+.wqms-catering .wqms-catering__consent label strong {
+	font-weight: 600;
+	color: var(--wqms-olive-dark);
+}
+
+.wqms-catering .wqms-catering__consent input[type="checkbox"] {
+	flex: 0 0 auto;
+	width: 20px;
+	height: 20px;
+	min-height: 0;
+	margin: 3px 0 0;
+	padding: 0;
+	accent-color: var(--wqms-olive-dark);
+	cursor: pointer;
+}
+
+.wqms-catering .wqms-catering__consent.is-missing {
+	border-color: #b32d2e;
+	background: #fdf1f1;
+}
+
+.wqms-catering .wqms-catering__notice[hidden] {
+	display: none;
+}

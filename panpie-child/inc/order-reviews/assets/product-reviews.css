@@ -1,0 +1,291 @@
+/* Product page: rating badge and the Customer Reviews block (order reviews copied to products). */
+
+:root {
+	--mor-olive: var(--md-olive, #62652b);
+	--mor-olive-dark: var(--md-olive-dark, #4b4e20);
+	--mor-line: var(--md-line, #e4dfd1);
+	--mor-ink: var(--md-ink, #1a1a1a);
+	--mor-soft: var(--md-cream, #f5f1e8);
+}
+
+/* Stars: a grey row with an olive row on top, cut at the rating (--mor-pct). */
+.mor-rs {
+	position: relative;
+	display: inline-block;
+	color: #d6d3c2;
+	font-size: 15px;
+	line-height: 1;
+	letter-spacing: 2px;
+	white-space: nowrap;
+	vertical-align: middle;
+}
+
+.mor-rs::after {
+	content: "\2605\2605\2605\2605\2605";
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: var(--mor-pct, 0%);
+	overflow: hidden;
+	color: var(--mor-olive);
+}
+
+.mor-rs--lg {
+	font-size: 26px;
+}
+
+/* Badge under the price. */
+body[class] .mor-badge {
+	display: flex;
+	width: fit-content;
+	max-width: 100%;
+	align-items: center;
+	gap: 10px;
+	margin: 0 0 14px;
+	color: var(--mor-ink);
+	font-size: 15px;
+	text-decoration: none;
+}
+
+body[class] .mor-badge:hover .mor-badge__text {
+	text-decoration: underline;
+}
+
+.mor-badge__score {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 4px 11px;
+	border-radius: 8px;
+	background: var(--mor-olive);
+	color: #fff;
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+/* The block. */
+.mor-pdp {
+	clear: both;
+	margin: 44px 0 36px;
+	padding: 28px 30px;
+	border: 1px solid var(--mor-line);
+	border-radius: 18px;
+	background: #fff;
+	color: var(--mor-ink);
+}
+
+.mor-pdp .screen-reader-text {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	border: 0;
+	white-space: nowrap;
+}
+
+.mor-pdp__head h2 {
+	margin: 0 0 4px;
+	font-size: 26px;
+	line-height: 1.2;
+}
+
+.mor-pdp__head p {
+	margin: 0 0 22px;
+	color: #6a6759;
+	font-size: 14px;
+}
+
+.mor-pdp__grid {
+	display: grid;
+	grid-template-columns: minmax(150px, 0.8fr) minmax(220px, 1.1fr) minmax(0, 2fr);
+	gap: 0;
+}
+
+.mor-pdp__score,
+.mor-pdp__bars {
+	padding: 4px 28px 4px 0;
+}
+
+.mor-pdp__bars {
+	margin: 0;
+	list-style: none;
+	border-left: 1px solid var(--mor-line);
+	padding-left: 28px;
+}
+
+.mor-pdp__reviews {
+	padding-left: 28px;
+	border-left: 1px solid var(--mor-line);
+}
+
+.mor-pdp__avg {
+	margin: 0 0 6px;
+	font-size: 15px;
+}
+
+.mor-pdp__avg strong {
+	font-size: 44px;
+	line-height: 1;
+	font-weight: 700;
+}
+
+.mor-pdp__based {
+	margin: 10px 0 0;
+	color: #6a6759;
+	font-size: 14px;
+}
+
+.mor-pdp__bars li {
+	display: grid;
+	grid-template-columns: 38px 1fr 44px;
+	align-items: center;
+	gap: 10px;
+	margin: 0 0 10px;
+	font-size: 14px;
+}
+
+.mor-pdp__bars li:last-child {
+	margin-bottom: 0;
+}
+
+.mor-pdp__star {
+	white-space: nowrap;
+}
+
+.mor-pdp__track {
+	display: block;
+	height: 9px;
+	overflow: hidden;
+	border-radius: 999px;
+	background: #eceadf;
+}
+
+.mor-pdp__track > span {
+	display: block;
+	height: 100%;
+	border-radius: 999px;
+	background: var(--mor-olive);
+}
+
+.mor-pdp__pct {
+	text-align: right;
+	color: #4a463c;
+}
+
+.mor-pdp__list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.mor-pdp__item {
+	display: flex;
+	gap: 14px;
+	padding: 0 0 18px;
+	margin: 0 0 18px;
+	border-bottom: 1px solid var(--mor-line);
+}
+
+.mor-pdp__item:last-child {
+	margin-bottom: 0;
+	padding-bottom: 0;
+	border-bottom: 0;
+}
+
+.mor-pdp__avatar {
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 42px;
+	height: 42px;
+	border-radius: 50%;
+	background: var(--md-olive-soft, #eef0dc);
+	color: var(--mor-olive-dark);
+	font-size: 14px;
+	font-weight: 700;
+}
+
+.mor-pdp__body {
+	min-width: 0;
+}
+
+.mor-pdp__who {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 10px;
+	margin: 0 0 4px;
+	font-size: 15px;
+}
+
+.mor-pdp__date {
+	color: #7a7666;
+	font-size: 13px;
+}
+
+.mor-pdp__text {
+	margin: 0;
+	font-size: 15px;
+	line-height: 1.6;
+	overflow-wrap: anywhere;
+}
+
+.mor-pdp__none {
+	margin: 0;
+	color: #6a6759;
+	font-size: 15px;
+}
+
+.mor-pdp__more {
+	margin: 20px 0 0;
+	text-align: center;
+}
+
+body[class] .mor-pdp__btn {
+	display: inline-block;
+	padding: 10px 22px;
+	border: 1.5px solid var(--mor-olive);
+	border-radius: 999px;
+	background: #fff;
+	color: var(--mor-olive-dark);
+	font-size: 14px;
+	font-weight: 600;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+body[class] .mor-pdp__btn:hover,
+body[class] .mor-pdp__btn:focus-visible {
+	background: var(--mor-olive);
+	color: #fff;
+}
+
+@media (max-width: 900px) {
+	.mor-pdp {
+		padding: 22px 18px;
+	}
+
+	.mor-pdp__grid {
+		grid-template-columns: 1fr;
+	}
+
+	.mor-pdp__score,
+	.mor-pdp__bars,
+	.mor-pdp__reviews {
+		padding: 0 0 22px;
+		margin: 0 0 22px;
+		border-left: 0;
+		border-bottom: 1px solid var(--mor-line);
+	}
+
+	.mor-pdp__reviews {
+		margin-bottom: 0;
+		padding-bottom: 0;
+		border-bottom: 0;
+	}
+}

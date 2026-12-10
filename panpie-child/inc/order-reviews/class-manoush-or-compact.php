@@ -31,8 +31,9 @@ class Manoush_OR_Compact {
 	public static function enqueue() {
 		$on_account = function_exists( 'is_account_page' ) && is_account_page();
 		$on_thanks  = function_exists( 'is_order_received_page' ) && is_order_received_page();
+		$on_form    = Manoush_OR_Form::is_form_page(); // The standalone /rate-order/ page.
 
-		if ( ! $on_account && ! $on_thanks ) {
+		if ( ! $on_account && ! $on_thanks && ! $on_form ) {
 			return;
 		}
 
@@ -61,44 +62,70 @@ class Manoush_OR_Compact {
 
 	/* ------------------------------------------------------------- Markup */
 
+	/** The star icon (same shape as the standalone page, so the two look alike). */
+	private static function star_svg() {
+		return '<svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true" focusable="false"><path d="M12 2.8l2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+	}
+
 	/**
-	 * Order and items in one short line: "Order #8197 · BBQ Meatlovers and 1 more item".
+	 * The picture beside the form: the photo of the first item in the order (with "+N more" when there are others), or a small
+	 * star drawing when no item has a photo. It is decoration only, so it has no alt text.
 	 *
 	 * @param WC_Order $order Order.
 	 * @return string HTML, escaped.
 	 */
-	private static function order_line( $order ) {
-		$names = array();
-		foreach ( $order->get_items() as $item ) {
-			$names[] = $item->get_name();
+	private static function media_html( $order ) {
+		$image = '';
+		$lines = 0;
+
+		foreach ( $order->get_items( 'line_item' ) as $item ) {
+			$lines++;
+
+			if ( '' !== $image || ! $item instanceof WC_Order_Item_Product ) {
+				continue;
+			}
+
+			$product = $item->get_product();
+
+			if ( ! $product ) {
+				continue;
+			}
+
+			$image_id = $product->get_image_id();
+
+			if ( ! $image_id && $product->get_parent_id() ) {
+				$parent   = wc_get_product( $product->get_parent_id() );
+				$image_id = $parent ? $parent->get_image_id() : 0;
+			}
+
+			if ( $image_id ) {
+				$url   = wp_get_attachment_image_url( $image_id, 'medium_large' );
+				$image = $url ? $url : (string) wp_get_attachment_image_url( $image_id, 'medium' );
+			}
 		}
 
-		$shown = array_slice( $names, 0, 2 );
-		$more  = count( $names ) - count( $shown );
-		$items = implode( ', ', $shown );
+		$more = max( 0, $lines - 1 );
 
-		if ( $more > 0 ) {
-			/* translators: %d: number of other items. */
-			$items .= sprintf( _n( ' and %d more item', ' and %d more items', $more, 'panpie' ), $more );
-		}
+		ob_start();
+		?>
+		<div class="mor-c__media<?php echo '' === $image ? ' mor-c__media--art' : ''; ?>" aria-hidden="true">
+			<?php if ( '' !== $image ) : ?>
+				<img src="<?php echo esc_url( $image ); ?>" alt="" loading="lazy" decoding="async">
+			<?php else : ?>
+				<svg viewBox="0 0 120 120" width="120" height="120" focusable="false"><circle cx="60" cy="60" r="46" fill="#e3e7c3"/><path d="M60 28l9.4 19.6 21.4 3.1-15.5 15.2 3.7 21.4L60 77l-19.1 10.3 3.7-21.4L29.1 50.7l21.4-3.1z" fill="#62652b"/><path d="M22 30l8 6M98 30l-8 6M14 62h10M106 62H96" stroke="#62652b" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+			<?php endif; ?>
+			<?php if ( $more > 0 ) : ?>
+				<span class="mor-c__more">
+					<?php
+					/* translators: %d: number of other items in the order. */
+					echo esc_html( sprintf( _n( '+%d more item', '+%d more items', $more, 'panpie' ), $more ) );
+					?>
+				</span>
+			<?php endif; ?>
+		</div>
+		<?php
 
-		/* translators: %s: order number. */
-		$line = esc_html( sprintf( __( 'Order #%s', 'panpie' ), $order->get_order_number() ) );
-
-		if ( function_exists( 'manoush_cat_tag' ) ) {
-			$line .= manoush_cat_tag( $order );
-		}
-
-		if ( '' !== $items ) {
-			$line .= ' <span class="mor-c__dot" aria-hidden="true">&middot;</span> ' . esc_html( $items );
-		}
-
-		return $line;
-	}
-
-	/** The star icon (same shape as the standalone page, so the two look alike). */
-	private static function star_svg() {
-		return '<svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true" focusable="false"><path d="M12 2.8l2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+		return ob_get_clean();
 	}
 
 	/**
@@ -106,56 +133,70 @@ class Manoush_OR_Compact {
 	 *
 	 * @param WC_Order $order Order to review (the caller has already checked access and that it can be reviewed).
 	 * @param string   $key   The order key when access came from a link; '' for a signed-in owner.
+	 * @param array    $opts  Optional: rating (star to pre-select), comment (text typed before), errors (messages to show, for a
+	 *                        page that was posted without JavaScript).
 	 * @return string HTML, escaped.
 	 */
-	public static function form_html( $order, $key = '' ) {
+	public static function form_html( $order, $key = '', $opts = array() ) {
+		$opts     = wp_parse_args( $opts, array( 'rating' => 0, 'comment' => '', 'errors' => array() ) );
+		$rating   = ( (int) $opts['rating'] >= 1 && (int) $opts['rating'] <= 5 ) ? (int) $opts['rating'] : 0; // Out of range selects nothing.
+		$errors   = array_filter( (array) $opts['errors'] );
 		$uid      = 'mor-c-' . (int) $order->get_id() . '-' . wp_rand( 100, 999 );
 		$fallback = Manoush_OR_Form::review_url( $order, '' !== $key );
+		$typed    = (string) $opts['comment'];
+		$typed_n  = function_exists( 'mb_strlen' ) ? mb_strlen( $typed ) : strlen( $typed );
 
 		ob_start();
 		?>
-		<div class="mor-c" data-mor-host>
+		<div class="mor-c mor-c--cols" data-mor-host>
 			<form class="mor-c__form" data-mor-form method="post" action="<?php echo esc_url( $fallback ); ?>" novalidate>
-				<h2 class="mor-c__title" tabindex="-1"><?php esc_html_e( 'How was your order?', 'panpie' ); ?></h2>
-				<p class="mor-c__order"><?php echo self::order_line( $order ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the method. ?></p>
+				<?php echo self::media_html( $order ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the method. ?>
 
-				<fieldset class="mor-c__rating">
-					<legend class="mor-c__sr"><?php esc_html_e( 'How would you rate your order?', 'panpie' ); ?></legend>
-					<div class="mor-c__stars">
-						<?php for ( $i = 5; $i >= 1; $i-- ) : ?>
-							<input type="radio" id="<?php echo esc_attr( $uid . '-' . $i ); ?>" name="<?php echo esc_attr( Manoush_OR_Form::FIELD_RATING ); ?>" value="<?php echo esc_attr( $i ); ?>" data-label="<?php echo esc_attr( Manoush_OR_Review::rating_label( $i ) ); ?>">
-							<label for="<?php echo esc_attr( $uid . '-' . $i ); ?>" title="<?php echo esc_attr( sprintf( /* translators: %d: stars. */ _n( '%d star', '%d stars', $i, 'panpie' ), $i ) ); ?>">
-								<?php echo self::star_svg(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed markup. ?>
-								<span class="mor-c__sr"><?php echo esc_html( sprintf( /* translators: %d: stars. */ _n( '%d star', '%d stars', $i, 'panpie' ), $i ) ); ?></span>
-							</label>
-						<?php endfor; ?>
+				<div class="mor-c__main">
+					<h2 class="mor-c__title" tabindex="-1"><?php esc_html_e( 'How was your experience?', 'panpie' ); ?></h2>
+
+					<fieldset class="mor-c__rating">
+						<legend class="mor-c__sr"><?php esc_html_e( 'How would you rate your order?', 'panpie' ); ?></legend>
+						<div class="mor-c__stars">
+							<?php for ( $i = 5; $i >= 1; $i-- ) : ?>
+								<input type="radio" id="<?php echo esc_attr( $uid . '-' . $i ); ?>" name="<?php echo esc_attr( Manoush_OR_Form::FIELD_RATING ); ?>" value="<?php echo esc_attr( $i ); ?>" <?php checked( $rating, $i ); ?> data-label="<?php echo esc_attr( Manoush_OR_Review::rating_label( $i ) ); ?>">
+								<label for="<?php echo esc_attr( $uid . '-' . $i ); ?>" title="<?php echo esc_attr( sprintf( /* translators: %d: stars. */ _n( '%d star', '%d stars', $i, 'panpie' ), $i ) ); ?>">
+									<?php echo self::star_svg(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed markup. ?>
+									<span class="mor-c__sr"><?php echo esc_html( sprintf( /* translators: %d: stars. */ _n( '%d star', '%d stars', $i, 'panpie' ), $i ) ); ?></span>
+								</label>
+							<?php endfor; ?>
+						</div>
+						<p class="mor-c__hint" data-mor-hint aria-live="polite"><?php echo $rating ? esc_html( Manoush_OR_Review::rating_label( $rating ) ) : '&nbsp;'; ?></p>
+					</fieldset>
+
+					<div class="mor-c__field">
+						<label for="<?php echo esc_attr( $uid . '-text' ); ?>" class="mor-c__sr"><?php esc_html_e( 'Tell us more (optional)', 'panpie' ); ?></label>
+						<textarea id="<?php echo esc_attr( $uid . '-text' ); ?>" name="<?php echo esc_attr( Manoush_OR_Form::FIELD_COMMENT ); ?>" rows="4" maxlength="<?php echo esc_attr( Manoush_OR_Review::MAX_COMMENT ); ?>" placeholder="<?php esc_attr_e( 'What did you enjoy? Share your experience…', 'panpie' ); ?>"><?php echo esc_textarea( $typed ); ?></textarea>
+						<span class="mor-c__count" data-mor-count data-max="<?php echo esc_attr( Manoush_OR_Review::MAX_COMMENT ); ?>" aria-hidden="true"><?php echo esc_html( $typed_n . ' / ' . Manoush_OR_Review::MAX_COMMENT ); ?></span>
 					</div>
-					<p class="mor-c__hint" data-mor-hint aria-live="polite">&nbsp;</p>
-				</fieldset>
 
-				<p class="mor-c__field">
-					<label for="<?php echo esc_attr( $uid . '-text' ); ?>" class="mor-c__sr"><?php esc_html_e( 'Tell us more (optional)', 'panpie' ); ?></label>
-					<textarea id="<?php echo esc_attr( $uid . '-text' ); ?>" name="<?php echo esc_attr( Manoush_OR_Form::FIELD_COMMENT ); ?>" rows="3" maxlength="<?php echo esc_attr( Manoush_OR_Review::MAX_COMMENT ); ?>" placeholder="<?php esc_attr_e( 'Tell us more (optional): what did you enjoy? Anything we could do better?', 'panpie' ); ?>"></textarea>
-					<span class="mor-c__count" data-mor-count data-max="<?php echo esc_attr( Manoush_OR_Review::MAX_COMMENT ); ?>" aria-hidden="true"></span>
-				</p>
+					<div class="mor-c__trap" aria-hidden="true">
+						<label for="<?php echo esc_attr( $uid . '-web' ); ?>"><?php esc_html_e( 'Leave this field empty', 'panpie' ); ?></label>
+						<input type="text" id="<?php echo esc_attr( $uid . '-web' ); ?>" name="<?php echo esc_attr( Manoush_OR_Form::FIELD_TRAP ); ?>" value="" tabindex="-1" autocomplete="off">
+					</div>
 
-				<div class="mor-c__trap" aria-hidden="true">
-					<label for="<?php echo esc_attr( $uid . '-web' ); ?>"><?php esc_html_e( 'Leave this field empty', 'panpie' ); ?></label>
-					<input type="text" id="<?php echo esc_attr( $uid . '-web' ); ?>" name="<?php echo esc_attr( Manoush_OR_Form::FIELD_TRAP ); ?>" value="" tabindex="-1" autocomplete="off">
+					<input type="hidden" name="manoush_order" value="<?php echo esc_attr( $order->get_id() ); ?>">
+					<?php if ( '' !== $key ) : ?>
+						<input type="hidden" name="manoush_key" value="<?php echo esc_attr( $key ); ?>">
+					<?php endif; ?>
+					<input type="hidden" name="<?php echo esc_attr( Manoush_OR_Form::FIELD_TS ); ?>" value="<?php echo esc_attr( Manoush_OR_Form::ts_value( $order ) ); ?>">
+					<input type="hidden" name="manoush_or_nonce" value="<?php echo esc_attr( wp_create_nonce( 'manoush_or_submit_' . $order->get_id() ) ); ?>">
+
+					<p class="mor-c__error" data-mor-error role="alert"<?php echo $errors ? '' : ' hidden'; ?>><?php echo esc_html( implode( ' ', $errors ) ); ?></p>
+
+					<div class="mor-c__actions">
+						<?php /* Shown only when JavaScript is on (it closes the pop-up or clears the form): without it the button would do nothing. */ ?>
+						<button type="button" class="mor-c__cancel" data-mor-cancel><?php esc_html_e( 'Cancel', 'panpie' ); ?></button>
+						<button type="submit" name="manoush_or_submit" value="1" class="mor-c__submit" data-mor-submit><?php esc_html_e( 'Submit Review', 'panpie' ); ?> &rarr;</button>
+					</div>
+
+					<p class="mor-c__note"><?php esc_html_e( 'Our team checks reviews before they appear. Approved reviews also show on the products in your order. Only your first name and last initial are shown.', 'panpie' ); ?></p>
 				</div>
-
-				<input type="hidden" name="manoush_order" value="<?php echo esc_attr( $order->get_id() ); ?>">
-				<?php if ( '' !== $key ) : ?>
-					<input type="hidden" name="manoush_key" value="<?php echo esc_attr( $key ); ?>">
-				<?php endif; ?>
-				<input type="hidden" name="<?php echo esc_attr( Manoush_OR_Form::FIELD_TS ); ?>" value="<?php echo esc_attr( Manoush_OR_Form::ts_value( $order ) ); ?>">
-				<input type="hidden" name="manoush_or_nonce" value="<?php echo esc_attr( wp_create_nonce( 'manoush_or_submit_' . $order->get_id() ) ); ?>">
-
-				<p class="mor-c__error" data-mor-error role="alert" hidden></p>
-
-				<button type="submit" name="manoush_or_submit" value="1" class="mor-c__submit" data-mor-submit><?php esc_html_e( 'Submit review', 'panpie' ); ?></button>
-
-				<p class="mor-c__note"><?php esc_html_e( 'Our team checks reviews before they appear on the website. Only your first name and last initial are shown.', 'panpie' ); ?></p>
 			</form>
 		</div>
 		<?php
@@ -179,25 +220,60 @@ class Manoush_OR_Compact {
 
 		ob_start();
 		?>
-		<div class="mor-c mor-c--done" data-mor-host data-rating="<?php echo esc_attr( $rating ); ?>" role="status">
-			<span class="mor-c__badge" aria-hidden="true">
-				<svg viewBox="0 0 24 24" width="30" height="30" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-			</span>
-			<h2 class="mor-c__title" tabindex="-1">
-				<?php echo $just_now ? esc_html__( 'Thank you for your review!', 'panpie' ) : esc_html__( 'You have already reviewed this order', 'panpie' ); ?>
-			</h2>
-			<p class="mor-c__stars-static" role="img" aria-label="<?php echo esc_attr( sprintf( /* translators: %d: stars. */ __( '%d out of 5 stars', 'panpie' ), $rating ) ); ?>"><?php echo esc_html( Manoush_OR_Review::stars( $rating ) ); ?></p>
-			<?php if ( '' !== $text ) : ?>
-				<p class="mor-c__quote"><?php echo esc_html( $text ); ?></p>
-			<?php endif; ?>
-			<?php if ( $pending ) : ?>
-				<p class="mor-c__note"><?php esc_html_e( 'It will appear on our website once our team has approved it.', 'panpie' ); ?></p>
-			<?php endif; ?>
-			<button type="button" class="mor-c__submit mor-c__done-btn" data-mor-close><?php esc_html_e( 'Done', 'panpie' ); ?></button>
+		<div class="mor-c mor-c--cols mor-c--done" data-mor-host data-rating="<?php echo esc_attr( $rating ); ?>" role="status">
+			<div class="mor-c__form">
+				<?php echo self::media_html( $order ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the method. ?>
+
+				<div class="mor-c__main">
+					<span class="mor-c__badge" aria-hidden="true">
+						<svg viewBox="0 0 24 24" width="26" height="26" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+					</span>
+					<h2 class="mor-c__title" tabindex="-1">
+						<?php echo $just_now ? esc_html__( 'Thank you for your review!', 'panpie' ) : esc_html__( 'You have already reviewed this order', 'panpie' ); ?>
+					</h2>
+					<p class="mor-c__stars-static" role="img" aria-label="<?php echo esc_attr( sprintf( /* translators: %d: stars. */ __( '%d out of 5 stars', 'panpie' ), $rating ) ); ?>"><?php echo esc_html( Manoush_OR_Review::stars( $rating ) ); ?></p>
+					<?php if ( '' !== $text ) : ?>
+						<p class="mor-c__quote"><?php echo esc_html( $text ); ?></p>
+					<?php endif; ?>
+					<?php if ( $pending ) : ?>
+						<p class="mor-c__note"><?php esc_html_e( 'It will appear on our website once our team has approved it.', 'panpie' ); ?></p>
+					<?php endif; ?>
+					<button type="button" class="mor-c__submit mor-c__done-btn" data-mor-close><?php esc_html_e( 'Done', 'panpie' ); ?></button>
+				</div>
+			</div>
 		</div>
 		<?php
 
 		return ob_get_clean();
+	}
+
+	/**
+	 * The review section for a page (Order Received, order page): the form while the order can be reviewed, the customer's own
+	 * review once it has one, nothing in any other status. It sits in the page itself, so nobody has to click a button or leave it.
+	 *
+	 * The caller is a page WooCommerce already showed to this person (the order key in the address, or the signed-in owner), so
+	 * the same key goes with the form; the server still checks it again on every request.
+	 *
+	 * @param WC_Order $order Order.
+	 * @return string HTML, escaped; empty when there is nothing to show.
+	 */
+	public static function inline( $order ) {
+		if ( ! $order instanceof WC_Order || ! $order->has_status( 'completed' ) ) {
+			return '';
+		}
+
+		$review = Manoush_OR_Review::get_for_order( $order );
+
+		if ( $review ) {
+			$body = self::done_html( $order, $review, true );
+		} else {
+			$is_owner = is_user_logged_in() && $order->get_customer_id() && (int) $order->get_customer_id() === get_current_user_id();
+			// A star chosen in the review email arrives as ?rating=N: it is only pre-selected, never saved until Submit.
+			$picked = isset( $_GET[ Manoush_OR_Link::RATING ] ) ? absint( $_GET[ Manoush_OR_Link::RATING ] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
+			$body   = self::form_html( $order, $is_owner ? '' : $order->get_order_key(), array( 'rating' => $picked ) );
+		}
+
+		return '<section class="mor-inline" id="review" aria-label="' . esc_attr__( 'Rate Your Order', 'panpie' ) . '">' . $body . '</section>';
 	}
 
 	/**

@@ -5738,3 +5738,855 @@
 2026-12-09 07:03:00 UTC [frontend] order=8784 PUSH_SENDING INFO Order 8784 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #8784", total=110.00 AUD, customer_linked=no.
 2026-12-09 07:03:00 UTC [frontend] order=8784 SYNC_ERROR_DETAIL ERROR Order 8784 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=fail. code=wqms_api_error http=400 message=Square rejected the request. square_errors=[INVALID_REQUEST_ERROR/BAD_REQUEST detail=The currency is not supported.]
 2026-12-09 07:03:00 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 8784 stopped (failed): INVALID_REQUEST_ERROR/BAD_REQUEST The currency is not supported.
+--- request FRONTEND / | pid 32456 | user 0 | plugin 1.6.0 | wp 7.2 | wc 11.2.1 | php 8.3.30 ---
+2026-12-10 07:09:01 UTC [frontend] order=8865 ON_PREPARING_IGNORED The Preparing hook ran but the order is not a catering order (no _wqms_catering = yes flag), so nothing was sent to Square.
+2026-12-10 07:09:01 UTC [frontend] order=8865 PUSH_SENDING INFO Order 8865 (store "test-store", environment "sandbox", status "processing"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#8865 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 07:09:01 UTC [frontend] ORDER_CREATED INFO Order 8865 sent to Square as SQ1. (square ref SQ1)
+2026-12-10 07:09:01 UTC [frontend] order=8866 PUSH_SENDING INFO Order 8866 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#8866 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 07:09:01 UTC [frontend] order=8866 SYNC_ERROR_DETAIL ERROR Order 8866 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=fail. code=wqms_api_error http=400 message=Square rejected the request. square_errors=[INVALID_REQUEST_ERROR/BAD_REQUEST detail=The order is not valid.]
+2026-12-10 07:09:01 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 8866 stopped (failed): INVALID_REQUEST_ERROR/BAD_REQUEST The order is not valid.
+2026-12-10 07:09:01 UTC [frontend] order=8867 PUSH_SENDING INFO Order 8867 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#8867 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 07:09:01 UTC [frontend] order=8867 SYNC_ERROR_DETAIL ERROR Order 8867 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=retry. code=wqms_api_error http=500 message=Square rejected the request. square_errors=[API_ERROR/INTERNAL_SERVER_ERROR detail=Try again later.]
+2026-12-10 07:09:01 UTC [frontend] SYNC_RETRY WARNING Square order sync (create) for order 8867 failed on attempt 1; retrying in 60s: API_ERROR/INTERNAL_SERVER_ERROR Try again later.
+2026-12-10 07:09:01 UTC [frontend] order=8868 PUSH_SENDING INFO Order 8868 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#8868 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 07:09:01 UTC [frontend] order=8868 SYNC_ERROR_DETAIL ERROR Order 8868 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=blocked. code=wqms_api_error http=401 message=Square rejected the request. square_errors=[AUTHENTICATION_ERROR/UNAUTHORIZED detail=The token is not valid.]
+2026-12-10 07:09:01 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 8868 stopped (blocked): AUTHENTICATION_ERROR/UNAUTHORIZED The token is not valid.
+2026-12-10 07:09:02 UTC [frontend] order=8869 PUSH_SENDING INFO Order 8869 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#8869 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 07:09:02 UTC [frontend] order=8869 SYNC_ERROR_DETAIL ERROR Order 8869 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=blocked. code=wqms_api_error http=403 message=Square rejected the request. square_errors=[AUTHORIZATION_ERROR/INSUFFICIENT_SCOPES detail=Missing ORDERS_WRITE.]
+2026-12-10 07:09:02 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 8869 stopped (blocked): AUTHORIZATION_ERROR/INSUFFICIENT_SCOPES Missing ORDERS_WRITE.
+2026-12-10 07:09:02 UTC [frontend] order=8870 CONTEXT_NO_STORE ERROR Order 8870 (store "removed-store", environment "sandbox", status "pending"): Blocked before calling Square: the store id on the order does not match any store.
+2026-12-10 07:09:02 UTC [frontend] order=8870 SYNC_ERROR_DETAIL ERROR Order 8870 (store "removed-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=fail. code=wqms_sync_no_store http=n/a message=The order's pickup store no longer exists. square_errors=[]
+2026-12-10 07:09:02 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 8870 stopped (failed): The order's pickup store no longer exists.
+2026-12-10 07:09:02 UTC [frontend] order=8871 ON_PREPARING_IGNORED The Preparing hook ran but the order is not a catering order (no _wqms_catering = yes flag), so nothing was sent to Square.
+2026-12-10 07:09:02 UTC [frontend] order=8871 PULL_NO_CHANGE Square shows the pickup as "RESERVED" and the order is "processing": it is already there or further on, so nothing changed.
+2026-12-10 07:09:02 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 8871 (version 2). (square ref SQP)
+2026-12-10 07:09:03 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 8871 (version 3). (square ref SQP)
+2026-12-10 07:09:03 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 8871 (version 4). (square ref SQP)
+2026-12-10 07:09:03 UTC [frontend] order=8871 PULL_NO_CHANGE Square shows the pickup as "RESERVED" and the order is "completed": it is already there or further on, so nothing changed.
+2026-12-10 07:09:03 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 8871 (version 5). (square ref SQP)
+2026-12-10 07:09:03 UTC [frontend] order=8871 PULL_STALE Square order version 5 is not newer than the one already applied (5): nothing to do.
+2026-12-10 07:09:03 UTC [frontend] order=8872 ON_PREPARING_IGNORED The Preparing hook ran but the order is not a catering order (no _wqms_catering = yes flag), so nothing was sent to Square.
+2026-12-10 07:09:03 UTC [frontend] order=8872 PULL_NO_CHANGE Square shows the pickup as "PROPOSED" and the order is "processing" (paid: yes): no status change made.
+2026-12-10 07:09:03 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 8872 (version 2). (square ref SQN)
+2026-12-10 07:09:04 UTC [frontend] order=8873 ON_PREPARING_IGNORED The Preparing hook ran but the order is not a catering order (no _wqms_catering = yes flag), so nothing was sent to Square.
+2026-12-10 07:09:04 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 8873 (version 2). (square ref SQC)
+2026-12-10 07:09:04 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 8873 (version 3). (square ref SQC)
+2026-12-10 07:09:04 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 8874 (version 2). (square ref SQW)
+2026-12-10 07:09:06 UTC [frontend] PAYMENT_ORDER_CREATED INFO Square order created for a catering payment of order 8889. (square ref SQ1)
+2026-12-10 07:09:07 UTC [frontend] PAYMENT_ORDER_SKIPPED WARNING Square order for the catering payment of order 8891 not created; paying without it: INVALID_REQUEST_ERROR/BAD_REQUEST Not valid.
+2026-12-10 07:09:07 UTC [frontend] PAYMENT_ORDER_SKIPPED WARNING Square order for the catering payment of order 8892 not created; paying without it: API_ERROR/INTERNAL_SERVER_ERROR Down.
+2026-12-10 07:09:07 UTC [frontend] order=8896 PUSH_JOB_STARTED INFO Order 8896 (store "test-store", environment "sandbox", status "pending"): Square push job started (attempt 1).
+2026-12-10 07:09:07 UTC [frontend] order=8896 PUSH_SENDING INFO Order 8896 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #8896 RCPT wHEa", total=110.00 AUD, customer_linked=no.
+2026-12-10 07:09:07 UTC [frontend] order=8896 PUSH_SCHEDULE_REFUSED WARNING Order 8896 (store "test-store", environment "sandbox", status "pending"): Square refused the scheduled pickup: code=wqms_api_error http=400 message=Square rejected the request. square_errors=[INVALID_REQUEST_ERROR/BAD_REQUEST detail=pickup_at must be later than the preparation time.] Sending the order again without the schedule.
+2026-12-10 07:09:07 UTC [frontend] ORDER_CREATED INFO Order 8896 sent to Square as SQ1. (square ref SQ1)
+2026-12-10 07:09:07 UTC [frontend] order=8896 MARK_PAID do_push: order created in Square; checking whether to mark it paid.
+2026-12-10 07:09:07 UTC [frontend] order=8896 MARK_PAID mark_paid: start. Order total 110.00, paid 55, remaining 55, already marked: no. Payments: deposit square 55 (completed).
+2026-12-10 07:09:07 UTC [frontend] order=8896 MARK_PAID mark_paid: stopped, there is still an amount remaining here, so the order is not paid in full.
+2026-12-10 07:09:08 UTC [frontend] order=8897 PUSH_JOB_STARTED INFO Order 8897 (store "test-store", environment "sandbox", status "pending"): Square push job started (attempt 1).
+2026-12-10 07:09:08 UTC [frontend] order=8897 PUSH_SENDING INFO Order 8897 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #8897", total=110.00 AUD, customer_linked=no.
+2026-12-10 07:09:08 UTC [frontend] order=8897 SYNC_ERROR_DETAIL ERROR Order 8897 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=fail. code=wqms_api_error http=400 message=Square rejected the request. square_errors=[INVALID_REQUEST_ERROR/BAD_REQUEST detail=The currency is not supported.]
+2026-12-10 07:09:08 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 8897 stopped (failed): INVALID_REQUEST_ERROR/BAD_REQUEST The currency is not supported.
+--- request FRONTEND / | pid 34348 | user 0 | plugin 1.6.0 | wp 7.2 | wc 11.2.1 | php 8.3.30 ---
+2026-12-10 07:52:44 UTC [frontend] order=8898 CONFIRM Confirming via "deposit": moving Pending Payment to Preparing.
+2026-12-10 07:52:45 UTC [frontend] order=8898 ON_PREPARING_ENTERED The Preparing hook ran for this catering order.
+2026-12-10 07:52:45 UTC [frontend] order=8898 CATERING_PREPARING INFO Order 8898 (store "test-store", environment "sandbox", status "processing"): Catering order reached Preparing (confirmed via "deposit"). Order sync on: yes. Store found: yes.
+2026-12-10 07:52:45 UTC [frontend] order=8898 PUSH_INLINE INFO Order 8898 (store "test-store", environment "sandbox", status "processing"): Sending to Square now, in the same request.
+2026-12-10 07:52:45 UTC [frontend] order=8898 PUSH_JOB_STARTED INFO Order 8898 (store "test-store", environment "sandbox", status "processing"): Square push job started (attempt 1).
+2026-12-10 07:52:45 UTC [frontend] order=8898 PUSH_SENDING INFO Order 8898 (store "test-store", environment "sandbox", status "processing"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #8898 RCPT RFULL", total=110.00 AUD, customer_linked=no.
+2026-12-10 07:52:45 UTC [frontend] ORDER_CREATED INFO Order 8898 sent to Square as SQ1. (square ref SQ1)
+2026-12-10 07:52:45 UTC [frontend] ORDER_TOTAL_DIFFERS WARNING Square ticket total differs for order ***00 vs 11000).
+2026-12-10 07:52:45 UTC [frontend] order=8898 MARK_PAID do_push: order created in Square; checking whether to mark it paid.
+2026-12-10 07:52:45 UTC [frontend] order=8898 MARK_PAID mark_paid: start. Order total 110.00, paid 110, remaining 0, already marked: no. Payments: deposit square 110 (completed).
+2026-12-10 07:52:45 UTC [frontend] order=8898 MARK_PAID mark_paid: every payment went through Square online; closing the order with a full discount.
+2026-12-10 07:52:45 UTC [frontend] order=8898 MARK_PAID mark_paid (all online): Square order read: ok; state=OPEN, version=1, total=10000, tenders=0.
+2026-12-10 07:52:45 UTC [frontend] order=8898 MARK_PAID mark_paid (all online): 100% discount applied, Square total is now 10000 (needs to be 0).
+2026-12-10 07:52:45 UTC [frontend] order=8898 MARK_PAID mark_paid (all online): FAILED, the full discount did not bring the Square order total to zero.
+2026-12-10 07:52:45 UTC [frontend] CATERING_MARK_PAID_FAILED WARNING Order 8898 could not be marked paid in Square: the full discount did not bring the Square order total to zero. (square ref SQ1)
+2026-12-10 07:52:45 UTC [frontend] order=8898 STATUS_CHANGED Status "pending" -> "processing" (caused by WQMS_Catering_Payment::confirm).
+2026-12-10 07:52:45 UTC [frontend] order=8898 SNAPSHOT_AT_PREPARING status=processing | catering=yes | store_id="test-store" store_found=yes | env_site=sandbox env_on_order="sandbox" | order_sync=yes | link=yes | customers=no | conn_status=connected conn_location=set conn_merchant=set conn_token_expires=2026-12-30 07:52 UTC | deposit_meta="110.00" approved_at="1796889164" via="deposit" | sync_state="synced" square_order_id="SQ1" sync_error="" | as_available=yes as_enqueue_async=yes | DISABLE_WP_CRON=no | on_preparing_hooked(pending)=yes on_preparing_hooked(on-hold)=yes
+2026-12-10 07:52:45 UTC [frontend] order=8898 MARK_PAID record_payment: square 110 recorded (status completed); sending the update to Square.
+2026-12-10 07:52:45 UTC [frontend] order=8898 MARK_PAID do_catering_update: start (attempt 1).
+2026-12-10 07:52:45 UTC [frontend] CATERING_UPDATED INFO Catering figures sent to Square for order 8898. (square ref SQ1)
+2026-12-10 07:52:45 UTC [frontend] order=8898 MARK_PAID do_catering_update: figures and note sent; checking whether to mark the order paid.
+2026-12-10 07:52:45 UTC [frontend] order=8898 MARK_PAID mark_paid: start. Order total 110.00, paid 110, remaining 0, already marked: no. Payments: deposit square 110 (completed).
+2026-12-10 07:52:45 UTC [frontend] order=8898 MARK_PAID mark_paid: every payment went through Square online; closing the order with a full discount.
+2026-12-10 07:52:45 UTC [frontend] order=8898 MARK_PAID mark_paid (all online): Square order read: ok; state=OPEN, version=5, total=10000, tenders=0.
+2026-12-10 07:52:45 UTC [frontend] order=8898 MARK_PAID mark_paid (all online): 100% discount applied, Square total is now 10000 (needs to be 0).
+2026-12-10 07:52:45 UTC [frontend] order=8898 MARK_PAID mark_paid (all online): FAILED, the full discount did not bring the Square order total to zero.
+2026-12-10 07:52:45 UTC [frontend] CATERING_MARK_PAID_FAILED WARNING Order 8898 could not be marked paid in Square: the full discount did not bring the Square order total to zero. (square ref SQ1)
+--- request FRONTEND / | pid 16056 | user 0 | plugin 1.6.0 | wp 7.2 | wc 11.2.1 | php 8.3.30 ---
+2026-12-10 07:52:59 UTC [frontend] order=8927 ON_PREPARING_IGNORED The Preparing hook ran but the order is not a catering order (no _wqms_catering = yes flag), so nothing was sent to Square.
+2026-12-10 07:52:59 UTC [frontend] order=8927 PUSH_SENDING INFO Order 8927 (store "test-store", environment "sandbox", status "processing"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#8927 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 07:52:59 UTC [frontend] ORDER_CREATED INFO Order 8927 sent to Square as SQ1. (square ref SQ1)
+2026-12-10 07:52:59 UTC [frontend] order=8928 PUSH_SENDING INFO Order 8928 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#8928 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 07:52:59 UTC [frontend] order=8928 SYNC_ERROR_DETAIL ERROR Order 8928 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=fail. code=wqms_api_error http=400 message=Square rejected the request. square_errors=[INVALID_REQUEST_ERROR/BAD_REQUEST detail=The order is not valid.]
+2026-12-10 07:52:59 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 8928 stopped (failed): INVALID_REQUEST_ERROR/BAD_REQUEST The order is not valid.
+2026-12-10 07:52:59 UTC [frontend] order=8929 PUSH_SENDING INFO Order 8929 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#8929 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 07:52:59 UTC [frontend] order=8929 SYNC_ERROR_DETAIL ERROR Order 8929 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=retry. code=wqms_api_error http=500 message=Square rejected the request. square_errors=[API_ERROR/INTERNAL_SERVER_ERROR detail=Try again later.]
+2026-12-10 07:52:59 UTC [frontend] SYNC_RETRY WARNING Square order sync (create) for order 8929 failed on attempt 1; retrying in 60s: API_ERROR/INTERNAL_SERVER_ERROR Try again later.
+2026-12-10 07:52:59 UTC [frontend] order=8930 PUSH_SENDING INFO Order 8930 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#8930 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 07:52:59 UTC [frontend] order=8930 SYNC_ERROR_DETAIL ERROR Order 8930 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=blocked. code=wqms_api_error http=401 message=Square rejected the request. square_errors=[AUTHENTICATION_ERROR/UNAUTHORIZED detail=The token is not valid.]
+2026-12-10 07:52:59 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 8930 stopped (blocked): AUTHENTICATION_ERROR/UNAUTHORIZED The token is not valid.
+2026-12-10 07:52:59 UTC [frontend] order=8931 PUSH_SENDING INFO Order 8931 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#8931 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 07:52:59 UTC [frontend] order=8931 SYNC_ERROR_DETAIL ERROR Order 8931 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=blocked. code=wqms_api_error http=403 message=Square rejected the request. square_errors=[AUTHORIZATION_ERROR/INSUFFICIENT_SCOPES detail=Missing ORDERS_WRITE.]
+2026-12-10 07:53:00 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 8931 stopped (blocked): AUTHORIZATION_ERROR/INSUFFICIENT_SCOPES Missing ORDERS_WRITE.
+2026-12-10 07:53:00 UTC [frontend] order=8932 CONTEXT_NO_STORE ERROR Order 8932 (store "removed-store", environment "sandbox", status "pending"): Blocked before calling Square: the store id on the order does not match any store.
+2026-12-10 07:53:00 UTC [frontend] order=8932 SYNC_ERROR_DETAIL ERROR Order 8932 (store "removed-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=fail. code=wqms_sync_no_store http=n/a message=The order's pickup store no longer exists. square_errors=[]
+2026-12-10 07:53:00 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 8932 stopped (failed): The order's pickup store no longer exists.
+2026-12-10 07:53:00 UTC [frontend] order=8933 ON_PREPARING_IGNORED The Preparing hook ran but the order is not a catering order (no _wqms_catering = yes flag), so nothing was sent to Square.
+2026-12-10 07:53:00 UTC [frontend] order=8933 PULL_NO_CHANGE Square shows the pickup as "RESERVED" and the order is "processing": it is already there or further on, so nothing changed.
+2026-12-10 07:53:00 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 8933 (version 2). (square ref SQP)
+2026-12-10 07:53:00 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 8933 (version 3). (square ref SQP)
+2026-12-10 07:53:00 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 8933 (version 4). (square ref SQP)
+2026-12-10 07:53:00 UTC [frontend] order=8933 PULL_NO_CHANGE Square shows the pickup as "RESERVED" and the order is "completed": it is already there or further on, so nothing changed.
+2026-12-10 07:53:00 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 8933 (version 5). (square ref SQP)
+2026-12-10 07:53:00 UTC [frontend] order=8933 PULL_STALE Square order version 5 is not newer than the one already applied (5): nothing to do.
+2026-12-10 07:53:01 UTC [frontend] order=8934 ON_PREPARING_IGNORED The Preparing hook ran but the order is not a catering order (no _wqms_catering = yes flag), so nothing was sent to Square.
+2026-12-10 07:53:01 UTC [frontend] order=8934 PULL_NO_CHANGE Square shows the pickup as "PROPOSED" and the order is "processing" (paid: yes): no status change made.
+2026-12-10 07:53:01 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 8934 (version 2). (square ref SQN)
+2026-12-10 07:53:01 UTC [frontend] order=8935 ON_PREPARING_IGNORED The Preparing hook ran but the order is not a catering order (no _wqms_catering = yes flag), so nothing was sent to Square.
+2026-12-10 07:53:01 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 8935 (version 2). (square ref SQC)
+2026-12-10 07:53:02 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 8935 (version 3). (square ref SQC)
+2026-12-10 07:53:02 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 8936 (version 2). (square ref SQW)
+2026-12-10 07:53:04 UTC [frontend] PAYMENT_ORDER_CREATED INFO Square order created for a catering payment of order 8951. (square ref SQ1)
+2026-12-10 07:53:04 UTC [frontend] PAYMENT_ORDER_SKIPPED WARNING Square order for the catering payment of order 8953 not created; paying without it: INVALID_REQUEST_ERROR/BAD_REQUEST Not valid.
+2026-12-10 07:53:04 UTC [frontend] PAYMENT_ORDER_SKIPPED WARNING Square order for the catering payment of order 8954 not created; paying without it: API_ERROR/INTERNAL_SERVER_ERROR Down.
+2026-12-10 07:53:05 UTC [frontend] order=8958 PUSH_JOB_STARTED INFO Order 8958 (store "test-store", environment "sandbox", status "pending"): Square push job started (attempt 1).
+2026-12-10 07:53:05 UTC [frontend] order=8958 PUSH_SENDING INFO Order 8958 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #8958 RCPT wHEa", total=110.00 AUD, customer_linked=no.
+2026-12-10 07:53:05 UTC [frontend] order=8958 PUSH_SCHEDULE_REFUSED WARNING Order 8958 (store "test-store", environment "sandbox", status "pending"): Square refused the scheduled pickup: code=wqms_api_error http=400 message=Square rejected the request. square_errors=[INVALID_REQUEST_ERROR/BAD_REQUEST detail=pickup_at must be later than the preparation time.] Sending the order again without the schedule.
+2026-12-10 07:53:05 UTC [frontend] ORDER_CREATED INFO Order 8958 sent to Square as SQ1. (square ref SQ1)
+2026-12-10 07:53:05 UTC [frontend] order=8958 MARK_PAID do_push: order created in Square; checking whether to mark it paid.
+2026-12-10 07:53:05 UTC [frontend] order=8958 MARK_PAID mark_paid: start. Order total 110.00, paid 55, remaining 55, already marked: no. Payments: deposit square 55 (completed).
+2026-12-10 07:53:05 UTC [frontend] order=8958 MARK_PAID mark_paid: stopped, there is still an amount remaining here, so the order is not paid in full.
+2026-12-10 07:53:05 UTC [frontend] order=8959 PUSH_JOB_STARTED INFO Order 8959 (store "test-store", environment "sandbox", status "pending"): Square push job started (attempt 1).
+2026-12-10 07:53:05 UTC [frontend] order=8959 PUSH_SENDING INFO Order 8959 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #8959", total=110.00 AUD, customer_linked=no.
+2026-12-10 07:53:05 UTC [frontend] order=8959 SYNC_ERROR_DETAIL ERROR Order 8959 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=fail. code=wqms_api_error http=400 message=Square rejected the request. square_errors=[INVALID_REQUEST_ERROR/BAD_REQUEST detail=The currency is not supported.]
+2026-12-10 07:53:05 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 8959 stopped (failed): INVALID_REQUEST_ERROR/BAD_REQUEST The currency is not supported.
+2026-12-10 07:53:05 UTC [frontend] order=8960 CONFIRM Confirming via "deposit": moving Pending Payment to Preparing.
+2026-12-10 07:53:05 UTC [frontend] order=8960 ON_PREPARING_ENTERED The Preparing hook ran for this catering order.
+2026-12-10 07:53:05 UTC [frontend] order=8960 CATERING_PREPARING INFO Order 8960 (store "test-store", environment "sandbox", status "processing"): Catering order reached Preparing (confirmed via "deposit"). Order sync on: yes. Store found: yes.
+2026-12-10 07:53:05 UTC [frontend] order=8960 PUSH_INLINE INFO Order 8960 (store "test-store", environment "sandbox", status "processing"): Sending to Square now, in the same request.
+2026-12-10 07:53:05 UTC [frontend] order=8960 PUSH_JOB_STARTED INFO Order 8960 (store "test-store", environment "sandbox", status "processing"): Square push job started (attempt 1).
+2026-12-10 07:53:05 UTC [frontend] order=8960 PUSH_SENDING INFO Order 8960 (store "test-store", environment "sandbox", status "processing"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #8960 RCPT RFULL", total=110.00 AUD, customer_linked=no.
+2026-12-10 07:53:05 UTC [frontend] ORDER_CREATED INFO Order 8960 sent to Square as SQ1. (square ref SQ1)
+2026-12-10 07:53:05 UTC [frontend] ORDER_TOTAL_DIFFERS WARNING Square ticket total differs for order ***00 vs 11000).
+2026-12-10 07:53:05 UTC [frontend] order=8960 MARK_PAID do_push: order created in Square; checking whether to mark it paid.
+2026-12-10 07:53:05 UTC [frontend] order=8960 MARK_PAID mark_paid: start. Order total 110.00, paid 110, remaining 0, already marked: no. Payments: deposit square 110 (completed).
+2026-12-10 07:53:05 UTC [frontend] order=8960 MARK_PAID mark_paid: every payment went through Square online; closing the order with a full discount.
+2026-12-10 07:53:05 UTC [frontend] order=8960 MARK_PAID mark_paid (all online): Square order read: ok; state=OPEN, version=1, total=10000, tenders=0.
+2026-12-10 07:53:05 UTC [frontend] order=8960 MARK_PAID mark_paid (all online): 100% discount applied, Square total is now 10000 (needs to be 0).
+2026-12-10 07:53:05 UTC [frontend] order=8960 MARK_PAID mark_paid (all online): FAILED, the full discount did not bring the Square order total to zero.
+2026-12-10 07:53:05 UTC [frontend] CATERING_MARK_PAID_FAILED WARNING Order 8960 could not be marked paid in Square: the full discount did not bring the Square order total to zero. (square ref SQ1)
+2026-12-10 07:53:06 UTC [frontend] order=8960 STATUS_CHANGED Status "pending" -> "processing" (caused by WQMS_Catering_Payment::confirm).
+2026-12-10 07:53:06 UTC [frontend] order=8960 SNAPSHOT_AT_PREPARING status=processing | catering=yes | store_id="test-store" store_found=yes | env_site=sandbox env_on_order="sandbox" | order_sync=yes | link=yes | customers=no | conn_status=connected conn_location=set conn_merchant=set conn_token_expires=2026-12-30 07:53 UTC | deposit_meta="110.00" approved_at="1796889185" via="deposit" | sync_state="synced" square_order_id="SQ1" sync_error="" | as_available=yes as_enqueue_async=yes | DISABLE_WP_CRON=no | on_preparing_hooked(pending)=yes on_preparing_hooked(on-hold)=yes
+2026-12-10 07:53:06 UTC [frontend] order=8960 MARK_PAID record_payment: square 110 recorded (status completed); sending the update to Square.
+2026-12-10 07:53:06 UTC [frontend] order=8960 MARK_PAID do_catering_update: start (attempt 1).
+2026-12-10 07:53:06 UTC [frontend] CATERING_UPDATED INFO Catering figures sent to Square for order 8960. (square ref SQ1)
+2026-12-10 07:53:06 UTC [frontend] order=8960 MARK_PAID do_catering_update: figures and note sent; checking whether to mark the order paid.
+2026-12-10 07:53:06 UTC [frontend] order=8960 MARK_PAID mark_paid: start. Order total 110.00, paid 110, remaining 0, already marked: no. Payments: deposit square 110 (completed).
+2026-12-10 07:53:06 UTC [frontend] order=8960 MARK_PAID mark_paid: every payment went through Square online; closing the order with a full discount.
+2026-12-10 07:53:06 UTC [frontend] order=8960 MARK_PAID mark_paid (all online): Square order read: ok; state=OPEN, version=5, total=10000, tenders=0.
+2026-12-10 07:53:06 UTC [frontend] order=8960 MARK_PAID mark_paid (all online): 100% discount applied, Square total is now 10000 (needs to be 0).
+2026-12-10 07:53:06 UTC [frontend] order=8960 MARK_PAID mark_paid (all online): FAILED, the full discount did not bring the Square order total to zero.
+2026-12-10 07:53:06 UTC [frontend] CATERING_MARK_PAID_FAILED WARNING Order 8960 could not be marked paid in Square: the full discount did not bring the Square order total to zero. (square ref SQ1)
+--- request FRONTEND / | pid 11232 | user 0 | plugin 1.6.0 | wp 7.2 | wc 11.2.1 | php 8.3.30 ---
+2026-12-10 09:28:41 UTC [frontend] order=9000 ON_PREPARING_IGNORED The Preparing hook ran but the order is not a catering order (no _wqms_catering = yes flag), so nothing was sent to Square.
+2026-12-10 09:28:41 UTC [frontend] order=9000 PUSH_SENDING INFO Order 9000 (store "test-store", environment "sandbox", status "processing"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#9000 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 09:28:41 UTC [frontend] ORDER_CREATED INFO Order 9000 sent to Square as SQ1. (square ref SQ1)
+2026-12-10 09:28:42 UTC [frontend] order=9001 PUSH_SENDING INFO Order 9001 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#9001 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 09:28:42 UTC [frontend] order=9001 SYNC_ERROR_DETAIL ERROR Order 9001 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=fail. code=wqms_api_error http=400 message=Square rejected the request. square_errors=[INVALID_REQUEST_ERROR/BAD_REQUEST detail=The order is not valid.]
+2026-12-10 09:28:42 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 9001 stopped (failed): INVALID_REQUEST_ERROR/BAD_REQUEST The order is not valid.
+2026-12-10 09:28:42 UTC [frontend] order=9002 PUSH_SENDING INFO Order 9002 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#9002 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 09:28:42 UTC [frontend] order=9002 SYNC_ERROR_DETAIL ERROR Order 9002 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=retry. code=wqms_api_error http=500 message=Square rejected the request. square_errors=[API_ERROR/INTERNAL_SERVER_ERROR detail=Try again later.]
+2026-12-10 09:28:42 UTC [frontend] SYNC_RETRY WARNING Square order sync (create) for order 9002 failed on attempt 1; retrying in 60s: API_ERROR/INTERNAL_SERVER_ERROR Try again later.
+2026-12-10 09:28:42 UTC [frontend] order=9003 PUSH_SENDING INFO Order 9003 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#9003 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 09:28:42 UTC [frontend] order=9003 SYNC_ERROR_DETAIL ERROR Order 9003 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=blocked. code=wqms_api_error http=401 message=Square rejected the request. square_errors=[AUTHENTICATION_ERROR/UNAUTHORIZED detail=The token is not valid.]
+2026-12-10 09:28:42 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 9003 stopped (blocked): AUTHENTICATION_ERROR/UNAUTHORIZED The token is not valid.
+2026-12-10 09:28:42 UTC [frontend] order=9004 PUSH_SENDING INFO Order 9004 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#9004 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 09:28:42 UTC [frontend] order=9004 SYNC_ERROR_DETAIL ERROR Order 9004 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=blocked. code=wqms_api_error http=403 message=Square rejected the request. square_errors=[AUTHORIZATION_ERROR/INSUFFICIENT_SCOPES detail=Missing ORDERS_WRITE.]
+2026-12-10 09:28:42 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 9004 stopped (blocked): AUTHORIZATION_ERROR/INSUFFICIENT_SCOPES Missing ORDERS_WRITE.
+2026-12-10 09:28:43 UTC [frontend] order=9005 CONTEXT_NO_STORE ERROR Order 9005 (store "removed-store", environment "sandbox", status "pending"): Blocked before calling Square: the store id on the order does not match any store.
+2026-12-10 09:28:43 UTC [frontend] order=9005 SYNC_ERROR_DETAIL ERROR Order 9005 (store "removed-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=fail. code=wqms_sync_no_store http=n/a message=The order's pickup store no longer exists. square_errors=[]
+2026-12-10 09:28:43 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 9005 stopped (failed): The order's pickup store no longer exists.
+2026-12-10 09:28:43 UTC [frontend] order=9006 ON_PREPARING_IGNORED The Preparing hook ran but the order is not a catering order (no _wqms_catering = yes flag), so nothing was sent to Square.
+2026-12-10 09:28:43 UTC [frontend] order=9006 PULL_NO_CHANGE Square shows the pickup as "RESERVED" and the order is "processing": it is already there or further on, so nothing changed.
+2026-12-10 09:28:43 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9006 (version 2). (square ref SQP)
+2026-12-10 09:28:43 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9006 (version 3). (square ref SQP)
+2026-12-10 09:28:43 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9006 (version 4). (square ref SQP)
+2026-12-10 09:28:44 UTC [frontend] order=9006 PULL_NO_CHANGE Square shows the pickup as "RESERVED" and the order is "completed": it is already there or further on, so nothing changed.
+2026-12-10 09:28:44 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9006 (version 5). (square ref SQP)
+2026-12-10 09:28:44 UTC [frontend] order=9006 PULL_STALE Square order version 5 is not newer than the one already applied (5): nothing to do.
+2026-12-10 09:28:44 UTC [frontend] order=9007 ON_PREPARING_IGNORED The Preparing hook ran but the order is not a catering order (no _wqms_catering = yes flag), so nothing was sent to Square.
+2026-12-10 09:28:44 UTC [frontend] order=9007 PULL_NO_CHANGE Square shows the pickup as "PROPOSED" and the order is "processing" (paid: yes): no status change made.
+2026-12-10 09:28:44 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9007 (version 2). (square ref SQN)
+2026-12-10 09:28:45 UTC [frontend] order=9008 ON_PREPARING_IGNORED The Preparing hook ran but the order is not a catering order (no _wqms_catering = yes flag), so nothing was sent to Square.
+2026-12-10 09:28:45 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9008 (version 2). (square ref SQC)
+2026-12-10 09:28:45 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9008 (version 3). (square ref SQC)
+2026-12-10 09:28:46 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9009 (version 2). (square ref SQW)
+2026-12-10 09:28:48 UTC [frontend] PAYMENT_ORDER_CREATED INFO Square order created for a catering payment of order 9024. (square ref SQ1)
+2026-12-10 09:28:48 UTC [frontend] PAYMENT_ORDER_SKIPPED WARNING Square order for the catering payment of order 9026 not created; paying without it: INVALID_REQUEST_ERROR/BAD_REQUEST Not valid.
+2026-12-10 09:28:48 UTC [frontend] PAYMENT_ORDER_SKIPPED WARNING Square order for the catering payment of order 9027 not created; paying without it: API_ERROR/INTERNAL_SERVER_ERROR Down.
+2026-12-10 09:28:49 UTC [frontend] order=9031 PUSH_JOB_STARTED INFO Order 9031 (store "test-store", environment "sandbox", status "pending"): Square push job started (attempt 1).
+2026-12-10 09:28:49 UTC [frontend] order=9031 PUSH_SENDING INFO Order 9031 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #9031 RCPT wHEa", total=110.00 AUD, customer_linked=no.
+2026-12-10 09:28:49 UTC [frontend] order=9031 PUSH_SCHEDULE_REFUSED WARNING Order 9031 (store "test-store", environment "sandbox", status "pending"): Square refused the scheduled pickup: code=wqms_api_error http=400 message=Square rejected the request. square_errors=[INVALID_REQUEST_ERROR/BAD_REQUEST detail=pickup_at must be later than the preparation time.] Sending the order again without the schedule.
+2026-12-10 09:28:49 UTC [frontend] ORDER_CREATED INFO Order 9031 sent to Square as SQ1. (square ref SQ1)
+2026-12-10 09:28:49 UTC [frontend] order=9031 MARK_PAID do_push: order created in Square; checking whether to mark it paid.
+2026-12-10 09:28:49 UTC [frontend] order=9031 MARK_PAID mark_paid: start. Order total 110.00, paid 55, remaining 55, already marked: no. Payments: deposit square 55 (completed).
+2026-12-10 09:28:49 UTC [frontend] order=9031 MARK_PAID mark_paid: stopped, there is still an amount remaining here, so the order is not paid in full.
+2026-12-10 09:28:49 UTC [frontend] order=9032 PUSH_JOB_STARTED INFO Order 9032 (store "test-store", environment "sandbox", status "pending"): Square push job started (attempt 1).
+2026-12-10 09:28:49 UTC [frontend] order=9032 PUSH_SENDING INFO Order 9032 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #9032", total=110.00 AUD, customer_linked=no.
+2026-12-10 09:28:49 UTC [frontend] order=9032 SYNC_ERROR_DETAIL ERROR Order 9032 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=fail. code=wqms_api_error http=400 message=Square rejected the request. square_errors=[INVALID_REQUEST_ERROR/BAD_REQUEST detail=The currency is not supported.]
+2026-12-10 09:28:49 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 9032 stopped (failed): INVALID_REQUEST_ERROR/BAD_REQUEST The currency is not supported.
+2026-12-10 09:28:49 UTC [frontend] order=9033 CONFIRM Confirming via "deposit": moving Pending Payment to Preparing.
+2026-12-10 09:28:49 UTC [frontend] order=9033 ON_PREPARING_ENTERED The Preparing hook ran for this catering order.
+2026-12-10 09:28:49 UTC [frontend] order=9033 CATERING_PREPARING INFO Order 9033 (store "test-store", environment "sandbox", status "processing"): Catering order reached Preparing (confirmed via "deposit"). Order sync on: yes. Store found: yes.
+2026-12-10 09:28:50 UTC [frontend] order=9033 PUSH_INLINE INFO Order 9033 (store "test-store", environment "sandbox", status "processing"): Sending to Square now, in the same request.
+2026-12-10 09:28:50 UTC [frontend] order=9033 PUSH_JOB_STARTED INFO Order 9033 (store "test-store", environment "sandbox", status "processing"): Square push job started (attempt 1).
+2026-12-10 09:28:50 UTC [frontend] order=9033 PUSH_SENDING INFO Order 9033 (store "test-store", environment "sandbox", status "processing"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #9033 RCPT RFULL", total=110.00 AUD, customer_linked=no.
+2026-12-10 09:28:50 UTC [frontend] ORDER_CREATED INFO Order 9033 sent to Square as SQ1. (square ref SQ1)
+2026-12-10 09:28:50 UTC [frontend] ORDER_TOTAL_DIFFERS WARNING Square ticket total differs for order ***00 vs 11000).
+2026-12-10 09:28:50 UTC [frontend] order=9033 MARK_PAID do_push: order created in Square; checking whether to mark it paid.
+2026-12-10 09:28:50 UTC [frontend] order=9033 MARK_PAID mark_paid: start. Order total 110.00, paid 110, remaining 0, already marked: no. Payments: deposit square 110 (completed).
+2026-12-10 09:28:50 UTC [frontend] order=9033 MARK_PAID mark_paid: every payment went through Square online; closing the order with a full discount.
+2026-12-10 09:28:50 UTC [frontend] order=9033 MARK_PAID mark_paid (all online): Square order read: ok; state=OPEN, version=1, total=10000, tenders=0.
+2026-12-10 09:28:50 UTC [frontend] order=9033 MARK_PAID mark_paid (all online): 100% discount applied, Square total is now 10000 (needs to be 0).
+2026-12-10 09:28:50 UTC [frontend] order=9033 MARK_PAID mark_paid (all online): FAILED, the full discount did not bring the Square order total to zero.
+2026-12-10 09:28:50 UTC [frontend] CATERING_MARK_PAID_FAILED WARNING Order 9033 could not be marked paid in Square: the full discount did not bring the Square order total to zero. (square ref SQ1)
+2026-12-10 09:28:50 UTC [frontend] order=9033 STATUS_CHANGED Status "pending" -> "processing" (caused by WQMS_Catering_Payment::confirm).
+2026-12-10 09:28:50 UTC [frontend] order=9033 SNAPSHOT_AT_PREPARING status=processing | catering=yes | store_id="test-store" store_found=yes | env_site=sandbox env_on_order="sandbox" | order_sync=yes | link=yes | customers=no | conn_status=connected conn_location=set conn_merchant=set conn_token_expires=2026-12-30 09:28 UTC | deposit_meta="110.00" approved_at="1796894929" via="deposit" | sync_state="synced" square_order_id="SQ1" sync_error="" | as_available=yes as_enqueue_async=yes | DISABLE_WP_CRON=no | on_preparing_hooked(pending)=yes on_preparing_hooked(on-hold)=yes
+2026-12-10 09:28:50 UTC [frontend] order=9033 MARK_PAID record_payment: square 110 recorded (status completed); sending the update to Square.
+2026-12-10 09:28:50 UTC [frontend] order=9033 MARK_PAID do_catering_update: start (attempt 1).
+2026-12-10 09:28:50 UTC [frontend] CATERING_UPDATED INFO Catering figures sent to Square for order 9033. (square ref SQ1)
+2026-12-10 09:28:50 UTC [frontend] order=9033 MARK_PAID do_catering_update: figures and note sent; checking whether to mark the order paid.
+2026-12-10 09:28:50 UTC [frontend] order=9033 MARK_PAID mark_paid: start. Order total 110.00, paid 110, remaining 0, already marked: no. Payments: deposit square 110 (completed).
+2026-12-10 09:28:50 UTC [frontend] order=9033 MARK_PAID mark_paid: every payment went through Square online; closing the order with a full discount.
+2026-12-10 09:28:50 UTC [frontend] order=9033 MARK_PAID mark_paid (all online): Square order read: ok; state=OPEN, version=5, total=10000, tenders=0.
+2026-12-10 09:28:50 UTC [frontend] order=9033 MARK_PAID mark_paid (all online): 100% discount applied, Square total is now 10000 (needs to be 0).
+2026-12-10 09:28:50 UTC [frontend] order=9033 MARK_PAID mark_paid (all online): FAILED, the full discount did not bring the Square order total to zero.
+2026-12-10 09:28:50 UTC [frontend] CATERING_MARK_PAID_FAILED WARNING Order 9033 could not be marked paid in Square: the full discount did not bring the Square order total to zero. (square ref SQ1)
+--- request FRONTEND / | pid 9660 | user 0 | plugin 1.6.0 | wp 7.2 | wc 11.2.1 | php 8.3.30 ---
+2026-12-10 09:37:10 UTC [frontend] order=9062 ON_PREPARING_IGNORED The Preparing hook ran but the order is not a catering order (no _wqms_catering = yes flag), so nothing was sent to Square.
+2026-12-10 09:37:10 UTC [frontend] order=9062 PUSH_SENDING INFO Order 9062 (store "test-store", environment "sandbox", status "processing"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#9062 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 09:37:10 UTC [frontend] ORDER_CREATED INFO Order 9062 sent to Square as SQ1. (square ref SQ1)
+2026-12-10 09:37:11 UTC [frontend] order=9063 PUSH_SENDING INFO Order 9063 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#9063 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 09:37:11 UTC [frontend] order=9063 SYNC_ERROR_DETAIL ERROR Order 9063 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=fail. code=wqms_api_error http=400 message=Square rejected the request. square_errors=[INVALID_REQUEST_ERROR/BAD_REQUEST detail=The order is not valid.]
+2026-12-10 09:37:11 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 9063 stopped (failed): INVALID_REQUEST_ERROR/BAD_REQUEST The order is not valid.
+2026-12-10 09:37:11 UTC [frontend] order=9064 PUSH_SENDING INFO Order 9064 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#9064 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 09:37:11 UTC [frontend] order=9064 SYNC_ERROR_DETAIL ERROR Order 9064 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=retry. code=wqms_api_error http=500 message=Square rejected the request. square_errors=[API_ERROR/INTERNAL_SERVER_ERROR detail=Try again later.]
+2026-12-10 09:37:11 UTC [frontend] SYNC_RETRY WARNING Square order sync (create) for order 9064 failed on attempt 1; retrying in 60s: API_ERROR/INTERNAL_SERVER_ERROR Try again later.
+2026-12-10 09:37:11 UTC [frontend] order=9065 PUSH_SENDING INFO Order 9065 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#9065 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 09:37:11 UTC [frontend] order=9065 SYNC_ERROR_DETAIL ERROR Order 9065 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=blocked. code=wqms_api_error http=401 message=Square rejected the request. square_errors=[AUTHENTICATION_ERROR/UNAUTHORIZED detail=The token is not valid.]
+2026-12-10 09:37:11 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 9065 stopped (blocked): AUTHENTICATION_ERROR/UNAUTHORIZED The token is not valid.
+2026-12-10 09:37:11 UTC [frontend] order=9066 PUSH_SENDING INFO Order 9066 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#9066 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 09:37:11 UTC [frontend] order=9066 SYNC_ERROR_DETAIL ERROR Order 9066 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=blocked. code=wqms_api_error http=403 message=Square rejected the request. square_errors=[AUTHORIZATION_ERROR/INSUFFICIENT_SCOPES detail=Missing ORDERS_WRITE.]
+2026-12-10 09:37:11 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 9066 stopped (blocked): AUTHORIZATION_ERROR/INSUFFICIENT_SCOPES Missing ORDERS_WRITE.
+2026-12-10 09:37:12 UTC [frontend] order=9067 CONTEXT_NO_STORE ERROR Order 9067 (store "removed-store", environment "sandbox", status "pending"): Blocked before calling Square: the store id on the order does not match any store.
+2026-12-10 09:37:12 UTC [frontend] order=9067 SYNC_ERROR_DETAIL ERROR Order 9067 (store "removed-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=fail. code=wqms_sync_no_store http=n/a message=The order's pickup store no longer exists. square_errors=[]
+2026-12-10 09:37:12 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 9067 stopped (failed): The order's pickup store no longer exists.
+2026-12-10 09:37:12 UTC [frontend] order=9068 ON_PREPARING_IGNORED The Preparing hook ran but the order is not a catering order (no _wqms_catering = yes flag), so nothing was sent to Square.
+2026-12-10 09:37:12 UTC [frontend] order=9068 PULL_NO_CHANGE Square shows the pickup as "RESERVED" and the order is "processing": it is already there or further on, so nothing changed.
+2026-12-10 09:37:12 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9068 (version 2). (square ref SQP)
+2026-12-10 09:37:12 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9068 (version 3). (square ref SQP)
+2026-12-10 09:37:12 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9068 (version 4). (square ref SQP)
+2026-12-10 09:37:12 UTC [frontend] order=9068 PULL_NO_CHANGE Square shows the pickup as "RESERVED" and the order is "completed": it is already there or further on, so nothing changed.
+2026-12-10 09:37:13 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9068 (version 5). (square ref SQP)
+2026-12-10 09:37:13 UTC [frontend] order=9068 PULL_STALE Square order version 5 is not newer than the one already applied (5): nothing to do.
+2026-12-10 09:37:13 UTC [frontend] order=9069 ON_PREPARING_IGNORED The Preparing hook ran but the order is not a catering order (no _wqms_catering = yes flag), so nothing was sent to Square.
+2026-12-10 09:37:13 UTC [frontend] order=9069 PULL_NO_CHANGE Square shows the pickup as "PROPOSED" and the order is "processing" (paid: yes): no status change made.
+2026-12-10 09:37:13 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9069 (version 2). (square ref SQN)
+2026-12-10 09:37:14 UTC [frontend] order=9070 ON_PREPARING_IGNORED The Preparing hook ran but the order is not a catering order (no _wqms_catering = yes flag), so nothing was sent to Square.
+2026-12-10 09:37:14 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9070 (version 2). (square ref SQC)
+2026-12-10 09:37:14 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9070 (version 3). (square ref SQC)
+2026-12-10 09:37:15 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9071 (version 2). (square ref SQW)
+2026-12-10 09:37:17 UTC [frontend] PAYMENT_ORDER_CREATED INFO Square order created for a catering payment of order 9086. (square ref SQ1)
+2026-12-10 09:37:17 UTC [frontend] PAYMENT_ORDER_SKIPPED WARNING Square order for the catering payment of order 9088 not created; paying without it: INVALID_REQUEST_ERROR/BAD_REQUEST Not valid.
+2026-12-10 09:37:17 UTC [frontend] PAYMENT_ORDER_SKIPPED WARNING Square order for the catering payment of order 9089 not created; paying without it: API_ERROR/INTERNAL_SERVER_ERROR Down.
+2026-12-10 09:37:18 UTC [frontend] order=9093 PUSH_JOB_STARTED INFO Order 9093 (store "test-store", environment "sandbox", status "pending"): Square push job started (attempt 1).
+2026-12-10 09:37:18 UTC [frontend] order=9093 PUSH_SENDING INFO Order 9093 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #9093 RCPT wHEa", total=110.00 AUD, customer_linked=no.
+2026-12-10 09:37:18 UTC [frontend] order=9093 PUSH_SCHEDULE_REFUSED WARNING Order 9093 (store "test-store", environment "sandbox", status "pending"): Square refused the scheduled pickup: code=wqms_api_error http=400 message=Square rejected the request. square_errors=[INVALID_REQUEST_ERROR/BAD_REQUEST detail=pickup_at must be later than the preparation time.] Sending the order again without the schedule.
+2026-12-10 09:37:18 UTC [frontend] ORDER_CREATED INFO Order 9093 sent to Square as SQ1. (square ref SQ1)
+2026-12-10 09:37:18 UTC [frontend] order=9093 MARK_PAID do_push: order created in Square; checking whether to mark it paid.
+2026-12-10 09:37:18 UTC [frontend] order=9093 MARK_PAID mark_paid: start. Order total 110.00, paid 55, remaining 55, already marked: no. Payments: deposit square 55 (completed).
+2026-12-10 09:37:18 UTC [frontend] order=9093 MARK_PAID mark_paid: stopped, there is still an amount remaining here, so the order is not paid in full.
+2026-12-10 09:37:18 UTC [frontend] order=9094 PUSH_JOB_STARTED INFO Order 9094 (store "test-store", environment "sandbox", status "pending"): Square push job started (attempt 1).
+2026-12-10 09:37:18 UTC [frontend] order=9094 PUSH_SENDING INFO Order 9094 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #9094", total=110.00 AUD, customer_linked=no.
+2026-12-10 09:37:19 UTC [frontend] order=9094 SYNC_ERROR_DETAIL ERROR Order 9094 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=fail. code=wqms_api_error http=400 message=Square rejected the request. square_errors=[INVALID_REQUEST_ERROR/BAD_REQUEST detail=The currency is not supported.]
+2026-12-10 09:37:19 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 9094 stopped (failed): INVALID_REQUEST_ERROR/BAD_REQUEST The currency is not supported.
+2026-12-10 09:37:19 UTC [frontend] order=9095 CONFIRM Confirming via "deposit": moving Pending Payment to Preparing.
+2026-12-10 09:37:19 UTC [frontend] order=9095 ON_PREPARING_ENTERED The Preparing hook ran for this catering order.
+2026-12-10 09:37:19 UTC [frontend] order=9095 CATERING_PREPARING INFO Order 9095 (store "test-store", environment "sandbox", status "processing"): Catering order reached Preparing (confirmed via "deposit"). Order sync on: yes. Store found: yes.
+2026-12-10 09:37:19 UTC [frontend] order=9095 PUSH_INLINE INFO Order 9095 (store "test-store", environment "sandbox", status "processing"): Sending to Square now, in the same request.
+2026-12-10 09:37:19 UTC [frontend] order=9095 PUSH_JOB_STARTED INFO Order 9095 (store "test-store", environment "sandbox", status "processing"): Square push job started (attempt 1).
+2026-12-10 09:37:19 UTC [frontend] order=9095 PUSH_SENDING INFO Order 9095 (store "test-store", environment "sandbox", status "processing"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #9095 RCPT RFULL", total=110.00 AUD, customer_linked=no.
+2026-12-10 09:37:19 UTC [frontend] ORDER_CREATED INFO Order 9095 sent to Square as SQ1. (square ref SQ1)
+2026-12-10 09:37:19 UTC [frontend] ORDER_TOTAL_DIFFERS WARNING Square ticket total differs for order ***00 vs 11000).
+2026-12-10 09:37:19 UTC [frontend] order=9095 MARK_PAID do_push: order created in Square; checking whether to mark it paid.
+2026-12-10 09:37:19 UTC [frontend] order=9095 MARK_PAID mark_paid: start. Order total 110.00, paid 110, remaining 0, already marked: no. Payments: deposit square 110 (completed).
+2026-12-10 09:37:19 UTC [frontend] order=9095 MARK_PAID mark_paid: every payment went through Square online; closing the order with a full discount.
+2026-12-10 09:37:19 UTC [frontend] order=9095 MARK_PAID mark_paid (all online): Square order read: ok; state=OPEN, version=1, total=10000, tenders=0.
+2026-12-10 09:37:19 UTC [frontend] order=9095 MARK_PAID mark_paid (all online): 100% discount applied, Square total is now 10000 (needs to be 0).
+2026-12-10 09:37:19 UTC [frontend] order=9095 MARK_PAID mark_paid (all online): FAILED, the full discount did not bring the Square order total to zero.
+2026-12-10 09:37:19 UTC [frontend] CATERING_MARK_PAID_FAILED WARNING Order 9095 could not be marked paid in Square: the full discount did not bring the Square order total to zero. (square ref SQ1)
+2026-12-10 09:37:20 UTC [frontend] order=9095 STATUS_CHANGED Status "pending" -> "processing" (caused by WQMS_Catering_Payment::confirm).
+2026-12-10 09:37:20 UTC [frontend] order=9095 SNAPSHOT_AT_PREPARING status=processing | catering=yes | store_id="test-store" store_found=yes | env_site=sandbox env_on_order="sandbox" | order_sync=yes | link=yes | customers=no | conn_status=connected conn_location=set conn_merchant=set conn_token_expires=2026-12-30 09:37 UTC | deposit_meta="110.00" approved_at="1796895439" via="deposit" | sync_state="synced" square_order_id="SQ1" sync_error="" | as_available=yes as_enqueue_async=yes | DISABLE_WP_CRON=no | on_preparing_hooked(pending)=yes on_preparing_hooked(on-hold)=yes
+2026-12-10 09:37:20 UTC [frontend] order=9095 MARK_PAID record_payment: square 110 recorded (status completed); sending the update to Square.
+2026-12-10 09:37:20 UTC [frontend] order=9095 MARK_PAID do_catering_update: start (attempt 1).
+2026-12-10 09:37:20 UTC [frontend] CATERING_UPDATED INFO Catering figures sent to Square for order 9095. (square ref SQ1)
+2026-12-10 09:37:20 UTC [frontend] order=9095 MARK_PAID do_catering_update: figures and note sent; checking whether to mark the order paid.
+2026-12-10 09:37:20 UTC [frontend] order=9095 MARK_PAID mark_paid: start. Order total 110.00, paid 110, remaining 0, already marked: no. Payments: deposit square 110 (completed).
+2026-12-10 09:37:20 UTC [frontend] order=9095 MARK_PAID mark_paid: every payment went through Square online; closing the order with a full discount.
+2026-12-10 09:37:20 UTC [frontend] order=9095 MARK_PAID mark_paid (all online): Square order read: ok; state=OPEN, version=5, total=10000, tenders=0.
+2026-12-10 09:37:20 UTC [frontend] order=9095 MARK_PAID mark_paid (all online): 100% discount applied, Square total is now 10000 (needs to be 0).
+2026-12-10 09:37:20 UTC [frontend] order=9095 MARK_PAID mark_paid (all online): FAILED, the full discount did not bring the Square order total to zero.
+2026-12-10 09:37:20 UTC [frontend] CATERING_MARK_PAID_FAILED WARNING Order 9095 could not be marked paid in Square: the full discount did not bring the Square order total to zero. (square ref SQ1)
+2026-12-10 09:37:21 UTC [frontend] order=9098 CONFIRM Confirming via "deposit": moving Pending Payment to Preparing.
+2026-12-10 09:37:21 UTC [frontend] order=9098 ON_PREPARING_ENTERED The Preparing hook ran for this catering order.
+2026-12-10 09:37:21 UTC [frontend] order=9098 CATERING_PREPARING INFO Order 9098 (store "test-store", environment "sandbox", status "processing"): Catering order reached Preparing (confirmed via "deposit"). Order sync on: yes. Store found: yes.
+2026-12-10 09:37:21 UTC [frontend] order=9098 PUSH_INLINE INFO Order 9098 (store "test-store", environment "sandbox", status "processing"): Sending to Square now, in the same request.
+2026-12-10 09:37:21 UTC [frontend] order=9098 PUSH_JOB_STARTED INFO Order 9098 (store "test-store", environment "sandbox", status "processing"): Square push job started (attempt 1).
+2026-12-10 09:37:21 UTC [frontend] order=9098 PUSH_SENDING INFO Order 9098 (store "test-store", environment "sandbox", status "processing"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #9098", total=110.00 AUD, customer_linked=no.
+2026-12-10 09:37:21 UTC [frontend] ORDER_CREATED INFO Order 9098 sent to Square as SQ2. (square ref SQ2)
+2026-12-10 09:37:21 UTC [frontend] ORDER_TOTAL_DIFFERS WARNING Square ticket total differs for order ***00 vs 11000).
+2026-12-10 09:37:21 UTC [frontend] order=9098 MARK_PAID do_push: order created in Square; checking whether to mark it paid.
+2026-12-10 09:37:21 UTC [frontend] order=9098 MARK_PAID mark_paid: start. Order total 110.00, paid 27.5, remaining 82.5, already marked: no. Payments: deposit square 27.5 (completed).
+2026-12-10 09:37:21 UTC [frontend] order=9098 MARK_PAID mark_paid: stopped, there is still an amount remaining here, so the order is not paid in full.
+2026-12-10 09:37:21 UTC [frontend] order=9098 STATUS_CHANGED Status "pending" -> "processing" (caused by WQMS_Catering_Payment::confirm).
+2026-12-10 09:37:21 UTC [frontend] order=9098 SNAPSHOT_AT_PREPARING status=processing | catering=yes | store_id="test-store" store_found=yes | env_site=sandbox env_on_order="sandbox" | order_sync=yes | link=yes | customers=no | conn_status=connected conn_location=set conn_merchant=set conn_token_expires=2026-12-30 09:37 UTC | deposit_meta="27.50" approved_at="1796895440" via="deposit" | sync_state="synced" square_order_id="SQ2" sync_error="" | as_available=yes as_enqueue_async=yes | DISABLE_WP_CRON=no | on_preparing_hooked(pending)=yes on_preparing_hooked(on-hold)=yes
+2026-12-10 09:37:21 UTC [frontend] order=9098 MARK_PAID record_payment: square 27.5 recorded (status completed); sending the update to Square.
+2026-12-10 09:37:21 UTC [frontend] order=9098 MARK_PAID do_catering_update: start (attempt 1).
+2026-12-10 09:37:21 UTC [frontend] CATERING_UPDATED INFO Catering figures sent to Square for order 9098. (square ref SQ2)
+2026-12-10 09:37:21 UTC [frontend] order=9098 MARK_PAID do_catering_update: figures and note sent; checking whether to mark the order paid.
+2026-12-10 09:37:21 UTC [frontend] order=9098 MARK_PAID mark_paid: start. Order total 110.00, paid 27.5, remaining 82.5, already marked: no. Payments: deposit square 27.5 (completed).
+2026-12-10 09:37:21 UTC [frontend] order=9098 MARK_PAID mark_paid: stopped, there is still an amount remaining here, so the order is not paid in full.
+--- request FRONTEND / | pid 38224 | user 0 | plugin 1.6.0 | wp 7.2 | wc 11.2.1 | php 8.3.30 ---
+2026-12-10 09:38:55 UTC [frontend] order=9100 CONFIRM Confirming via "deposit": moving Pending Payment to Preparing.
+2026-12-10 09:38:55 UTC [frontend] order=9100 ON_PREPARING_ENTERED The Preparing hook ran for this catering order.
+2026-12-10 09:38:55 UTC [frontend] order=9100 CATERING_PREPARING INFO Order 9100 (store "test-store", environment "sandbox", status "processing"): Catering order reached Preparing (confirmed via "deposit"). Order sync on: yes. Store found: yes.
+2026-12-10 09:38:55 UTC [frontend] order=9100 PUSH_INLINE INFO Order 9100 (store "test-store", environment "sandbox", status "processing"): Sending to Square now, in the same request.
+2026-12-10 09:38:55 UTC [frontend] order=9100 PUSH_JOB_STARTED INFO Order 9100 (store "test-store", environment "sandbox", status "processing"): Square push job started (attempt 1).
+2026-12-10 09:38:55 UTC [frontend] order=9100 PUSH_SENDING INFO Order 9100 (store "test-store", environment "sandbox", status "processing"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #9100", total=110.00 AUD, customer_linked=no.
+2026-12-10 09:38:55 UTC [frontend] ORDER_CREATED INFO Order 9100 sent to Square as SQ1. (square ref SQ1)
+2026-12-10 09:38:55 UTC [frontend] ORDER_TOTAL_DIFFERS WARNING Square ticket total differs for order ***00 vs 11000).
+2026-12-10 09:38:55 UTC [frontend] order=9100 MARK_PAID do_push: order created in Square; checking whether to mark it paid.
+2026-12-10 09:38:55 UTC [frontend] order=9100 MARK_PAID mark_paid: start. Order total 110.00, paid 27.5, remaining 82.5, already marked: no. Payments: deposit square 27.5 (completed).
+2026-12-10 09:38:55 UTC [frontend] order=9100 MARK_PAID mark_paid: stopped, there is still an amount remaining here, so the order is not paid in full.
+2026-12-10 09:38:56 UTC [frontend] order=9100 STATUS_CHANGED Status "pending" -> "processing" (caused by WQMS_Catering_Payment::confirm).
+2026-12-10 09:38:56 UTC [frontend] order=9100 SNAPSHOT_AT_PREPARING status=processing | catering=yes | store_id="test-store" store_found=yes | env_site=sandbox env_on_order="sandbox" | order_sync=yes | link=yes | customers=no | conn_status=connected conn_location=set conn_merchant=set conn_token_expires=2026-12-30 09:38 UTC | deposit_meta="27.50" approved_at="1796895535" via="deposit" | sync_state="synced" square_order_id="SQ1" sync_error="" | as_available=yes as_enqueue_async=yes | DISABLE_WP_CRON=no | on_preparing_hooked(pending)=yes on_preparing_hooked(on-hold)=yes
+2026-12-10 09:38:56 UTC [frontend] order=9100 MARK_PAID record_payment: square 27.5 recorded (status completed); sending the update to Square.
+2026-12-10 09:38:56 UTC [frontend] order=9100 MARK_PAID do_catering_update: start (attempt 1).
+2026-12-10 09:38:56 UTC [frontend] CATERING_UPDATED INFO Catering figures sent to Square for order 9100. (square ref SQ1)
+2026-12-10 09:38:56 UTC [frontend] order=9100 MARK_PAID do_catering_update: figures and note sent; checking whether to mark the order paid.
+2026-12-10 09:38:56 UTC [frontend] order=9100 MARK_PAID mark_paid: start. Order total 110.00, paid 27.5, remaining 82.5, already marked: no. Payments: deposit square 27.5 (completed).
+2026-12-10 09:38:56 UTC [frontend] order=9100 MARK_PAID mark_paid: stopped, there is still an amount remaining here, so the order is not paid in full.
+--- request FRONTEND / | pid 21316 | user 0 | plugin 1.6.0 | wp 7.2 | wc 11.2.1 | php 8.3.30 ---
+2026-12-10 09:40:11 UTC [frontend] order=9128 ON_PREPARING_IGNORED The Preparing hook ran but the order is not a catering order (no _wqms_catering = yes flag), so nothing was sent to Square.
+2026-12-10 09:40:11 UTC [frontend] order=9128 PUSH_SENDING INFO Order 9128 (store "test-store", environment "sandbox", status "processing"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#9128 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 09:40:11 UTC [frontend] ORDER_CREATED INFO Order 9128 sent to Square as SQ1. (square ref SQ1)
+2026-12-10 09:40:11 UTC [frontend] order=9129 PUSH_SENDING INFO Order 9129 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#9129 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 09:40:11 UTC [frontend] order=9129 SYNC_ERROR_DETAIL ERROR Order 9129 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=fail. code=wqms_api_error http=400 message=Square rejected the request. square_errors=[INVALID_REQUEST_ERROR/BAD_REQUEST detail=The order is not valid.]
+2026-12-10 09:40:11 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 9129 stopped (failed): INVALID_REQUEST_ERROR/BAD_REQUEST The order is not valid.
+2026-12-10 09:40:11 UTC [frontend] order=9130 PUSH_SENDING INFO Order 9130 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#9130 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 09:40:11 UTC [frontend] order=9130 SYNC_ERROR_DETAIL ERROR Order 9130 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=retry. code=wqms_api_error http=500 message=Square rejected the request. square_errors=[API_ERROR/INTERNAL_SERVER_ERROR detail=Try again later.]
+2026-12-10 09:40:11 UTC [frontend] SYNC_RETRY WARNING Square order sync (create) for order 9130 failed on attempt 1; retrying in 60s: API_ERROR/INTERNAL_SERVER_ERROR Try again later.
+2026-12-10 09:40:11 UTC [frontend] order=9131 PUSH_SENDING INFO Order 9131 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#9131 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 09:40:11 UTC [frontend] order=9131 SYNC_ERROR_DETAIL ERROR Order 9131 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=blocked. code=wqms_api_error http=401 message=Square rejected the request. square_errors=[AUTHENTICATION_ERROR/UNAUTHORIZED detail=The token is not valid.]
+2026-12-10 09:40:11 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 9131 stopped (blocked): AUTHENTICATION_ERROR/UNAUTHORIZED The token is not valid.
+2026-12-10 09:40:12 UTC [frontend] order=9132 PUSH_SENDING INFO Order 9132 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#9132 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 09:40:12 UTC [frontend] order=9132 SYNC_ERROR_DETAIL ERROR Order 9132 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=blocked. code=wqms_api_error http=403 message=Square rejected the request. square_errors=[AUTHORIZATION_ERROR/INSUFFICIENT_SCOPES detail=Missing ORDERS_WRITE.]
+2026-12-10 09:40:12 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 9132 stopped (blocked): AUTHORIZATION_ERROR/INSUFFICIENT_SCOPES Missing ORDERS_WRITE.
+2026-12-10 09:40:12 UTC [frontend] order=9133 CONTEXT_NO_STORE ERROR Order 9133 (store "removed-store", environment "sandbox", status "pending"): Blocked before calling Square: the store id on the order does not match any store.
+2026-12-10 09:40:12 UTC [frontend] order=9133 SYNC_ERROR_DETAIL ERROR Order 9133 (store "removed-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=fail. code=wqms_sync_no_store http=n/a message=The order's pickup store no longer exists. square_errors=[]
+2026-12-10 09:40:12 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 9133 stopped (failed): The order's pickup store no longer exists.
+2026-12-10 09:40:12 UTC [frontend] order=9134 ON_PREPARING_IGNORED The Preparing hook ran but the order is not a catering order (no _wqms_catering = yes flag), so nothing was sent to Square.
+2026-12-10 09:40:12 UTC [frontend] order=9134 PULL_NO_CHANGE Square shows the pickup as "RESERVED" and the order is "processing": it is already there or further on, so nothing changed.
+2026-12-10 09:40:12 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9134 (version 2). (square ref SQP)
+2026-12-10 09:40:13 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9134 (version 3). (square ref SQP)
+2026-12-10 09:40:13 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9134 (version 4). (square ref SQP)
+2026-12-10 09:40:13 UTC [frontend] order=9134 PULL_NO_CHANGE Square shows the pickup as "RESERVED" and the order is "completed": it is already there or further on, so nothing changed.
+2026-12-10 09:40:13 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9134 (version 5). (square ref SQP)
+2026-12-10 09:40:13 UTC [frontend] order=9134 PULL_STALE Square order version 5 is not newer than the one already applied (5): nothing to do.
+2026-12-10 09:40:13 UTC [frontend] order=9135 ON_PREPARING_IGNORED The Preparing hook ran but the order is not a catering order (no _wqms_catering = yes flag), so nothing was sent to Square.
+2026-12-10 09:40:14 UTC [frontend] order=9135 PULL_NO_CHANGE Square shows the pickup as "PROPOSED" and the order is "processing" (paid: yes): no status change made.
+2026-12-10 09:40:14 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9135 (version 2). (square ref SQN)
+2026-12-10 09:40:14 UTC [frontend] order=9136 ON_PREPARING_IGNORED The Preparing hook ran but the order is not a catering order (no _wqms_catering = yes flag), so nothing was sent to Square.
+2026-12-10 09:40:14 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9136 (version 2). (square ref SQC)
+2026-12-10 09:40:15 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9136 (version 3). (square ref SQC)
+2026-12-10 09:40:15 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9137 (version 2). (square ref SQW)
+2026-12-10 09:40:21 UTC [frontend] PAYMENT_ORDER_CREATED INFO Square order created for a catering payment of order 9152. (square ref SQ1)
+2026-12-10 09:40:21 UTC [frontend] PAYMENT_ORDER_SKIPPED WARNING Square order for the catering payment of order 9154 not created; paying without it: INVALID_REQUEST_ERROR/BAD_REQUEST Not valid.
+2026-12-10 09:40:22 UTC [frontend] PAYMENT_ORDER_SKIPPED WARNING Square order for the catering payment of order 9155 not created; paying without it: API_ERROR/INTERNAL_SERVER_ERROR Down.
+2026-12-10 09:40:22 UTC [frontend] order=9159 PUSH_JOB_STARTED INFO Order 9159 (store "test-store", environment "sandbox", status "pending"): Square push job started (attempt 1).
+2026-12-10 09:40:23 UTC [frontend] order=9159 PUSH_SENDING INFO Order 9159 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #9159 RCPT wHEa", total=110.00 AUD, customer_linked=no.
+2026-12-10 09:40:23 UTC [frontend] order=9159 PUSH_SCHEDULE_REFUSED WARNING Order 9159 (store "test-store", environment "sandbox", status "pending"): Square refused the scheduled pickup: code=wqms_api_error http=400 message=Square rejected the request. square_errors=[INVALID_REQUEST_ERROR/BAD_REQUEST detail=pickup_at must be later than the preparation time.] Sending the order again without the schedule.
+2026-12-10 09:40:23 UTC [frontend] ORDER_CREATED INFO Order 9159 sent to Square as SQ1. (square ref SQ1)
+2026-12-10 09:40:23 UTC [frontend] order=9159 MARK_PAID do_push: order created in Square; checking whether to mark it paid.
+2026-12-10 09:40:23 UTC [frontend] order=9159 MARK_PAID mark_paid: start. Order total 110.00, paid 55, remaining 55, already marked: no. Payments: deposit square 55 (completed).
+2026-12-10 09:40:23 UTC [frontend] order=9159 MARK_PAID mark_paid: stopped, there is still an amount remaining here, so the order is not paid in full.
+2026-12-10 09:40:23 UTC [frontend] order=9160 PUSH_JOB_STARTED INFO Order 9160 (store "test-store", environment "sandbox", status "pending"): Square push job started (attempt 1).
+2026-12-10 09:40:23 UTC [frontend] order=9160 PUSH_SENDING INFO Order 9160 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #9160", total=110.00 AUD, customer_linked=no.
+2026-12-10 09:40:23 UTC [frontend] order=9160 SYNC_ERROR_DETAIL ERROR Order 9160 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=fail. code=wqms_api_error http=400 message=Square rejected the request. square_errors=[INVALID_REQUEST_ERROR/BAD_REQUEST detail=The currency is not supported.]
+2026-12-10 09:40:23 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 9160 stopped (failed): INVALID_REQUEST_ERROR/BAD_REQUEST The currency is not supported.
+2026-12-10 09:40:23 UTC [frontend] order=9161 CONFIRM Confirming via "deposit": moving Pending Payment to Preparing.
+2026-12-10 09:40:24 UTC [frontend] order=9161 ON_PREPARING_ENTERED The Preparing hook ran for this catering order.
+2026-12-10 09:40:24 UTC [frontend] order=9161 CATERING_PREPARING INFO Order 9161 (store "test-store", environment "sandbox", status "processing"): Catering order reached Preparing (confirmed via "deposit"). Order sync on: yes. Store found: yes.
+2026-12-10 09:40:24 UTC [frontend] order=9161 PUSH_INLINE INFO Order 9161 (store "test-store", environment "sandbox", status "processing"): Sending to Square now, in the same request.
+2026-12-10 09:40:24 UTC [frontend] order=9161 PUSH_JOB_STARTED INFO Order 9161 (store "test-store", environment "sandbox", status "processing"): Square push job started (attempt 1).
+2026-12-10 09:40:24 UTC [frontend] order=9161 PUSH_SENDING INFO Order 9161 (store "test-store", environment "sandbox", status "processing"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #9161 RCPT RFULL", total=110.00 AUD, customer_linked=no.
+2026-12-10 09:40:24 UTC [frontend] ORDER_CREATED INFO Order 9161 sent to Square as SQ1. (square ref SQ1)
+2026-12-10 09:40:24 UTC [frontend] ORDER_TOTAL_DIFFERS WARNING Square ticket total differs for order ***00 vs 11000).
+2026-12-10 09:40:24 UTC [frontend] order=9161 MARK_PAID do_push: order created in Square; checking whether to mark it paid.
+2026-12-10 09:40:24 UTC [frontend] order=9161 MARK_PAID mark_paid: start. Order total 110.00, paid 110, remaining 0, already marked: no. Payments: deposit square 110 (completed).
+2026-12-10 09:40:24 UTC [frontend] order=9161 MARK_PAID mark_paid: every payment went through Square online; closing the order with a full discount.
+2026-12-10 09:40:24 UTC [frontend] order=9161 MARK_PAID mark_paid (all online): Square order read: ok; state=OPEN, version=1, total=10000, tenders=0.
+2026-12-10 09:40:24 UTC [frontend] order=9161 MARK_PAID mark_paid (all online): 100% discount applied, Square total is now 10000 (needs to be 0).
+2026-12-10 09:40:24 UTC [frontend] order=9161 MARK_PAID mark_paid (all online): FAILED, the full discount did not bring the Square order total to zero.
+2026-12-10 09:40:24 UTC [frontend] CATERING_MARK_PAID_FAILED WARNING Order 9161 could not be marked paid in Square: the full discount did not bring the Square order total to zero. (square ref SQ1)
+2026-12-10 09:40:24 UTC [frontend] order=9161 STATUS_CHANGED Status "pending" -> "processing" (caused by WQMS_Catering_Payment::confirm).
+2026-12-10 09:40:24 UTC [frontend] order=9161 SNAPSHOT_AT_PREPARING status=processing | catering=yes | store_id="test-store" store_found=yes | env_site=sandbox env_on_order="sandbox" | order_sync=yes | link=yes | customers=no | conn_status=connected conn_location=set conn_merchant=set conn_token_expires=2026-12-30 09:40 UTC | deposit_meta="110.00" approved_at="1796895623" via="deposit" | sync_state="synced" square_order_id="SQ1" sync_error="" | as_available=yes as_enqueue_async=yes | DISABLE_WP_CRON=no | on_preparing_hooked(pending)=yes on_preparing_hooked(on-hold)=yes
+2026-12-10 09:40:24 UTC [frontend] order=9161 MARK_PAID record_payment: square 110 recorded (status completed); sending the update to Square.
+2026-12-10 09:40:24 UTC [frontend] order=9161 MARK_PAID do_catering_update: start (attempt 1).
+2026-12-10 09:40:24 UTC [frontend] CATERING_UPDATED INFO Catering figures sent to Square for order 9161. (square ref SQ1)
+2026-12-10 09:40:24 UTC [frontend] order=9161 MARK_PAID do_catering_update: figures and note sent; checking whether to mark the order paid.
+2026-12-10 09:40:24 UTC [frontend] order=9161 MARK_PAID mark_paid: start. Order total 110.00, paid 110, remaining 0, already marked: no. Payments: deposit square 110 (completed).
+2026-12-10 09:40:24 UTC [frontend] order=9161 MARK_PAID mark_paid: every payment went through Square online; closing the order with a full discount.
+2026-12-10 09:40:24 UTC [frontend] order=9161 MARK_PAID mark_paid (all online): Square order read: ok; state=OPEN, version=5, total=10000, tenders=0.
+2026-12-10 09:40:24 UTC [frontend] order=9161 MARK_PAID mark_paid (all online): 100% discount applied, Square total is now 10000 (needs to be 0).
+2026-12-10 09:40:24 UTC [frontend] order=9161 MARK_PAID mark_paid (all online): FAILED, the full discount did not bring the Square order total to zero.
+2026-12-10 09:40:24 UTC [frontend] CATERING_MARK_PAID_FAILED WARNING Order 9161 could not be marked paid in Square: the full discount did not bring the Square order total to zero. (square ref SQ1)
+2026-12-10 09:40:25 UTC [frontend] order=9164 CONFIRM Confirming via "deposit": moving Pending Payment to Preparing.
+2026-12-10 09:40:25 UTC [frontend] order=9164 ON_PREPARING_ENTERED The Preparing hook ran for this catering order.
+2026-12-10 09:40:25 UTC [frontend] order=9164 CATERING_PREPARING INFO Order 9164 (store "test-store", environment "sandbox", status "processing"): Catering order reached Preparing (confirmed via "deposit"). Order sync on: yes. Store found: yes.
+2026-12-10 09:40:25 UTC [frontend] order=9164 PUSH_INLINE INFO Order 9164 (store "test-store", environment "sandbox", status "processing"): Sending to Square now, in the same request.
+2026-12-10 09:40:25 UTC [frontend] order=9164 PUSH_JOB_STARTED INFO Order 9164 (store "test-store", environment "sandbox", status "processing"): Square push job started (attempt 1).
+2026-12-10 09:40:25 UTC [frontend] order=9164 PUSH_SENDING INFO Order 9164 (store "test-store", environment "sandbox", status "processing"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #9164", total=110.00 AUD, customer_linked=no.
+2026-12-10 09:40:25 UTC [frontend] ORDER_CREATED INFO Order 9164 sent to Square as SQ2. (square ref SQ2)
+2026-12-10 09:40:25 UTC [frontend] ORDER_TOTAL_DIFFERS WARNING Square ticket total differs for order ***00 vs 11000).
+2026-12-10 09:40:25 UTC [frontend] order=9164 MARK_PAID do_push: order created in Square; checking whether to mark it paid.
+2026-12-10 09:40:25 UTC [frontend] order=9164 MARK_PAID mark_paid: start. Order total 110.00, paid 27.5, remaining 82.5, already marked: no. Payments: deposit square 27.5 (completed).
+2026-12-10 09:40:25 UTC [frontend] order=9164 MARK_PAID mark_paid: stopped, there is still an amount remaining here, so the order is not paid in full.
+2026-12-10 09:40:25 UTC [frontend] order=9164 STATUS_CHANGED Status "pending" -> "processing" (caused by WQMS_Catering_Payment::confirm).
+2026-12-10 09:40:25 UTC [frontend] order=9164 SNAPSHOT_AT_PREPARING status=processing | catering=yes | store_id="test-store" store_found=yes | env_site=sandbox env_on_order="sandbox" | order_sync=yes | link=yes | customers=no | conn_status=connected conn_location=set conn_merchant=set conn_token_expires=2026-12-30 09:40 UTC | deposit_meta="27.50" approved_at="1796895625" via="deposit" | sync_state="synced" square_order_id="SQ2" sync_error="" | as_available=yes as_enqueue_async=yes | DISABLE_WP_CRON=no | on_preparing_hooked(pending)=yes on_preparing_hooked(on-hold)=yes
+2026-12-10 09:40:25 UTC [frontend] order=9164 MARK_PAID record_payment: square 27.5 recorded (status completed); sending the update to Square.
+2026-12-10 09:40:25 UTC [frontend] order=9164 MARK_PAID do_catering_update: start (attempt 1).
+2026-12-10 09:40:25 UTC [frontend] CATERING_UPDATED INFO Catering figures sent to Square for order 9164. (square ref SQ2)
+2026-12-10 09:40:25 UTC [frontend] order=9164 MARK_PAID do_catering_update: figures and note sent; checking whether to mark the order paid.
+2026-12-10 09:40:25 UTC [frontend] order=9164 MARK_PAID mark_paid: start. Order total 110.00, paid 27.5, remaining 82.5, already marked: no. Payments: deposit square 27.5 (completed).
+2026-12-10 09:40:25 UTC [frontend] order=9164 MARK_PAID mark_paid: stopped, there is still an amount remaining here, so the order is not paid in full.
+--- request FRONTEND / | pid 2172 | user 0 | plugin 1.6.0 | wp 7.2 | wc 11.2.1 | php 8.3.30 ---
+2026-12-10 09:49:04 UTC [frontend] order=9192 ON_PREPARING_IGNORED The Preparing hook ran but the order is not a catering order (no _wqms_catering = yes flag), so nothing was sent to Square.
+2026-12-10 09:49:04 UTC [frontend] order=9192 PUSH_SENDING INFO Order 9192 (store "test-store", environment "sandbox", status "processing"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#9192 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 09:49:04 UTC [frontend] ORDER_CREATED INFO Order 9192 sent to Square as SQ1. (square ref SQ1)
+2026-12-10 09:49:05 UTC [frontend] order=9193 PUSH_SENDING INFO Order 9193 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#9193 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 09:49:05 UTC [frontend] order=9193 SYNC_ERROR_DETAIL ERROR Order 9193 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=fail. code=wqms_api_error http=400 message=Square rejected the request. square_errors=[INVALID_REQUEST_ERROR/BAD_REQUEST detail=The order is not valid.]
+2026-12-10 09:49:05 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 9193 stopped (failed): INVALID_REQUEST_ERROR/BAD_REQUEST The order is not valid.
+2026-12-10 09:49:05 UTC [frontend] order=9194 PUSH_SENDING INFO Order 9194 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#9194 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 09:49:05 UTC [frontend] order=9194 SYNC_ERROR_DETAIL ERROR Order 9194 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=retry. code=wqms_api_error http=500 message=Square rejected the request. square_errors=[API_ERROR/INTERNAL_SERVER_ERROR detail=Try again later.]
+2026-12-10 09:49:05 UTC [frontend] SYNC_RETRY WARNING Square order sync (create) for order 9194 failed on attempt 1; retrying in 60s: API_ERROR/INTERNAL_SERVER_ERROR Try again later.
+2026-12-10 09:49:05 UTC [frontend] order=9195 PUSH_SENDING INFO Order 9195 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#9195 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 09:49:05 UTC [frontend] order=9195 SYNC_ERROR_DETAIL ERROR Order 9195 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=blocked. code=wqms_api_error http=401 message=Square rejected the request. square_errors=[AUTHENTICATION_ERROR/UNAUTHORIZED detail=The token is not valid.]
+2026-12-10 09:49:05 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 9195 stopped (blocked): AUTHENTICATION_ERROR/UNAUTHORIZED The token is not valid.
+2026-12-10 09:49:05 UTC [frontend] order=9196 PUSH_SENDING INFO Order 9196 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#9196 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 09:49:05 UTC [frontend] order=9196 SYNC_ERROR_DETAIL ERROR Order 9196 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=blocked. code=wqms_api_error http=403 message=Square rejected the request. square_errors=[AUTHORIZATION_ERROR/INSUFFICIENT_SCOPES detail=Missing ORDERS_WRITE.]
+2026-12-10 09:49:05 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 9196 stopped (blocked): AUTHORIZATION_ERROR/INSUFFICIENT_SCOPES Missing ORDERS_WRITE.
+2026-12-10 09:49:05 UTC [frontend] order=9197 CONTEXT_NO_STORE ERROR Order 9197 (store "removed-store", environment "sandbox", status "pending"): Blocked before calling Square: the store id on the order does not match any store.
+2026-12-10 09:49:05 UTC [frontend] order=9197 SYNC_ERROR_DETAIL ERROR Order 9197 (store "removed-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=fail. code=wqms_sync_no_store http=n/a message=The order's pickup store no longer exists. square_errors=[]
+2026-12-10 09:49:06 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 9197 stopped (failed): The order's pickup store no longer exists.
+2026-12-10 09:49:06 UTC [frontend] order=9198 ON_PREPARING_IGNORED The Preparing hook ran but the order is not a catering order (no _wqms_catering = yes flag), so nothing was sent to Square.
+2026-12-10 09:49:06 UTC [frontend] order=9198 PULL_NO_CHANGE Square shows the pickup as "RESERVED" and the order is "processing": it is already there or further on, so nothing changed.
+2026-12-10 09:49:06 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9198 (version 2). (square ref SQP)
+2026-12-10 09:49:06 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9198 (version 3). (square ref SQP)
+2026-12-10 09:49:06 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9198 (version 4). (square ref SQP)
+2026-12-10 09:49:06 UTC [frontend] order=9198 PULL_NO_CHANGE Square shows the pickup as "RESERVED" and the order is "completed": it is already there or further on, so nothing changed.
+2026-12-10 09:49:06 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9198 (version 5). (square ref SQP)
+2026-12-10 09:49:06 UTC [frontend] order=9198 PULL_STALE Square order version 5 is not newer than the one already applied (5): nothing to do.
+2026-12-10 09:49:07 UTC [frontend] order=9199 ON_PREPARING_IGNORED The Preparing hook ran but the order is not a catering order (no _wqms_catering = yes flag), so nothing was sent to Square.
+2026-12-10 09:49:07 UTC [frontend] order=9199 PULL_NO_CHANGE Square shows the pickup as "PROPOSED" and the order is "processing" (paid: yes): no status change made.
+2026-12-10 09:49:07 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9199 (version 2). (square ref SQN)
+2026-12-10 09:49:07 UTC [frontend] order=9200 ON_PREPARING_IGNORED The Preparing hook ran but the order is not a catering order (no _wqms_catering = yes flag), so nothing was sent to Square.
+2026-12-10 09:49:07 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9200 (version 2). (square ref SQC)
+2026-12-10 09:49:08 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9200 (version 3). (square ref SQC)
+2026-12-10 09:49:08 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9201 (version 2). (square ref SQW)
+2026-12-10 09:49:10 UTC [frontend] PAYMENT_ORDER_CREATED INFO Square order created for a catering payment of order 9216. (square ref SQ1)
+2026-12-10 09:49:10 UTC [frontend] PAYMENT_ORDER_SKIPPED WARNING Square order for the catering payment of order 9218 not created; paying without it: INVALID_REQUEST_ERROR/BAD_REQUEST Not valid.
+2026-12-10 09:49:10 UTC [frontend] PAYMENT_ORDER_SKIPPED WARNING Square order for the catering payment of order 9219 not created; paying without it: API_ERROR/INTERNAL_SERVER_ERROR Down.
+2026-12-10 09:49:11 UTC [frontend] order=9223 PUSH_JOB_STARTED INFO Order 9223 (store "test-store", environment "sandbox", status "pending"): Square push job started (attempt 1).
+2026-12-10 09:49:11 UTC [frontend] order=9223 PUSH_SENDING INFO Order 9223 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #9223 RCPT wHEa", total=110.00 AUD, customer_linked=no.
+2026-12-10 09:49:11 UTC [frontend] order=9223 PUSH_SCHEDULE_REFUSED WARNING Order 9223 (store "test-store", environment "sandbox", status "pending"): Square refused the scheduled pickup: code=wqms_api_error http=400 message=Square rejected the request. square_errors=[INVALID_REQUEST_ERROR/BAD_REQUEST detail=pickup_at must be later than the preparation time.] Sending the order again without the schedule.
+2026-12-10 09:49:11 UTC [frontend] ORDER_CREATED INFO Order 9223 sent to Square as SQ1. (square ref SQ1)
+2026-12-10 09:49:11 UTC [frontend] order=9223 MARK_PAID do_push: order created in Square; checking whether to mark it paid.
+2026-12-10 09:49:11 UTC [frontend] order=9223 MARK_PAID mark_paid: start. Order total 110.00, paid 55, remaining 55, already marked: no. Payments: deposit square 55 (completed).
+2026-12-10 09:49:11 UTC [frontend] order=9223 MARK_PAID mark_paid: stopped, there is still an amount remaining here, so the order is not paid in full.
+2026-12-10 09:49:11 UTC [frontend] order=9224 PUSH_JOB_STARTED INFO Order 9224 (store "test-store", environment "sandbox", status "pending"): Square push job started (attempt 1).
+2026-12-10 09:49:11 UTC [frontend] order=9224 PUSH_SENDING INFO Order 9224 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #9224", total=110.00 AUD, customer_linked=no.
+2026-12-10 09:49:11 UTC [frontend] order=9224 SYNC_ERROR_DETAIL ERROR Order 9224 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=fail. code=wqms_api_error http=400 message=Square rejected the request. square_errors=[INVALID_REQUEST_ERROR/BAD_REQUEST detail=The currency is not supported.]
+2026-12-10 09:49:11 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 9224 stopped (failed): INVALID_REQUEST_ERROR/BAD_REQUEST The currency is not supported.
+2026-12-10 09:49:11 UTC [frontend] order=9225 CONFIRM Confirming via "deposit": moving Pending Payment to Preparing.
+2026-12-10 09:49:12 UTC [frontend] order=9225 ON_PREPARING_ENTERED The Preparing hook ran for this catering order.
+2026-12-10 09:49:12 UTC [frontend] order=9225 CATERING_PREPARING INFO Order 9225 (store "test-store", environment "sandbox", status "processing"): Catering order reached Preparing (confirmed via "deposit"). Order sync on: yes. Store found: yes.
+2026-12-10 09:49:12 UTC [frontend] order=9225 PUSH_INLINE INFO Order 9225 (store "test-store", environment "sandbox", status "processing"): Sending to Square now, in the same request.
+2026-12-10 09:49:12 UTC [frontend] order=9225 PUSH_JOB_STARTED INFO Order 9225 (store "test-store", environment "sandbox", status "processing"): Square push job started (attempt 1).
+2026-12-10 09:49:12 UTC [frontend] order=9225 PUSH_SENDING INFO Order 9225 (store "test-store", environment "sandbox", status "processing"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #9225 RCPT RFULL", total=110.00 AUD, customer_linked=no.
+2026-12-10 09:49:12 UTC [frontend] ORDER_CREATED INFO Order 9225 sent to Square as SQ1. (square ref SQ1)
+2026-12-10 09:49:12 UTC [frontend] ORDER_TOTAL_DIFFERS WARNING Square ticket total differs for order ***00 vs 11000).
+2026-12-10 09:49:12 UTC [frontend] order=9225 MARK_PAID do_push: order created in Square; checking whether to mark it paid.
+2026-12-10 09:49:12 UTC [frontend] order=9225 MARK_PAID mark_paid: start. Order total 110.00, paid 110, remaining 0, already marked: no. Payments: deposit square 110 (completed).
+2026-12-10 09:49:12 UTC [frontend] order=9225 MARK_PAID mark_paid: every payment went through Square online; closing the order with a full discount.
+2026-12-10 09:49:12 UTC [frontend] order=9225 MARK_PAID mark_paid (all online): Square order read: ok; state=OPEN, version=1, total=10000, tenders=0.
+2026-12-10 09:49:12 UTC [frontend] order=9225 MARK_PAID mark_paid (all online): 100% discount applied, Square total is now 10000 (needs to be 0).
+2026-12-10 09:49:12 UTC [frontend] order=9225 MARK_PAID mark_paid (all online): FAILED, the full discount did not bring the Square order total to zero.
+2026-12-10 09:49:12 UTC [frontend] CATERING_MARK_PAID_FAILED WARNING Order 9225 could not be marked paid in Square: the full discount did not bring the Square order total to zero. (square ref SQ1)
+2026-12-10 09:49:12 UTC [frontend] order=9225 STATUS_CHANGED Status "pending" -> "processing" (caused by WQMS_Catering_Payment::confirm).
+2026-12-10 09:49:12 UTC [frontend] order=9225 SNAPSHOT_AT_PREPARING status=processing | catering=yes | store_id="test-store" store_found=yes | env_site=sandbox env_on_order="sandbox" | order_sync=yes | link=yes | customers=no | conn_status=connected conn_location=set conn_merchant=set conn_token_expires=2026-12-30 09:49 UTC | deposit_meta="110.00" approved_at="1796896151" via="deposit" | sync_state="synced" square_order_id="SQ1" sync_error="" | as_available=yes as_enqueue_async=yes | DISABLE_WP_CRON=no | on_preparing_hooked(pending)=yes on_preparing_hooked(on-hold)=yes
+2026-12-10 09:49:12 UTC [frontend] order=9225 MARK_PAID record_payment: square 110 recorded (status completed); sending the update to Square.
+2026-12-10 09:49:12 UTC [frontend] order=9225 MARK_PAID do_catering_update: start (attempt 1).
+2026-12-10 09:49:12 UTC [frontend] CATERING_UPDATED INFO Catering figures sent to Square for order 9225. (square ref SQ1)
+2026-12-10 09:49:12 UTC [frontend] order=9225 MARK_PAID do_catering_update: figures and note sent; checking whether to mark the order paid.
+2026-12-10 09:49:12 UTC [frontend] order=9225 MARK_PAID mark_paid: start. Order total 110.00, paid 110, remaining 0, already marked: no. Payments: deposit square 110 (completed).
+2026-12-10 09:49:12 UTC [frontend] order=9225 MARK_PAID mark_paid: every payment went through Square online; closing the order with a full discount.
+2026-12-10 09:49:12 UTC [frontend] order=9225 MARK_PAID mark_paid (all online): Square order read: ok; state=OPEN, version=5, total=10000, tenders=0.
+2026-12-10 09:49:12 UTC [frontend] order=9225 MARK_PAID mark_paid (all online): 100% discount applied, Square total is now 10000 (needs to be 0).
+2026-12-10 09:49:12 UTC [frontend] order=9225 MARK_PAID mark_paid (all online): FAILED, the full discount did not bring the Square order total to zero.
+2026-12-10 09:49:12 UTC [frontend] CATERING_MARK_PAID_FAILED WARNING Order 9225 could not be marked paid in Square: the full discount did not bring the Square order total to zero. (square ref SQ1)
+2026-12-10 09:49:13 UTC [frontend] order=9228 CONFIRM Confirming via "deposit": moving Pending Payment to Preparing.
+2026-12-10 09:49:13 UTC [frontend] order=9228 ON_PREPARING_ENTERED The Preparing hook ran for this catering order.
+2026-12-10 09:49:13 UTC [frontend] order=9228 CATERING_PREPARING INFO Order 9228 (store "test-store", environment "sandbox", status "processing"): Catering order reached Preparing (confirmed via "deposit"). Order sync on: yes. Store found: yes.
+2026-12-10 09:49:13 UTC [frontend] order=9228 PUSH_INLINE INFO Order 9228 (store "test-store", environment "sandbox", status "processing"): Sending to Square now, in the same request.
+2026-12-10 09:49:13 UTC [frontend] order=9228 PUSH_JOB_STARTED INFO Order 9228 (store "test-store", environment "sandbox", status "processing"): Square push job started (attempt 1).
+2026-12-10 09:49:13 UTC [frontend] order=9228 PUSH_SENDING INFO Order 9228 (store "test-store", environment "sandbox", status "processing"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #9228", total=110.00 AUD, customer_linked=no.
+2026-12-10 09:49:13 UTC [frontend] ORDER_CREATED INFO Order 9228 sent to Square as SQ2. (square ref SQ2)
+2026-12-10 09:49:13 UTC [frontend] ORDER_TOTAL_DIFFERS WARNING Square ticket total differs for order ***00 vs 11000).
+2026-12-10 09:49:13 UTC [frontend] order=9228 MARK_PAID do_push: order created in Square; checking whether to mark it paid.
+2026-12-10 09:49:13 UTC [frontend] order=9228 MARK_PAID mark_paid: start. Order total 110.00, paid 27.5, remaining 82.5, already marked: no. Payments: deposit square 27.5 (completed).
+2026-12-10 09:49:13 UTC [frontend] order=9228 MARK_PAID mark_paid: stopped, there is still an amount remaining here, so the order is not paid in full.
+2026-12-10 09:49:13 UTC [frontend] order=9228 STATUS_CHANGED Status "pending" -> "processing" (caused by WQMS_Catering_Payment::confirm).
+2026-12-10 09:49:13 UTC [frontend] order=9228 SNAPSHOT_AT_PREPARING status=processing | catering=yes | store_id="test-store" store_found=yes | env_site=sandbox env_on_order="sandbox" | order_sync=yes | link=yes | customers=no | conn_status=connected conn_location=set conn_merchant=set conn_token_expires=2026-12-30 09:49 UTC | deposit_meta="27.50" approved_at="1796896152" via="deposit" | sync_state="synced" square_order_id="SQ2" sync_error="" | as_available=yes as_enqueue_async=yes | DISABLE_WP_CRON=no | on_preparing_hooked(pending)=yes on_preparing_hooked(on-hold)=yes
+2026-12-10 09:49:13 UTC [frontend] order=9228 MARK_PAID record_payment: square 27.5 recorded (status completed); sending the update to Square.
+2026-12-10 09:49:13 UTC [frontend] order=9228 MARK_PAID do_catering_update: start (attempt 1).
+2026-12-10 09:49:13 UTC [frontend] CATERING_UPDATED INFO Catering figures sent to Square for order 9228. (square ref SQ2)
+2026-12-10 09:49:13 UTC [frontend] order=9228 MARK_PAID do_catering_update: figures and note sent; checking whether to mark the order paid.
+2026-12-10 09:49:13 UTC [frontend] order=9228 MARK_PAID mark_paid: start. Order total 110.00, paid 27.5, remaining 82.5, already marked: no. Payments: deposit square 27.5 (completed).
+2026-12-10 09:49:13 UTC [frontend] order=9228 MARK_PAID mark_paid: stopped, there is still an amount remaining here, so the order is not paid in full.
+2026-12-10 09:49:13 UTC [frontend] order=9227 CONFIRM Confirming via "deposit": moving Pending Payment to Preparing.
+2026-12-10 09:49:13 UTC [frontend] order=9227 ON_PREPARING_ENTERED The Preparing hook ran for this catering order.
+2026-12-10 09:49:13 UTC [frontend] order=9227 CATERING_PREPARING INFO Order 9227 (store "test-store", environment "sandbox", status "processing"): Catering order reached Preparing (confirmed via "deposit"). Order sync on: yes. Store found: yes.
+2026-12-10 09:49:13 UTC [frontend] order=9227 PUSH_INLINE INFO Order 9227 (store "test-store", environment "sandbox", status "processing"): Sending to Square now, in the same request.
+2026-12-10 09:49:13 UTC [frontend] order=9227 PUSH_JOB_STARTED INFO Order 9227 (store "test-store", environment "sandbox", status "processing"): Square push job started (attempt 1).
+2026-12-10 09:49:13 UTC [frontend] order=9227 PUSH_SENDING INFO Order 9227 (store "test-store", environment "sandbox", status "processing"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #9227", total=110.00 AUD, customer_linked=no.
+2026-12-10 09:49:13 UTC [frontend] ORDER_CREATED INFO Order 9227 sent to Square as SQ3. (square ref SQ3)
+2026-12-10 09:49:13 UTC [frontend] ORDER_TOTAL_DIFFERS WARNING Square ticket total differs for order ***00 vs 11000).
+2026-12-10 09:49:13 UTC [frontend] order=9227 MARK_PAID do_push: order created in Square; checking whether to mark it paid.
+2026-12-10 09:49:13 UTC [frontend] order=9227 MARK_PAID mark_paid: start. Order total 110.00, paid 110, remaining 0, already marked: no. Payments: deposit square 110 (completed).
+2026-12-10 09:49:13 UTC [frontend] order=9227 MARK_PAID mark_paid: every payment went through Square online; closing the order with a full discount.
+2026-12-10 09:49:13 UTC [frontend] order=9227 MARK_PAID mark_paid (all online): Square order read: ok; state=OPEN, version=1, total=10000, tenders=0.
+2026-12-10 09:49:13 UTC [frontend] order=9227 MARK_PAID mark_paid (all online): 100% discount applied, Square total is now 10000 (needs to be 0).
+2026-12-10 09:49:13 UTC [frontend] order=9227 MARK_PAID mark_paid (all online): FAILED, the full discount did not bring the Square order total to zero.
+2026-12-10 09:49:13 UTC [frontend] CATERING_MARK_PAID_FAILED WARNING Order 9227 could not be marked paid in Square: the full discount did not bring the Square order total to zero. (square ref SQ3)
+2026-12-10 09:49:14 UTC [frontend] order=9227 STATUS_CHANGED Status "pending" -> "processing" (caused by WQMS_Catering_Payment::confirm).
+2026-12-10 09:49:14 UTC [frontend] order=9227 SNAPSHOT_AT_PREPARING status=processing | catering=yes | store_id="test-store" store_found=yes | env_site=sandbox env_on_order="sandbox" | order_sync=yes | link=yes | customers=no | conn_status=connected conn_location=set conn_merchant=set conn_token_expires=2026-12-30 09:49 UTC | deposit_meta="110.00" approved_at="1796896152" via="deposit" | sync_state="synced" square_order_id="SQ3" sync_error="" | as_available=yes as_enqueue_async=yes | DISABLE_WP_CRON=no | on_preparing_hooked(pending)=yes on_preparing_hooked(on-hold)=yes
+2026-12-10 09:49:14 UTC [frontend] order=9227 MARK_PAID record_payment: square 110 recorded (status completed); sending the update to Square.
+2026-12-10 09:49:14 UTC [frontend] order=9227 MARK_PAID do_catering_update: start (attempt 1).
+2026-12-10 09:49:14 UTC [frontend] CATERING_UPDATED INFO Catering figures sent to Square for order 9227. (square ref SQ3)
+2026-12-10 09:49:14 UTC [frontend] order=9227 MARK_PAID do_catering_update: figures and note sent; checking whether to mark the order paid.
+2026-12-10 09:49:14 UTC [frontend] order=9227 MARK_PAID mark_paid: start. Order total 110.00, paid 110, remaining 0, already marked: no. Payments: deposit square 110 (completed).
+2026-12-10 09:49:14 UTC [frontend] order=9227 MARK_PAID mark_paid: every payment went through Square online; closing the order with a full discount.
+2026-12-10 09:49:14 UTC [frontend] order=9227 MARK_PAID mark_paid (all online): Square order read: ok; state=OPEN, version=5, total=10000, tenders=0.
+2026-12-10 09:49:14 UTC [frontend] order=9227 MARK_PAID mark_paid (all online): 100% discount applied, Square total is now 10000 (needs to be 0).
+2026-12-10 09:49:14 UTC [frontend] order=9227 MARK_PAID mark_paid (all online): FAILED, the full discount did not bring the Square order total to zero.
+2026-12-10 09:49:14 UTC [frontend] CATERING_MARK_PAID_FAILED WARNING Order 9227 could not be marked paid in Square: the full discount did not bring the Square order total to zero. (square ref SQ3)
+--- request FRONTEND / | pid 14052 | user 0 | plugin 1.6.0 | wp 7.2 | wc 11.2.1 | php 8.3.30 ---
+2026-12-10 09:49:42 UTC [frontend] order=9230 CONFIRM Confirming via "deposit": moving Pending Payment to Preparing.
+2026-12-10 09:49:42 UTC [frontend] order=9230 ON_PREPARING_ENTERED The Preparing hook ran for this catering order.
+2026-12-10 09:49:42 UTC [frontend] order=9230 CATERING_PREPARING INFO Order 9230 (store "test-store", environment "sandbox", status "processing"): Catering order reached Preparing (confirmed via "deposit"). Order sync on: yes. Store found: yes.
+2026-12-10 09:49:42 UTC [frontend] order=9230 PUSH_INLINE INFO Order 9230 (store "test-store", environment "sandbox", status "processing"): Sending to Square now, in the same request.
+2026-12-10 09:49:42 UTC [frontend] order=9230 PUSH_JOB_STARTED INFO Order 9230 (store "test-store", environment "sandbox", status "processing"): Square push job started (attempt 1).
+2026-12-10 09:49:42 UTC [frontend] order=9230 PUSH_SENDING INFO Order 9230 (store "test-store", environment "sandbox", status "processing"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #9230", total=110.00 AUD, customer_linked=no.
+2026-12-10 09:49:42 UTC [frontend] ORDER_CREATED INFO Order 9230 sent to Square as SQ1. (square ref SQ1)
+2026-12-10 09:49:42 UTC [frontend] ORDER_TOTAL_DIFFERS WARNING Square ticket total differs for order ***00 vs 11000).
+2026-12-10 09:49:42 UTC [frontend] order=9230 MARK_PAID do_push: order created in Square; checking whether to mark it paid.
+2026-12-10 09:49:42 UTC [frontend] order=9230 MARK_PAID mark_paid: start. Order total 110.00, paid 27.5, remaining 82.5, already marked: no. Payments: deposit square 27.5 (completed).
+2026-12-10 09:49:42 UTC [frontend] order=9230 MARK_PAID mark_paid: stopped, there is still an amount remaining here, so the order is not paid in full.
+2026-12-10 09:49:42 UTC [frontend] order=9230 STATUS_CHANGED Status "pending" -> "processing" (caused by WQMS_Catering_Payment::confirm).
+2026-12-10 09:49:42 UTC [frontend] order=9230 SNAPSHOT_AT_PREPARING status=processing | catering=yes | store_id="test-store" store_found=yes | env_site=sandbox env_on_order="sandbox" | order_sync=yes | link=yes | customers=no | conn_status=connected conn_location=set conn_merchant=set conn_token_expires=2026-12-30 09:49 UTC | deposit_meta="27.50" approved_at="1796896181" via="deposit" | sync_state="synced" square_order_id="SQ1" sync_error="" | as_available=yes as_enqueue_async=yes | DISABLE_WP_CRON=no | on_preparing_hooked(pending)=yes on_preparing_hooked(on-hold)=yes
+2026-12-10 09:49:42 UTC [frontend] order=9230 MARK_PAID record_payment: square 27.5 recorded (status completed); sending the update to Square.
+2026-12-10 09:49:42 UTC [frontend] order=9230 MARK_PAID do_catering_update: start (attempt 1).
+2026-12-10 09:49:42 UTC [frontend] CATERING_UPDATED INFO Catering figures sent to Square for order 9230. (square ref SQ1)
+2026-12-10 09:49:42 UTC [frontend] order=9230 MARK_PAID do_catering_update: figures and note sent; checking whether to mark the order paid.
+2026-12-10 09:49:42 UTC [frontend] order=9230 MARK_PAID mark_paid: start. Order total 110.00, paid 27.5, remaining 82.5, already marked: no. Payments: deposit square 27.5 (completed).
+2026-12-10 09:49:42 UTC [frontend] order=9230 MARK_PAID mark_paid: stopped, there is still an amount remaining here, so the order is not paid in full.
+2026-12-10 09:49:43 UTC [frontend] order=9229 CONFIRM Confirming via "deposit": moving Pending Payment to Preparing.
+2026-12-10 09:49:43 UTC [frontend] order=9229 ON_PREPARING_ENTERED The Preparing hook ran for this catering order.
+2026-12-10 09:49:43 UTC [frontend] order=9229 CATERING_PREPARING INFO Order 9229 (store "test-store", environment "sandbox", status "processing"): Catering order reached Preparing (confirmed via "deposit"). Order sync on: yes. Store found: yes.
+2026-12-10 09:49:43 UTC [frontend] order=9229 PUSH_INLINE INFO Order 9229 (store "test-store", environment "sandbox", status "processing"): Sending to Square now, in the same request.
+2026-12-10 09:49:43 UTC [frontend] order=9229 PUSH_JOB_STARTED INFO Order 9229 (store "test-store", environment "sandbox", status "processing"): Square push job started (attempt 1).
+2026-12-10 09:49:43 UTC [frontend] order=9229 PUSH_SENDING INFO Order 9229 (store "test-store", environment "sandbox", status "processing"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #9229", total=110.00 AUD, customer_linked=no.
+2026-12-10 09:49:43 UTC [frontend] ORDER_CREATED INFO Order 9229 sent to Square as SQ2. (square ref SQ2)
+2026-12-10 09:49:43 UTC [frontend] ORDER_TOTAL_DIFFERS WARNING Square ticket total differs for order ***00 vs 11000).
+2026-12-10 09:49:43 UTC [frontend] order=9229 MARK_PAID do_push: order created in Square; checking whether to mark it paid.
+2026-12-10 09:49:43 UTC [frontend] order=9229 MARK_PAID mark_paid: start. Order total 110.00, paid 110, remaining 0, already marked: no. Payments: deposit square 110 (completed).
+2026-12-10 09:49:43 UTC [frontend] order=9229 MARK_PAID mark_paid: every payment went through Square online; closing the order with a full discount.
+2026-12-10 09:49:43 UTC [frontend] order=9229 MARK_PAID mark_paid (all online): Square order read: ok; state=OPEN, version=1, total=10000, tenders=0.
+2026-12-10 09:49:43 UTC [frontend] order=9229 MARK_PAID mark_paid (all online): 100% discount applied, Square total is now 10000 (needs to be 0).
+2026-12-10 09:49:43 UTC [frontend] order=9229 MARK_PAID mark_paid (all online): FAILED, the full discount did not bring the Square order total to zero.
+2026-12-10 09:49:43 UTC [frontend] CATERING_MARK_PAID_FAILED WARNING Order 9229 could not be marked paid in Square: the full discount did not bring the Square order total to zero. (square ref SQ2)
+2026-12-10 09:49:43 UTC [frontend] order=9229 STATUS_CHANGED Status "pending" -> "processing" (caused by WQMS_Catering_Payment::confirm).
+2026-12-10 09:49:43 UTC [frontend] order=9229 SNAPSHOT_AT_PREPARING status=processing | catering=yes | store_id="test-store" store_found=yes | env_site=sandbox env_on_order="sandbox" | order_sync=yes | link=yes | customers=no | conn_status=connected conn_location=set conn_merchant=set conn_token_expires=2026-12-30 09:49 UTC | deposit_meta="110.00" approved_at="1796896180" via="deposit" | sync_state="synced" square_order_id="SQ2" sync_error="" | as_available=yes as_enqueue_async=yes | DISABLE_WP_CRON=no | on_preparing_hooked(pending)=yes on_preparing_hooked(on-hold)=yes
+2026-12-10 09:49:43 UTC [frontend] order=9229 MARK_PAID record_payment: square 110 recorded (status completed); sending the update to Square.
+2026-12-10 09:49:43 UTC [frontend] order=9229 MARK_PAID do_catering_update: start (attempt 1).
+2026-12-10 09:49:43 UTC [frontend] CATERING_UPDATED INFO Catering figures sent to Square for order 9229. (square ref SQ2)
+2026-12-10 09:49:43 UTC [frontend] order=9229 MARK_PAID do_catering_update: figures and note sent; checking whether to mark the order paid.
+2026-12-10 09:49:43 UTC [frontend] order=9229 MARK_PAID mark_paid: start. Order total 110.00, paid 110, remaining 0, already marked: no. Payments: deposit square 110 (completed).
+2026-12-10 09:49:43 UTC [frontend] order=9229 MARK_PAID mark_paid: every payment went through Square online; closing the order with a full discount.
+2026-12-10 09:49:43 UTC [frontend] order=9229 MARK_PAID mark_paid (all online): Square order read: ok; state=OPEN, version=5, total=10000, tenders=0.
+2026-12-10 09:49:43 UTC [frontend] order=9229 MARK_PAID mark_paid (all online): 100% discount applied, Square total is now 10000 (needs to be 0).
+2026-12-10 09:49:43 UTC [frontend] order=9229 MARK_PAID mark_paid (all online): FAILED, the full discount did not bring the Square order total to zero.
+2026-12-10 09:49:43 UTC [frontend] CATERING_MARK_PAID_FAILED WARNING Order 9229 could not be marked paid in Square: the full discount did not bring the Square order total to zero. (square ref SQ2)
+--- request FRONTEND / | pid 13708 | user 0 | plugin 1.6.0 | wp 7.2 | wc 11.2.1 | php 8.3.30 ---
+2026-12-10 11:39:23 UTC [frontend] order=9417 ON_PREPARING_IGNORED The Preparing hook ran but the order is not a catering order (no _wqms_catering = yes flag), so nothing was sent to Square.
+2026-12-10 11:39:23 UTC [frontend] order=9417 PUSH_SENDING INFO Order 9417 (store "test-store", environment "sandbox", status "processing"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#9417 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 11:39:23 UTC [frontend] ORDER_CREATED INFO Order 9417 sent to Square as SQ1. (square ref SQ1)
+2026-12-10 11:39:23 UTC [frontend] order=9418 PUSH_SENDING INFO Order 9418 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#9418 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 11:39:23 UTC [frontend] order=9418 SYNC_ERROR_DETAIL ERROR Order 9418 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=fail. code=wqms_api_error http=400 message=Square rejected the request. square_errors=[INVALID_REQUEST_ERROR/BAD_REQUEST detail=The order is not valid.]
+2026-12-10 11:39:23 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 9418 stopped (failed): INVALID_REQUEST_ERROR/BAD_REQUEST The order is not valid.
+2026-12-10 11:39:23 UTC [frontend] order=9419 PUSH_SENDING INFO Order 9419 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#9419 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 11:39:23 UTC [frontend] order=9419 SYNC_ERROR_DETAIL ERROR Order 9419 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=retry. code=wqms_api_error http=500 message=Square rejected the request. square_errors=[API_ERROR/INTERNAL_SERVER_ERROR detail=Try again later.]
+2026-12-10 11:39:23 UTC [frontend] SYNC_RETRY WARNING Square order sync (create) for order 9419 failed on attempt 1; retrying in 60s: API_ERROR/INTERNAL_SERVER_ERROR Try again later.
+2026-12-10 11:39:23 UTC [frontend] order=9420 PUSH_SENDING INFO Order 9420 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#9420 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 11:39:23 UTC [frontend] order=9420 SYNC_ERROR_DETAIL ERROR Order 9420 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=blocked. code=wqms_api_error http=401 message=Square rejected the request. square_errors=[AUTHENTICATION_ERROR/UNAUTHORIZED detail=The token is not valid.]
+2026-12-10 11:39:23 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 9420 stopped (blocked): AUTHENTICATION_ERROR/UNAUTHORIZED The token is not valid.
+2026-12-10 11:39:23 UTC [frontend] order=9421 PUSH_SENDING INFO Order 9421 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#9421 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 11:39:23 UTC [frontend] order=9421 SYNC_ERROR_DETAIL ERROR Order 9421 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=blocked. code=wqms_api_error http=403 message=Square rejected the request. square_errors=[AUTHORIZATION_ERROR/INSUFFICIENT_SCOPES detail=Missing ORDERS_WRITE.]
+2026-12-10 11:39:23 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 9421 stopped (blocked): AUTHORIZATION_ERROR/INSUFFICIENT_SCOPES Missing ORDERS_WRITE.
+2026-12-10 11:39:24 UTC [frontend] order=9422 CONTEXT_NO_STORE ERROR Order 9422 (store "removed-store", environment "sandbox", status "pending"): Blocked before calling Square: the store id on the order does not match any store.
+2026-12-10 11:39:24 UTC [frontend] order=9422 SYNC_ERROR_DETAIL ERROR Order 9422 (store "removed-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=fail. code=wqms_sync_no_store http=n/a message=The order's pickup store no longer exists. square_errors=[]
+2026-12-10 11:39:24 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 9422 stopped (failed): The order's pickup store no longer exists.
+2026-12-10 11:39:24 UTC [frontend] order=9423 ON_PREPARING_IGNORED The Preparing hook ran but the order is not a catering order (no _wqms_catering = yes flag), so nothing was sent to Square.
+2026-12-10 11:39:24 UTC [frontend] order=9423 PULL_NO_CHANGE Square shows the pickup as "RESERVED" and the order is "processing": it is already there or further on, so nothing changed.
+2026-12-10 11:39:24 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9423 (version 2). (square ref SQP)
+2026-12-10 11:39:24 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9423 (version 3). (square ref SQP)
+2026-12-10 11:39:24 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9423 (version 4). (square ref SQP)
+2026-12-10 11:39:24 UTC [frontend] order=9423 PULL_NO_CHANGE Square shows the pickup as "RESERVED" and the order is "completed": it is already there or further on, so nothing changed.
+2026-12-10 11:39:24 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9423 (version 5). (square ref SQP)
+2026-12-10 11:39:24 UTC [frontend] order=9423 PULL_STALE Square order version 5 is not newer than the one already applied (5): nothing to do.
+2026-12-10 11:39:25 UTC [frontend] order=9424 ON_PREPARING_IGNORED The Preparing hook ran but the order is not a catering order (no _wqms_catering = yes flag), so nothing was sent to Square.
+2026-12-10 11:39:25 UTC [frontend] order=9424 PULL_NO_CHANGE Square shows the pickup as "PROPOSED" and the order is "processing" (paid: yes): no status change made.
+2026-12-10 11:39:25 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9424 (version 2). (square ref SQN)
+2026-12-10 11:39:25 UTC [frontend] order=9425 ON_PREPARING_IGNORED The Preparing hook ran but the order is not a catering order (no _wqms_catering = yes flag), so nothing was sent to Square.
+2026-12-10 11:39:25 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9425 (version 2). (square ref SQC)
+2026-12-10 11:39:26 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9425 (version 3). (square ref SQC)
+2026-12-10 11:39:26 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9426 (version 2). (square ref SQW)
+2026-12-10 11:39:28 UTC [frontend] PAYMENT_ORDER_CREATED INFO Square order created for a catering payment of order 9441. (square ref SQ1)
+2026-12-10 11:39:28 UTC [frontend] PAYMENT_ORDER_SKIPPED WARNING Square order for the catering payment of order 9443 not created; paying without it: INVALID_REQUEST_ERROR/BAD_REQUEST Not valid.
+2026-12-10 11:39:28 UTC [frontend] PAYMENT_ORDER_SKIPPED WARNING Square order for the catering payment of order 9444 not created; paying without it: API_ERROR/INTERNAL_SERVER_ERROR Down.
+2026-12-10 11:39:29 UTC [frontend] order=9448 PUSH_JOB_STARTED INFO Order 9448 (store "test-store", environment "sandbox", status "pending"): Square push job started (attempt 1).
+2026-12-10 11:39:29 UTC [frontend] order=9448 PUSH_SENDING INFO Order 9448 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #9448 RCPT wHEa", total=110.00 AUD, customer_linked=no.
+2026-12-10 11:39:29 UTC [frontend] order=9448 PUSH_SCHEDULE_REFUSED WARNING Order 9448 (store "test-store", environment "sandbox", status "pending"): Square refused the scheduled pickup: code=wqms_api_error http=400 message=Square rejected the request. square_errors=[INVALID_REQUEST_ERROR/BAD_REQUEST detail=pickup_at must be later than the preparation time.] Sending the order again without the schedule.
+2026-12-10 11:39:29 UTC [frontend] ORDER_CREATED INFO Order 9448 sent to Square as SQ1. (square ref SQ1)
+2026-12-10 11:39:29 UTC [frontend] order=9448 MARK_PAID do_push: order created in Square; checking whether to mark it paid.
+2026-12-10 11:39:29 UTC [frontend] order=9448 MARK_PAID mark_paid: start. Order total 110.00, paid 55, remaining 55, already marked: no. Payments: deposit square 55 (completed).
+2026-12-10 11:39:29 UTC [frontend] order=9448 MARK_PAID mark_paid: stopped, there is still an amount remaining here, so the order is not paid in full.
+2026-12-10 11:39:29 UTC [frontend] order=9449 PUSH_JOB_STARTED INFO Order 9449 (store "test-store", environment "sandbox", status "pending"): Square push job started (attempt 1).
+2026-12-10 11:39:29 UTC [frontend] order=9449 PUSH_SENDING INFO Order 9449 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #9449", total=110.00 AUD, customer_linked=no.
+2026-12-10 11:39:29 UTC [frontend] order=9449 SYNC_ERROR_DETAIL ERROR Order 9449 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=fail. code=wqms_api_error http=400 message=Square rejected the request. square_errors=[INVALID_REQUEST_ERROR/BAD_REQUEST detail=The currency is not supported.]
+2026-12-10 11:39:29 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 9449 stopped (failed): INVALID_REQUEST_ERROR/BAD_REQUEST The currency is not supported.
+2026-12-10 11:39:29 UTC [frontend] order=9450 CONFIRM Confirming via "deposit": moving Pending Payment to Preparing.
+2026-12-10 11:39:29 UTC [frontend] order=9450 ON_PREPARING_ENTERED The Preparing hook ran for this catering order.
+2026-12-10 11:39:29 UTC [frontend] order=9450 CATERING_PREPARING INFO Order 9450 (store "test-store", environment "sandbox", status "processing"): Catering order reached Preparing (confirmed via "deposit"). Order sync on: yes. Store found: yes.
+2026-12-10 11:39:30 UTC [frontend] order=9450 PUSH_INLINE INFO Order 9450 (store "test-store", environment "sandbox", status "processing"): Sending to Square now, in the same request.
+2026-12-10 11:39:30 UTC [frontend] order=9450 PUSH_JOB_STARTED INFO Order 9450 (store "test-store", environment "sandbox", status "processing"): Square push job started (attempt 1).
+2026-12-10 11:39:30 UTC [frontend] order=9450 PUSH_SENDING INFO Order 9450 (store "test-store", environment "sandbox", status "processing"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #9450 RCPT RFULL", total=110.00 AUD, customer_linked=no.
+2026-12-10 11:39:30 UTC [frontend] ORDER_CREATED INFO Order 9450 sent to Square as SQ1. (square ref SQ1)
+2026-12-10 11:39:30 UTC [frontend] ORDER_TOTAL_DIFFERS WARNING Square ticket total differs for order ***00 vs 11000).
+2026-12-10 11:39:30 UTC [frontend] order=9450 MARK_PAID do_push: order created in Square; checking whether to mark it paid.
+2026-12-10 11:39:30 UTC [frontend] order=9450 MARK_PAID mark_paid: start. Order total 110.00, paid 110, remaining 0, already marked: no. Payments: deposit square 110 (completed).
+2026-12-10 11:39:30 UTC [frontend] order=9450 MARK_PAID mark_paid: every payment went through Square online; closing the order with a full discount.
+2026-12-10 11:39:30 UTC [frontend] order=9450 MARK_PAID mark_paid (all online): Square order read: ok; state=OPEN, version=1, total=10000, tenders=0.
+2026-12-10 11:39:30 UTC [frontend] order=9450 MARK_PAID mark_paid (all online): 100% discount applied, Square total is now 10000 (needs to be 0).
+2026-12-10 11:39:30 UTC [frontend] order=9450 MARK_PAID mark_paid (all online): FAILED, the full discount did not bring the Square order total to zero.
+2026-12-10 11:39:30 UTC [frontend] CATERING_MARK_PAID_FAILED WARNING Order 9450 could not be marked paid in Square: the full discount did not bring the Square order total to zero. (square ref SQ1)
+2026-12-10 11:39:30 UTC [frontend] order=9450 STATUS_CHANGED Status "pending" -> "processing" (caused by WQMS_Catering_Payment::confirm).
+2026-12-10 11:39:30 UTC [frontend] order=9450 SNAPSHOT_AT_PREPARING status=processing | catering=yes | store_id="test-store" store_found=yes | env_site=sandbox env_on_order="sandbox" | order_sync=yes | link=yes | customers=no | conn_status=connected conn_location=set conn_merchant=set conn_token_expires=2026-12-30 11:39 UTC | deposit_meta="110.00" approved_at="1796902769" via="deposit" | sync_state="synced" square_order_id="SQ1" sync_error="" | as_available=yes as_enqueue_async=yes | DISABLE_WP_CRON=no | on_preparing_hooked(pending)=yes on_preparing_hooked(on-hold)=yes
+2026-12-10 11:39:30 UTC [frontend] order=9450 MARK_PAID record_payment: square 110 recorded (status completed); sending the update to Square.
+2026-12-10 11:39:30 UTC [frontend] order=9450 MARK_PAID do_catering_update: start (attempt 1).
+2026-12-10 11:39:30 UTC [frontend] CATERING_UPDATED INFO Catering figures sent to Square for order 9450. (square ref SQ1)
+2026-12-10 11:39:30 UTC [frontend] order=9450 MARK_PAID do_catering_update: figures and note sent; checking whether to mark the order paid.
+2026-12-10 11:39:30 UTC [frontend] order=9450 MARK_PAID mark_paid: start. Order total 110.00, paid 110, remaining 0, already marked: no. Payments: deposit square 110 (completed).
+2026-12-10 11:39:30 UTC [frontend] order=9450 MARK_PAID mark_paid: every payment went through Square online; closing the order with a full discount.
+2026-12-10 11:39:30 UTC [frontend] order=9450 MARK_PAID mark_paid (all online): Square order read: ok; state=OPEN, version=5, total=10000, tenders=0.
+2026-12-10 11:39:30 UTC [frontend] order=9450 MARK_PAID mark_paid (all online): 100% discount applied, Square total is now 10000 (needs to be 0).
+2026-12-10 11:39:30 UTC [frontend] order=9450 MARK_PAID mark_paid (all online): FAILED, the full discount did not bring the Square order total to zero.
+2026-12-10 11:39:30 UTC [frontend] CATERING_MARK_PAID_FAILED WARNING Order 9450 could not be marked paid in Square: the full discount did not bring the Square order total to zero. (square ref SQ1)
+2026-12-10 11:39:30 UTC [frontend] order=9453 CONFIRM Confirming via "deposit": moving Pending Payment to Preparing.
+2026-12-10 11:39:30 UTC [frontend] order=9453 ON_PREPARING_ENTERED The Preparing hook ran for this catering order.
+2026-12-10 11:39:31 UTC [frontend] order=9453 CATERING_PREPARING INFO Order 9453 (store "test-store", environment "sandbox", status "processing"): Catering order reached Preparing (confirmed via "deposit"). Order sync on: yes. Store found: yes.
+2026-12-10 11:39:31 UTC [frontend] order=9453 PUSH_INLINE INFO Order 9453 (store "test-store", environment "sandbox", status "processing"): Sending to Square now, in the same request.
+2026-12-10 11:39:31 UTC [frontend] order=9453 PUSH_JOB_STARTED INFO Order 9453 (store "test-store", environment "sandbox", status "processing"): Square push job started (attempt 1).
+2026-12-10 11:39:31 UTC [frontend] order=9453 PUSH_SENDING INFO Order 9453 (store "test-store", environment "sandbox", status "processing"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #9453", total=110.00 AUD, customer_linked=no.
+2026-12-10 11:39:31 UTC [frontend] ORDER_CREATED INFO Order 9453 sent to Square as SQ2. (square ref SQ2)
+2026-12-10 11:39:31 UTC [frontend] ORDER_TOTAL_DIFFERS WARNING Square ticket total differs for order ***00 vs 11000).
+2026-12-10 11:39:31 UTC [frontend] order=9453 MARK_PAID do_push: order created in Square; checking whether to mark it paid.
+2026-12-10 11:39:31 UTC [frontend] order=9453 MARK_PAID mark_paid: start. Order total 110.00, paid 27.5, remaining 82.5, already marked: no. Payments: deposit square 27.5 (completed).
+2026-12-10 11:39:31 UTC [frontend] order=9453 MARK_PAID mark_paid: stopped, there is still an amount remaining here, so the order is not paid in full.
+2026-12-10 11:39:31 UTC [frontend] order=9453 STATUS_CHANGED Status "pending" -> "processing" (caused by WQMS_Catering_Payment::confirm).
+2026-12-10 11:39:31 UTC [frontend] order=9453 SNAPSHOT_AT_PREPARING status=processing | catering=yes | store_id="test-store" store_found=yes | env_site=sandbox env_on_order="sandbox" | order_sync=yes | link=yes | customers=no | conn_status=connected conn_location=set conn_merchant=set conn_token_expires=2026-12-30 11:39 UTC | deposit_meta="27.50" approved_at="1796902770" via="deposit" | sync_state="synced" square_order_id="SQ2" sync_error="" | as_available=yes as_enqueue_async=yes | DISABLE_WP_CRON=no | on_preparing_hooked(pending)=yes on_preparing_hooked(on-hold)=yes
+2026-12-10 11:39:31 UTC [frontend] order=9453 MARK_PAID record_payment: square 27.5 recorded (status completed); sending the update to Square.
+2026-12-10 11:39:31 UTC [frontend] order=9453 MARK_PAID do_catering_update: start (attempt 1).
+2026-12-10 11:39:31 UTC [frontend] CATERING_UPDATED INFO Catering figures sent to Square for order 9453. (square ref SQ2)
+2026-12-10 11:39:31 UTC [frontend] order=9453 MARK_PAID do_catering_update: figures and note sent; checking whether to mark the order paid.
+2026-12-10 11:39:31 UTC [frontend] order=9453 MARK_PAID mark_paid: start. Order total 110.00, paid 27.5, remaining 82.5, already marked: no. Payments: deposit square 27.5 (completed).
+2026-12-10 11:39:31 UTC [frontend] order=9453 MARK_PAID mark_paid: stopped, there is still an amount remaining here, so the order is not paid in full.
+2026-12-10 11:39:31 UTC [frontend] order=9452 CONFIRM Confirming via "deposit": moving Pending Payment to Preparing.
+2026-12-10 11:39:31 UTC [frontend] order=9452 ON_PREPARING_ENTERED The Preparing hook ran for this catering order.
+2026-12-10 11:39:31 UTC [frontend] order=9452 CATERING_PREPARING INFO Order 9452 (store "test-store", environment "sandbox", status "processing"): Catering order reached Preparing (confirmed via "deposit"). Order sync on: yes. Store found: yes.
+2026-12-10 11:39:31 UTC [frontend] order=9452 PUSH_INLINE INFO Order 9452 (store "test-store", environment "sandbox", status "processing"): Sending to Square now, in the same request.
+2026-12-10 11:39:31 UTC [frontend] order=9452 PUSH_JOB_STARTED INFO Order 9452 (store "test-store", environment "sandbox", status "processing"): Square push job started (attempt 1).
+2026-12-10 11:39:31 UTC [frontend] order=9452 PUSH_SENDING INFO Order 9452 (store "test-store", environment "sandbox", status "processing"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #9452", total=110.00 AUD, customer_linked=no.
+2026-12-10 11:39:31 UTC [frontend] ORDER_CREATED INFO Order 9452 sent to Square as SQ3. (square ref SQ3)
+2026-12-10 11:39:31 UTC [frontend] ORDER_TOTAL_DIFFERS WARNING Square ticket total differs for order ***00 vs 11000).
+2026-12-10 11:39:31 UTC [frontend] order=9452 MARK_PAID do_push: order created in Square; checking whether to mark it paid.
+2026-12-10 11:39:31 UTC [frontend] order=9452 MARK_PAID mark_paid: start. Order total 110.00, paid 110, remaining 0, already marked: no. Payments: deposit square 110 (completed).
+2026-12-10 11:39:31 UTC [frontend] order=9452 MARK_PAID mark_paid: every payment went through Square online; closing the order with a full discount.
+2026-12-10 11:39:31 UTC [frontend] order=9452 MARK_PAID mark_paid (all online): Square order read: ok; state=OPEN, version=1, total=10000, tenders=0.
+2026-12-10 11:39:31 UTC [frontend] order=9452 MARK_PAID mark_paid (all online): 100% discount applied, Square total is now 10000 (needs to be 0).
+2026-12-10 11:39:31 UTC [frontend] order=9452 MARK_PAID mark_paid (all online): FAILED, the full discount did not bring the Square order total to zero.
+2026-12-10 11:39:31 UTC [frontend] CATERING_MARK_PAID_FAILED WARNING Order 9452 could not be marked paid in Square: the full discount did not bring the Square order total to zero. (square ref SQ3)
+2026-12-10 11:39:31 UTC [frontend] order=9452 STATUS_CHANGED Status "pending" -> "processing" (caused by WQMS_Catering_Payment::confirm).
+2026-12-10 11:39:31 UTC [frontend] order=9452 SNAPSHOT_AT_PREPARING status=processing | catering=yes | store_id="test-store" store_found=yes | env_site=sandbox env_on_order="sandbox" | order_sync=yes | link=yes | customers=no | conn_status=connected conn_location=set conn_merchant=set conn_token_expires=2026-12-30 11:39 UTC | deposit_meta="110.00" approved_at="1796902770" via="deposit" | sync_state="synced" square_order_id="SQ3" sync_error="" | as_available=yes as_enqueue_async=yes | DISABLE_WP_CRON=no | on_preparing_hooked(pending)=yes on_preparing_hooked(on-hold)=yes
+2026-12-10 11:39:31 UTC [frontend] order=9452 MARK_PAID record_payment: square 110 recorded (status completed); sending the update to Square.
+2026-12-10 11:39:31 UTC [frontend] order=9452 MARK_PAID do_catering_update: start (attempt 1).
+2026-12-10 11:39:31 UTC [frontend] CATERING_UPDATED INFO Catering figures sent to Square for order 9452. (square ref SQ3)
+2026-12-10 11:39:31 UTC [frontend] order=9452 MARK_PAID do_catering_update: figures and note sent; checking whether to mark the order paid.
+2026-12-10 11:39:31 UTC [frontend] order=9452 MARK_PAID mark_paid: start. Order total 110.00, paid 110, remaining 0, already marked: no. Payments: deposit square 110 (completed).
+2026-12-10 11:39:31 UTC [frontend] order=9452 MARK_PAID mark_paid: every payment went through Square online; closing the order with a full discount.
+2026-12-10 11:39:31 UTC [frontend] order=9452 MARK_PAID mark_paid (all online): Square order read: ok; state=OPEN, version=5, total=10000, tenders=0.
+2026-12-10 11:39:31 UTC [frontend] order=9452 MARK_PAID mark_paid (all online): 100% discount applied, Square total is now 10000 (needs to be 0).
+2026-12-10 11:39:31 UTC [frontend] order=9452 MARK_PAID mark_paid (all online): FAILED, the full discount did not bring the Square order total to zero.
+2026-12-10 11:39:31 UTC [frontend] CATERING_MARK_PAID_FAILED WARNING Order 9452 could not be marked paid in Square: the full discount did not bring the Square order total to zero. (square ref SQ3)
+--- request FRONTEND / | pid 31540 | user 0 | plugin 1.6.0 | wp 7.2 | wc 11.2.1 | php 8.3.30 ---
+2026-12-10 12:35:32 UTC [frontend] order=9579 ON_PREPARING_IGNORED The Preparing hook ran but the order is not a catering order (no _wqms_catering = yes flag), so nothing was sent to Square.
+2026-12-10 12:35:32 UTC [frontend] order=9579 PUSH_SENDING INFO Order 9579 (store "test-store", environment "sandbox", status "processing"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#9579 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 12:35:32 UTC [frontend] ORDER_CREATED INFO Order 9579 sent to Square as SQ1. (square ref SQ1)
+2026-12-10 12:35:32 UTC [frontend] order=9580 PUSH_SENDING INFO Order 9580 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#9580 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 12:35:32 UTC [frontend] order=9580 SYNC_ERROR_DETAIL ERROR Order 9580 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=fail. code=wqms_api_error http=400 message=Square rejected the request. square_errors=[INVALID_REQUEST_ERROR/BAD_REQUEST detail=The order is not valid.]
+2026-12-10 12:35:32 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 9580 stopped (failed): INVALID_REQUEST_ERROR/BAD_REQUEST The order is not valid.
+2026-12-10 12:35:33 UTC [frontend] order=9581 PUSH_SENDING INFO Order 9581 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#9581 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 12:35:33 UTC [frontend] order=9581 SYNC_ERROR_DETAIL ERROR Order 9581 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=retry. code=wqms_api_error http=500 message=Square rejected the request. square_errors=[API_ERROR/INTERNAL_SERVER_ERROR detail=Try again later.]
+2026-12-10 12:35:33 UTC [frontend] SYNC_RETRY WARNING Square order sync (create) for order 9581 failed on attempt 1; retrying in 60s: API_ERROR/INTERNAL_SERVER_ERROR Try again later.
+2026-12-10 12:35:33 UTC [frontend] order=9582 PUSH_SENDING INFO Order 9582 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#9582 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 12:35:33 UTC [frontend] order=9582 SYNC_ERROR_DETAIL ERROR Order 9582 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=blocked. code=wqms_api_error http=401 message=Square rejected the request. square_errors=[AUTHENTICATION_ERROR/UNAUTHORIZED detail=The token is not valid.]
+2026-12-10 12:35:33 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 9582 stopped (blocked): AUTHENTICATION_ERROR/UNAUTHORIZED The token is not valid.
+2026-12-10 12:35:34 UTC [frontend] order=9583 PUSH_SENDING INFO Order 9583 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=2, metadata_entries=5 (Square max 10), ticket_name="#9583 PAID ONLINE", total=26.95 AUD, customer_linked=no.
+2026-12-10 12:35:34 UTC [frontend] order=9583 SYNC_ERROR_DETAIL ERROR Order 9583 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=blocked. code=wqms_api_error http=403 message=Square rejected the request. square_errors=[AUTHORIZATION_ERROR/INSUFFICIENT_SCOPES detail=Missing ORDERS_WRITE.]
+2026-12-10 12:35:34 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 9583 stopped (blocked): AUTHORIZATION_ERROR/INSUFFICIENT_SCOPES Missing ORDERS_WRITE.
+2026-12-10 12:35:34 UTC [frontend] order=9584 CONTEXT_NO_STORE ERROR Order 9584 (store "removed-store", environment "sandbox", status "pending"): Blocked before calling Square: the store id on the order does not match any store.
+2026-12-10 12:35:34 UTC [frontend] order=9584 SYNC_ERROR_DETAIL ERROR Order 9584 (store "removed-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=fail. code=wqms_sync_no_store http=n/a message=The order's pickup store no longer exists. square_errors=[]
+2026-12-10 12:35:34 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 9584 stopped (failed): The order's pickup store no longer exists.
+2026-12-10 12:35:34 UTC [frontend] order=9585 ON_PREPARING_IGNORED The Preparing hook ran but the order is not a catering order (no _wqms_catering = yes flag), so nothing was sent to Square.
+2026-12-10 12:35:34 UTC [frontend] order=9585 PULL_NO_CHANGE Square shows the pickup as "RESERVED" and the order is "processing": it is already there or further on, so nothing changed.
+2026-12-10 12:35:35 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9585 (version 2). (square ref SQP)
+2026-12-10 12:35:35 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9585 (version 3). (square ref SQP)
+2026-12-10 12:35:35 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9585 (version 4). (square ref SQP)
+2026-12-10 12:35:35 UTC [frontend] order=9585 PULL_NO_CHANGE Square shows the pickup as "RESERVED" and the order is "completed": it is already there or further on, so nothing changed.
+2026-12-10 12:35:35 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9585 (version 5). (square ref SQP)
+2026-12-10 12:35:35 UTC [frontend] order=9585 PULL_STALE Square order version 5 is not newer than the one already applied (5): nothing to do.
+2026-12-10 12:35:35 UTC [frontend] order=9586 ON_PREPARING_IGNORED The Preparing hook ran but the order is not a catering order (no _wqms_catering = yes flag), so nothing was sent to Square.
+2026-12-10 12:35:35 UTC [frontend] order=9586 PULL_NO_CHANGE Square shows the pickup as "PROPOSED" and the order is "processing" (paid: yes): no status change made.
+2026-12-10 12:35:35 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9586 (version 2). (square ref SQN)
+2026-12-10 12:35:36 UTC [frontend] order=9587 ON_PREPARING_IGNORED The Preparing hook ran but the order is not a catering order (no _wqms_catering = yes flag), so nothing was sent to Square.
+2026-12-10 12:35:37 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9587 (version 2). (square ref SQC)
+2026-12-10 12:35:38 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9587 (version 3). (square ref SQC)
+2026-12-10 12:35:38 UTC [frontend] ORDER_PULL_APPLIED INFO Square update applied to order 9588 (version 2). (square ref SQW)
+2026-12-10 12:35:42 UTC [frontend] PAYMENT_ORDER_CREATED INFO Square order created for a catering payment of order 9603. (square ref SQ1)
+2026-12-10 12:35:42 UTC [frontend] PAYMENT_ORDER_SKIPPED WARNING Square order for the catering payment of order 9605 not created; paying without it: INVALID_REQUEST_ERROR/BAD_REQUEST Not valid.
+2026-12-10 12:35:42 UTC [frontend] PAYMENT_ORDER_SKIPPED WARNING Square order for the catering payment of order 9606 not created; paying without it: API_ERROR/INTERNAL_SERVER_ERROR Down.
+2026-12-10 12:35:43 UTC [frontend] order=9610 PUSH_JOB_STARTED INFO Order 9610 (store "test-store", environment "sandbox", status "pending"): Square push job started (attempt 1).
+2026-12-10 12:35:43 UTC [frontend] order=9610 PUSH_SENDING INFO Order 9610 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #9610 RCPT wHEa", total=110.00 AUD, customer_linked=no.
+2026-12-10 12:35:43 UTC [frontend] order=9610 PUSH_SCHEDULE_REFUSED WARNING Order 9610 (store "test-store", environment "sandbox", status "pending"): Square refused the scheduled pickup: code=wqms_api_error http=400 message=Square rejected the request. square_errors=[INVALID_REQUEST_ERROR/BAD_REQUEST detail=pickup_at must be later than the preparation time.] Sending the order again without the schedule.
+2026-12-10 12:35:43 UTC [frontend] ORDER_CREATED INFO Order 9610 sent to Square as SQ1. (square ref SQ1)
+2026-12-10 12:35:43 UTC [frontend] order=9610 MARK_PAID do_push: order created in Square; checking whether to mark it paid.
+2026-12-10 12:35:43 UTC [frontend] order=9610 MARK_PAID mark_paid: start. Order total 110.00, paid 55, remaining 55, already marked: no. Payments: deposit square 55 (completed).
+2026-12-10 12:35:43 UTC [frontend] order=9610 MARK_PAID mark_paid: stopped, there is still an amount remaining here, so the order is not paid in full.
+2026-12-10 12:35:43 UTC [frontend] order=9611 PUSH_JOB_STARTED INFO Order 9611 (store "test-store", environment "sandbox", status "pending"): Square push job started (attempt 1).
+2026-12-10 12:35:44 UTC [frontend] order=9611 PUSH_SENDING INFO Order 9611 (store "test-store", environment "sandbox", status "pending"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #9611", total=110.00 AUD, customer_linked=no.
+2026-12-10 12:35:44 UTC [frontend] order=9611 SYNC_ERROR_DETAIL ERROR Order 9611 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=fail. code=wqms_api_error http=400 message=Square rejected the request. square_errors=[INVALID_REQUEST_ERROR/BAD_REQUEST detail=The currency is not supported.]
+2026-12-10 12:35:44 UTC [frontend] SYNC_FAILED ERROR Square order sync (create) for order 9611 stopped (failed): INVALID_REQUEST_ERROR/BAD_REQUEST The currency is not supported.
+2026-12-10 12:35:44 UTC [frontend] order=9612 CONFIRM Confirming via "deposit": moving Pending Payment to Preparing.
+2026-12-10 12:35:44 UTC [frontend] order=9612 ON_PREPARING_ENTERED The Preparing hook ran for this catering order.
+2026-12-10 12:35:44 UTC [frontend] order=9612 CATERING_PREPARING INFO Order 9612 (store "test-store", environment "sandbox", status "processing"): Catering order reached Preparing (confirmed via "deposit"). Order sync on: yes. Store found: yes.
+2026-12-10 12:35:44 UTC [frontend] order=9612 PUSH_INLINE INFO Order 9612 (store "test-store", environment "sandbox", status "processing"): Sending to Square now, in the same request.
+2026-12-10 12:35:44 UTC [frontend] order=9612 PUSH_JOB_STARTED INFO Order 9612 (store "test-store", environment "sandbox", status "processing"): Square push job started (attempt 1).
+2026-12-10 12:35:44 UTC [frontend] order=9612 PUSH_SENDING INFO Order 9612 (store "test-store", environment "sandbox", status "processing"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #9612 RCPT RFULL", total=110.00 AUD, customer_linked=no.
+2026-12-10 12:35:44 UTC [frontend] ORDER_CREATED INFO Order 9612 sent to Square as SQ1. (square ref SQ1)
+2026-12-10 12:35:44 UTC [frontend] ORDER_TOTAL_DIFFERS WARNING Square ticket total differs for order ***00 vs 11000).
+2026-12-10 12:35:44 UTC [frontend] order=9612 MARK_PAID do_push: order created in Square; checking whether to mark it paid.
+2026-12-10 12:35:44 UTC [frontend] order=9612 MARK_PAID mark_paid: start. Order total 110.00, paid 110, remaining 0, already marked: no. Payments: deposit square 110 (completed).
+2026-12-10 12:35:44 UTC [frontend] order=9612 MARK_PAID mark_paid: every payment went through Square online; closing the order with a full discount.
+2026-12-10 12:35:44 UTC [frontend] order=9612 MARK_PAID mark_paid (all online): Square order read: ok; state=OPEN, version=1, total=10000, tenders=0.
+2026-12-10 12:35:45 UTC [frontend] order=9612 MARK_PAID mark_paid (all online): 100% discount applied, Square total is now 10000 (needs to be 0).
+2026-12-10 12:35:45 UTC [frontend] order=9612 MARK_PAID mark_paid (all online): FAILED, the full discount did not bring the Square order total to zero.
+2026-12-10 12:35:45 UTC [frontend] CATERING_MARK_PAID_FAILED WARNING Order 9612 could not be marked paid in Square: the full discount did not bring the Square order total to zero. (square ref SQ1)
+2026-12-10 12:35:45 UTC [frontend] order=9612 STATUS_CHANGED Status "pending" -> "processing" (caused by WQMS_Catering_Payment::confirm).
+2026-12-10 12:35:45 UTC [frontend] order=9612 SNAPSHOT_AT_PREPARING status=processing | catering=yes | store_id="test-store" store_found=yes | env_site=sandbox env_on_order="sandbox" | order_sync=yes | link=yes | customers=no | conn_status=connected conn_location=set conn_merchant=set conn_token_expires=2026-12-30 12:35 UTC | deposit_meta="110.00" approved_at="1796906144" via="deposit" | sync_state="synced" square_order_id="SQ1" sync_error="" | as_available=yes as_enqueue_async=yes | DISABLE_WP_CRON=no | on_preparing_hooked(pending)=yes on_preparing_hooked(on-hold)=yes
+2026-12-10 12:35:45 UTC [frontend] order=9612 MARK_PAID record_payment: square 110 recorded (status completed); sending the update to Square.
+2026-12-10 12:35:45 UTC [frontend] order=9612 MARK_PAID do_catering_update: start (attempt 1).
+2026-12-10 12:35:45 UTC [frontend] CATERING_UPDATED INFO Catering figures sent to Square for order 9612. (square ref SQ1)
+2026-12-10 12:35:45 UTC [frontend] order=9612 MARK_PAID do_catering_update: figures and note sent; checking whether to mark the order paid.
+2026-12-10 12:35:45 UTC [frontend] order=9612 MARK_PAID mark_paid: start. Order total 110.00, paid 110, remaining 0, already marked: no. Payments: deposit square 110 (completed).
+2026-12-10 12:35:45 UTC [frontend] order=9612 MARK_PAID mark_paid: every payment went through Square online; closing the order with a full discount.
+2026-12-10 12:35:45 UTC [frontend] order=9612 MARK_PAID mark_paid (all online): Square order read: ok; state=OPEN, version=5, total=10000, tenders=0.
+2026-12-10 12:35:45 UTC [frontend] order=9612 MARK_PAID mark_paid (all online): 100% discount applied, Square total is now 10000 (needs to be 0).
+2026-12-10 12:35:45 UTC [frontend] order=9612 MARK_PAID mark_paid (all online): FAILED, the full discount did not bring the Square order total to zero.
+2026-12-10 12:35:45 UTC [frontend] CATERING_MARK_PAID_FAILED WARNING Order 9612 could not be marked paid in Square: the full discount did not bring the Square order total to zero. (square ref SQ1)
+2026-12-10 12:35:45 UTC [frontend] order=9615 CONFIRM Confirming via "deposit": moving Pending Payment to Preparing.
+2026-12-10 12:35:46 UTC [frontend] order=9615 ON_PREPARING_ENTERED The Preparing hook ran for this catering order.
+2026-12-10 12:35:46 UTC [frontend] order=9615 CATERING_PREPARING INFO Order 9615 (store "test-store", environment "sandbox", status "processing"): Catering order reached Preparing (confirmed via "deposit"). Order sync on: yes. Store found: yes.
+2026-12-10 12:35:46 UTC [frontend] order=9615 PUSH_INLINE INFO Order 9615 (store "test-store", environment "sandbox", status "processing"): Sending to Square now, in the same request.
+2026-12-10 12:35:46 UTC [frontend] order=9615 PUSH_JOB_STARTED INFO Order 9615 (store "test-store", environment "sandbox", status "processing"): Square push job started (attempt 1).
+2026-12-10 12:35:46 UTC [frontend] order=9615 PUSH_SENDING INFO Order 9615 (store "test-store", environment "sandbox", status "processing"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #9615", total=110.00 AUD, customer_linked=no.
+2026-12-10 12:35:46 UTC [frontend] ORDER_CREATED INFO Order 9615 sent to Square as SQ2. (square ref SQ2)
+2026-12-10 12:35:46 UTC [frontend] ORDER_TOTAL_DIFFERS WARNING Square ticket total differs for order ***00 vs 11000).
+2026-12-10 12:35:46 UTC [frontend] order=9615 MARK_PAID do_push: order created in Square; checking whether to mark it paid.
+2026-12-10 12:35:46 UTC [frontend] order=9615 MARK_PAID mark_paid: start. Order total 110.00, paid 27.5, remaining 82.5, already marked: no. Payments: deposit square 27.5 (completed).
+2026-12-10 12:35:46 UTC [frontend] order=9615 MARK_PAID mark_paid: stopped, there is still an amount remaining here, so the order is not paid in full.
+2026-12-10 12:35:46 UTC [frontend] order=9615 STATUS_CHANGED Status "pending" -> "processing" (caused by WQMS_Catering_Payment::confirm).
+2026-12-10 12:35:46 UTC [frontend] order=9615 SNAPSHOT_AT_PREPARING status=processing | catering=yes | store_id="test-store" store_found=yes | env_site=sandbox env_on_order="sandbox" | order_sync=yes | link=yes | customers=no | conn_status=connected conn_location=set conn_merchant=set conn_token_expires=2026-12-30 12:35 UTC | deposit_meta="27.50" approved_at="1796906145" via="deposit" | sync_state="synced" square_order_id="SQ2" sync_error="" | as_available=yes as_enqueue_async=yes | DISABLE_WP_CRON=no | on_preparing_hooked(pending)=yes on_preparing_hooked(on-hold)=yes
+2026-12-10 12:35:46 UTC [frontend] order=9615 MARK_PAID record_payment: square 27.5 recorded (status completed); sending the update to Square.
+2026-12-10 12:35:46 UTC [frontend] order=9615 MARK_PAID do_catering_update: start (attempt 1).
+2026-12-10 12:35:46 UTC [frontend] CATERING_UPDATED INFO Catering figures sent to Square for order 9615. (square ref SQ2)
+2026-12-10 12:35:46 UTC [frontend] order=9615 MARK_PAID do_catering_update: figures and note sent; checking whether to mark the order paid.
+2026-12-10 12:35:46 UTC [frontend] order=9615 MARK_PAID mark_paid: start. Order total 110.00, paid 27.5, remaining 82.5, already marked: no. Payments: deposit square 27.5 (completed).
+2026-12-10 12:35:46 UTC [frontend] order=9615 MARK_PAID mark_paid: stopped, there is still an amount remaining here, so the order is not paid in full.
+2026-12-10 12:35:46 UTC [frontend] order=9614 CONFIRM Confirming via "deposit": moving Pending Payment to Preparing.
+2026-12-10 12:35:46 UTC [frontend] order=9614 ON_PREPARING_ENTERED The Preparing hook ran for this catering order.
+2026-12-10 12:35:46 UTC [frontend] order=9614 CATERING_PREPARING INFO Order 9614 (store "test-store", environment "sandbox", status "processing"): Catering order reached Preparing (confirmed via "deposit"). Order sync on: yes. Store found: yes.
+2026-12-10 12:35:46 UTC [frontend] order=9614 PUSH_INLINE INFO Order 9614 (store "test-store", environment "sandbox", status "processing"): Sending to Square now, in the same request.
+2026-12-10 12:35:46 UTC [frontend] order=9614 PUSH_JOB_STARTED INFO Order 9614 (store "test-store", environment "sandbox", status "processing"): Square push job started (attempt 1).
+2026-12-10 12:35:46 UTC [frontend] order=9614 PUSH_SENDING INFO Order 9614 (store "test-store", environment "sandbox", status "processing"): Calling Square CreateOrder: location=LOC-TEST, merchant=MERCHANT-TEST, line_items=1, metadata_entries=10 (Square max 10), ticket_name="[CATERING] #9614", total=110.00 AUD, customer_linked=no.
+2026-12-10 12:35:46 UTC [frontend] ORDER_CREATED INFO Order 9614 sent to Square as SQ3. (square ref SQ3)
+2026-12-10 12:35:46 UTC [frontend] ORDER_TOTAL_DIFFERS WARNING Square ticket total differs for order ***00 vs 11000).
+2026-12-10 12:35:46 UTC [frontend] order=9614 MARK_PAID do_push: order created in Square; checking whether to mark it paid.
+2026-12-10 12:35:46 UTC [frontend] order=9614 MARK_PAID mark_paid: start. Order total 110.00, paid 110, remaining 0, already marked: no. Payments: deposit square 110 (completed).
+2026-12-10 12:35:47 UTC [frontend] order=9614 MARK_PAID mark_paid: every payment went through Square online; closing the order with a full discount.
+2026-12-10 12:35:47 UTC [frontend] order=9614 MARK_PAID mark_paid (all online): Square order read: ok; state=OPEN, version=1, total=10000, tenders=0.
+2026-12-10 12:35:47 UTC [frontend] order=9614 MARK_PAID mark_paid (all online): 100% discount applied, Square total is now 10000 (needs to be 0).
+2026-12-10 12:35:47 UTC [frontend] order=9614 MARK_PAID mark_paid (all online): FAILED, the full discount did not bring the Square order total to zero.
+2026-12-10 12:35:47 UTC [frontend] CATERING_MARK_PAID_FAILED WARNING Order 9614 could not be marked paid in Square: the full discount did not bring the Square order total to zero. (square ref SQ3)
+2026-12-10 12:35:47 UTC [frontend] order=9614 STATUS_CHANGED Status "pending" -> "processing" (caused by WQMS_Catering_Payment::confirm).
+2026-12-10 12:35:47 UTC [frontend] order=9614 SNAPSHOT_AT_PREPARING status=processing | catering=yes | store_id="test-store" store_found=yes | env_site=sandbox env_on_order="sandbox" | order_sync=yes | link=yes | customers=no | conn_status=connected conn_location=set conn_merchant=set conn_token_expires=2026-12-30 12:35 UTC | deposit_meta="110.00" approved_at="1796906145" via="deposit" | sync_state="synced" square_order_id="SQ3" sync_error="" | as_available=yes as_enqueue_async=yes | DISABLE_WP_CRON=no | on_preparing_hooked(pending)=yes on_preparing_hooked(on-hold)=yes
+2026-12-10 12:35:47 UTC [frontend] order=9614 MARK_PAID record_payment: square 110 recorded (status completed); sending the update to Square.
+2026-12-10 12:35:47 UTC [frontend] order=9614 MARK_PAID do_catering_update: start (attempt 1).
+2026-12-10 12:35:47 UTC [frontend] CATERING_UPDATED INFO Catering figures sent to Square for order 9614. (square ref SQ3)
+2026-12-10 12:35:47 UTC [frontend] order=9614 MARK_PAID do_catering_update: figures and note sent; checking whether to mark the order paid.
+2026-12-10 12:35:47 UTC [frontend] order=9614 MARK_PAID mark_paid: start. Order total 110.00, paid 110, remaining 0, already marked: no. Payments: deposit square 110 (completed).
+2026-12-10 12:35:47 UTC [frontend] order=9614 MARK_PAID mark_paid: every payment went through Square online; closing the order with a full discount.
+2026-12-10 12:35:47 UTC [frontend] order=9614 MARK_PAID mark_paid (all online): Square order read: ok; state=OPEN, version=5, total=10000, tenders=0.
+2026-12-10 12:35:47 UTC [frontend] order=9614 MARK_PAID mark_paid (all online): 100% discount applied, Square total is now 10000 (needs to be 0).
+2026-12-10 12:35:47 UTC [frontend] order=9614 MARK_PAID mark_paid (all online): FAILED, the full discount did not bring the Square order total to zero.
+2026-12-10 12:35:47 UTC [frontend] CATERING_MARK_PAID_FAILED WARNING Order 9614 could not be marked paid in Square: the full discount did not bring the Square order total to zero. (square ref SQ3)
+--- request WP-CRON /wp-cron.php | pid 23168 | user 0 | plugin 1.6.0 | wp 7.2 | wc 11.2.1 | php 8.3.30 ---
+2026-12-10 12:36:00 UTC [wp-cron] order=9548 CONTEXT_NO_STORE ERROR Order 9548 (store "test-store", environment "sandbox", status "pending"): Blocked before calling Square: the store id on the order does not match any store.
+2026-12-10 12:36:00 UTC [wp-cron] order=9548 SYNC_ERROR_DETAIL ERROR Order 9548 (store "test-store", environment "sandbox", status "pending"): Step "create" attempt 1 failed, decision=fail. code=wqms_sync_no_store http=n/a message=The order's pickup store no longer exists. square_errors=[]
+2026-12-10 12:36:00 UTC [wp-cron] SYNC_FAILED ERROR Square order sync (create) for order 9548 stopped (failed): The order's pickup store no longer exists.
+--- request FRONTEND /checkout/order-received/8041/ | pid 23168 | user 11 | plugin 1.6.0 | wp 7.2 | wc 11.2.1 | php 8.3.30 ---
+2026-12-10 14:03:08 UTC [frontend] order=8041 CUSTOMER_STATUS Order-received page: customer is told "Order received" (Square pickup state is PROPOSED). Square order: yes; sync on: yes.
+--- request FRONTEND /checkout/order-received/8030/ | pid 23168 | user 11 | plugin 1.6.0 | wp 7.2 | wc 11.2.1 | php 8.3.30 ---
+2026-12-10 14:03:13 UTC [frontend] order=8030 CUSTOMER_STATUS Order-received page: customer is told "Preparing" (catering order paid at the store (not prepay)). Square order: yes; sync on: yes.

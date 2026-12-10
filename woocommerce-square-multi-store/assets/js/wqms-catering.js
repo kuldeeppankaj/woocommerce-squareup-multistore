@@ -88,7 +88,9 @@
 		var hasItems = q.lines.length > 0;
 		var under = hasItems && ! m.met;
 
-		minEl.hidden = m.met;
+		// Nothing is shown before items are chosen: the note only appears once the basket is under the minimum (and when
+		// the customer tries to continue under it).
+		minEl.hidden = m.met || ! hasItems;
 		minEl.classList.toggle( 'is-short', under );
 
 		if ( m.met ) {
@@ -412,13 +414,14 @@
 		return pickupAt.getAttribute( 'data-today-ok' ) === '1';
 	}
 
-	// The note under the field for a pickup booked for today.
+	// The note under the field for a pickup booked for today. It is no longer shown ("ready as soon as possible, and the
+	// store will confirm the time"); the booking itself still works the same, and the field says "Today".
 	function setTodayNote( on ) {
 		var note = root.querySelector( '[data-pickup-note]' );
 
 		if ( note ) {
-			note.textContent = on ? cfg.i18n.pickupTodayNote : '';
-			note.hidden = ! on;
+			note.textContent = '';
+			note.hidden = true;
 		}
 	}
 
@@ -582,7 +585,6 @@
 			// Booked for today: there are no times to show.
 			pickupTitle.textContent = dayText( pk.date, false );
 			pickupSlotsEl.textContent = '';
-			pickupSlotsEl.appendChild( text( 'p', cfg.i18n.pickupTodayNote, 'wqms-pickup__empty' ) );
 		} else if ( pk.date ) {
 			selectDay( pk.date );
 		} else {
@@ -703,6 +705,11 @@
 		checkPickup();
 	}
 
+	// Whether the review needs the upfront-payment consent: the prepay journey, for an order that is not paid in full at once.
+	function consentRequired() {
+		return !! ( prepay && quote && quote.prepay && ! quote.prepay.full && quote.prepay.upfront > 0 && cfg.i18n.consent );
+	}
+
 	function renderReview() {
 		var d = details();
 		var dl = modal.querySelector( '[data-details]' );
@@ -752,8 +759,13 @@
 		var sumRows = [ [ cfg.i18n.subtotal, quote.formatted.subtotal ], [ cfg.i18n.gst, quote.formatted.tax ], [ cfg.i18n.estimated, quote.formatted.total, true ] ];
 
 		if ( prepay && quote.prepay ) {
-			sumRows.push( [ cfg.i18n.upfrontNow, quote.prepay.upfront_fmt, false, 'wqms-catering__sum--due' ] );
-			sumRows.push( [ cfg.i18n.remainingLater, quote.prepay.remaining_fmt ] );
+			if ( quote.prepay.full ) {
+				// Under the threshold the whole order is paid now: no upfront share and no balance at pickup.
+				sumRows.push( [ cfg.i18n.payNowFull, quote.prepay.upfront_fmt, false, 'wqms-catering__sum--due' ] );
+			} else {
+				sumRows.push( [ cfg.i18n.upfrontNow, quote.prepay.upfront_fmt, false, 'wqms-catering__sum--due' ] );
+				sumRows.push( [ cfg.i18n.remainingLater, quote.prepay.remaining_fmt ] );
+			}
 		}
 
 		sumRows.forEach( function ( row ) {
@@ -769,7 +781,48 @@
 		} );
 
 		if ( prepay ) {
-			modal.querySelector( '[data-deposit]' ).textContent = cfg.i18n.prepayNote;
+			// From the threshold up the customer ticks a consent for the upfront payment, and that replaces the note.
+			// Under it the whole order is paid now, and the note stays as it was.
+			var needConsent = consentRequired();
+			var noticeEl = modal.querySelector( '[data-notice]' );
+			var consentEl = modal.querySelector( '[data-consent]' );
+			var consentBox = modal.querySelector( '[data-consent-input]' );
+
+			modal.querySelector( '[data-deposit]' ).textContent = quote.prepay && quote.prepay.full ? cfg.i18n.prepayNoteFull : cfg.i18n.prepayNote;
+
+			if ( noticeEl ) {
+				noticeEl.hidden = needConsent;
+			}
+
+			if ( consentEl && consentBox ) {
+				// Always unticked when the review opens or the amounts change: the agreement is to these amounts.
+				consentBox.checked = false;
+				consentEl.classList.remove( 'is-missing' );
+				consentEl.hidden = ! needConsent;
+
+				if ( needConsent ) {
+					// The wording with the amounts picked out in bold (built from text nodes, nothing is parsed as HTML).
+					var consentText = consentEl.querySelector( '[data-consent-text]' );
+					var amounts = {
+						'%1$s': quote.prepay.upfront_fmt,
+						'%2$s': String( quote.prepay.percent ) + '%',
+						'%3$s': quote.prepay.remaining_fmt
+					};
+
+					consentText.textContent = '';
+					cfg.i18n.consent.split( /(%[123]\$s)/ ).forEach( function ( part ) {
+						if ( ! part ) {
+							return;
+						}
+
+						if ( Object.prototype.hasOwnProperty.call( amounts, part ) ) {
+							consentText.appendChild( text( part === '%2$s' ? 'span' : 'strong', amounts[ part ] ) );
+						} else {
+							consentText.appendChild( document.createTextNode( part ) );
+						}
+					} );
+				}
+			}
 		} else {
 			modal.querySelector( '[data-deposit]' ).textContent = quote.total >= cfg.threshold ? cfg.i18n.depositOver : cfg.i18n.depositUnder;
 		}
@@ -789,6 +842,21 @@
 		if ( lastFocus && lastFocus.focus ) {
 			lastFocus.focus();
 		}
+	}
+
+	var consentInput = modal.querySelector( '[data-consent-input]' );
+
+	if ( consentInput ) {
+		consentInput.addEventListener( 'change', function () {
+			var wrap = modal.querySelector( '[data-consent]' );
+
+			if ( consentInput.checked ) {
+				if ( wrap ) {
+					wrap.classList.remove( 'is-missing' );
+				}
+				show( modalError, '' );
+			}
+		} );
 	}
 
 	form.addEventListener( 'submit', function ( e ) {
@@ -921,6 +989,20 @@
 	submitBtn.addEventListener( 'click', function () {
 		var d = details();
 		var label = submitBtn.textContent;
+		var consentBox = modal.querySelector( '[data-consent-input]' );
+		var consentEl = modal.querySelector( '[data-consent]' );
+
+		// Without the consent the order does not go on (the server checks this too).
+		if ( consentRequired() && ! ( consentBox && consentBox.checked ) ) {
+			show( modalError, cfg.i18n.consentNeeded );
+			if ( consentEl ) {
+				consentEl.classList.add( 'is-missing' );
+			}
+			if ( consentBox ) {
+				consentBox.focus();
+			}
+			return;
+		}
 
 		submitBtn.disabled = true;
 		submitBtn.textContent = cfg.i18n.submitting;
@@ -937,6 +1019,10 @@
 
 		if ( prepay ) {
 			data.store = d.store;
+		}
+
+		if ( consentRequired() ) {
+			data.consent = '1';
 		}
 
 		if ( pickupAt ) {

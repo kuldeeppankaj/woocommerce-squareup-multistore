@@ -1,9 +1,13 @@
 /*
- * Order review: the compact form and its pop-up.
- * Loaded on the My Account pages and the Order Received page. One small card, no scrolling on a normal screen.
+ * Order review: the review form, its thank-you state and the pop-up.
+ * Loaded on the My Account pages and the Order Received page.
+ *
+ * Layout: the photo of the first item on the left, the form on the right (stacked, photo on top, when the card is narrow).
+ * The card picks its layout from its own width (container query), so the same markup suits a wide page, the pop-up and the
+ * narrow standalone page. Without container-query support it simply stays stacked.
  */
 
-/* ---------- The form (also used inline on pages) ---------- */
+/* ---------- The card (also used inline on pages) ---------- */
 
 .mor-c,
 .mor-c *,
@@ -18,35 +22,51 @@
 	--mor-soft: var(--md-olive-soft, #eef0dc);
 	--mor-line: var(--md-line, #e4dfd1);
 	--mor-muted: var(--md-muted, #5c5c52);
-	--mor-star: #d99a00;
+	--mor-star: var(--md-olive, #62652b);
 
 	position: relative;
-	padding: 30px 30px 24px;
-	text-align: center;
+	padding: 18px 20px;
+	text-align: left;
 	color: #1c1c18;
 	font: inherit;
+	container-type: inline-size;
+	container-name: morc;
+}
+
+.mor-c__form {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 20px;
+	margin: 0;
 }
 
 /* The parent theme restyles headings, buttons and form fields: set what this card needs explicitly. */
 body .mor-c h2.mor-c__title {
-	margin: 0 0 6px;
+	margin: 0 0 2px;
 	padding: 0;
-	font-size: 26px;
+	font-size: 24px;
 	line-height: 1.15;
 	font-weight: 700;
 	letter-spacing: 0;
 	text-transform: none;
-	text-align: center;
-	color: #2f3114;
+	text-align: left;
+	color: #1c1c18;
 }
 
 body .mor-c h2.mor-c__title:focus {
 	outline: none;
 }
 
+.mor-c__sub {
+	margin: 0 0 2px;
+	font-size: 15px;
+	line-height: 1.4;
+	color: var(--mor-muted);
+}
+
 .mor-c__order {
-	margin: 0 0 16px;
-	font-size: 14px;
+	margin: 0 0 10px;
+	font-size: 13px;
 	line-height: 1.4;
 	color: var(--mor-muted);
 }
@@ -72,9 +92,68 @@ body .mor-c h2.mor-c__title:focus {
 	overflow: hidden;
 }
 
+/* The picture: the first item's photo, or a small star drawing. */
+.mor-c__media {
+	position: relative;
+	height: 150px;
+	overflow: hidden;
+	border-radius: 14px;
+	background: var(--mor-soft);
+}
+
+.mor-c__media img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.mor-c__media--art {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.mor-c__media--art svg {
+	width: 96px;
+	height: 96px;
+}
+
+.mor-c__more {
+	position: absolute;
+	left: 10px;
+	bottom: 10px;
+	padding: 4px 10px;
+	border-radius: 999px;
+	background: rgba(28, 28, 24, 0.68);
+	color: #fff;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+/* Wide enough: photo on the left, the form on the right. */
+@container morc (min-width: 720px) {
+	.mor-c__form {
+		grid-template-columns: 340px minmax(0, 1fr);
+		gap: 24px;
+		align-items: center;
+	}
+
+	.mor-c__media {
+		height: auto;
+		aspect-ratio: 16 / 10;
+		align-self: center;
+	}
+}
+
 /* Stars: radio buttons drawn as stars. The DOM runs 5 to 1 and is shown in reverse, so "this star and every lower one" is
-   just "this and the siblings after it". */
+   just "this and the siblings after it". With the order reversed, flex-end is the LEFT edge. */
 .mor-c__rating {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 14px;
 	margin: 0;
 	padding: 0;
 	border: 0;
@@ -85,8 +164,8 @@ body .mor-c h2.mor-c__title:focus {
 	position: relative;
 	display: flex;
 	flex-direction: row-reverse;
-	justify-content: center;
-	gap: 6px;
+	justify-content: flex-end;
+	gap: 4px;
 }
 
 .mor-c__stars input {
@@ -108,6 +187,8 @@ body .mor-c h2.mor-c__title:focus {
 
 .mor-c__stars svg {
 	display: block;
+	width: 34px;
+	height: 34px;
 	fill: transparent;
 	stroke: var(--mor-olive);
 	transition: fill 0.12s ease, stroke 0.12s ease, transform 0.12s ease;
@@ -130,24 +211,26 @@ body .mor-c h2.mor-c__title:focus {
 }
 
 .mor-c__hint {
-	min-height: 22px;
-	margin: 6px 0 0;
+	min-height: 20px;
+	margin: 0;
 	font-size: 15px;
 	font-weight: 600;
 	color: var(--mor-olive);
 }
 
-/* Comment. */
+/* Comment, with its counter inside the box. */
 .mor-c__field {
-	margin: 10px 0 0;
+	position: relative;
+	margin: 8px 0 0;
 }
 
 body .mor-c .mor-c__field textarea {
 	display: block;
 	width: 100%;
+	height: 86px;
 	min-height: 0;
 	margin: 0;
-	padding: 12px 14px;
+	padding: 10px 14px 26px;
 	border: 1px solid #d9d3c2;
 	border-radius: 14px;
 	background: #fff;
@@ -155,7 +238,7 @@ body .mor-c .mor-c__field textarea {
 	color: #1c1c18;
 	font: inherit;
 	font-size: 15px;
-	line-height: 1.45;
+	line-height: 1.5;
 	resize: none;
 }
 
@@ -166,16 +249,18 @@ body .mor-c .mor-c__field textarea:focus {
 }
 
 .mor-c__count {
-	display: block;
-	min-height: 16px;
-	margin-top: 4px;
-	text-align: right;
+	position: absolute;
+	right: 14px;
+	bottom: 9px;
+	margin: 0;
 	font-size: 12px;
+	line-height: 1;
 	color: var(--mor-muted);
+	pointer-events: none;
 }
 
 .mor-c__error {
-	margin: 6px 0 0;
+	margin: 10px 0 0;
 	padding: 10px 12px;
 	border-radius: 10px;
 	background: #fbeaea;
@@ -186,18 +271,28 @@ body .mor-c .mor-c__field textarea:focus {
 }
 
 .mor-c__note {
-	margin: 12px 0 0;
+	margin: 8px 0 0;
 	font-size: 12px;
 	line-height: 1.5;
 	color: var(--mor-muted);
 }
 
+/* Cancel and Submit, on one row at the right. */
+.mor-c__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px 22px;
+	margin-top: 10px;
+}
+
 /* The parent theme paints buttons with ::before/::after layers and uppercases them: reset that here. */
 body .mor-c .mor-c__submit {
-	display: block;
-	width: 100%;
-	margin: 14px 0 0;
-	padding: 14px 24px;
+	display: inline-block;
+	width: auto;
+	margin: 0;
+	padding: 11px 26px;
 	border: 0;
 	border-radius: 999px;
 	background: var(--mor-olive);
@@ -213,8 +308,32 @@ body .mor-c .mor-c__submit {
 	transition: background 0.15s ease;
 }
 
+body .mor-c .mor-c__cancel {
+	display: none;
+	margin: 0;
+	padding: 10px 6px;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	box-shadow: none;
+	color: var(--mor-olive-dark);
+	font: inherit;
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 1.2;
+	text-transform: none;
+	cursor: pointer;
+}
+
+/* Cancel needs JavaScript (it closes the pop-up or clears the form). */
+html.mor-js body .mor-c .mor-c__cancel {
+	display: inline-block;
+}
+
 body .mor-c .mor-c__submit::before,
-body .mor-c .mor-c__submit::after {
+body .mor-c .mor-c__submit::after,
+body .mor-c .mor-c__cancel::before,
+body .mor-c .mor-c__cancel::after {
 	display: none;
 }
 
@@ -224,6 +343,12 @@ body .mor-c .mor-c__submit:focus-visible {
 	color: #fff;
 }
 
+body .mor-c .mor-c__cancel:hover,
+body .mor-c .mor-c__cancel:focus-visible {
+	background: var(--mor-soft);
+	color: var(--mor-olive-dark);
+}
+
 body .mor-c .mor-c__submit:disabled {
 	opacity: 0.6;
 	cursor: default;
@@ -231,16 +356,19 @@ body .mor-c .mor-c__submit:disabled {
 
 /* ---------- Thank-you state ---------- */
 
-.mor-c--done {
-	padding-bottom: 26px;
+.mor-c--done .mor-c__main {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	justify-content: center;
 }
 
 .mor-c__badge {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 56px;
-	height: 56px;
+	width: 46px;
+	height: 46px;
 	margin: 0 0 12px;
 	border-radius: 50%;
 	background: var(--mor-olive);
@@ -256,6 +384,7 @@ body .mor-c .mor-c__submit:disabled {
 }
 
 .mor-c__quote {
+	width: 100%;
 	margin: 0 0 4px;
 	padding: 10px 14px;
 	border-radius: 12px;
@@ -268,19 +397,24 @@ body .mor-c .mor-c__submit:disabled {
 	overflow-wrap: anywhere;
 }
 
+.mor-c--done .mor-c__title {
+	margin-bottom: 10px;
+}
+
 /* The Done button only makes sense inside the pop-up. */
 body .mor-c .mor-c__done-btn {
 	display: none;
 }
 
 body .mor-c-dialog .mor-c .mor-c__done-btn {
-	display: block;
+	display: inline-block;
+	margin-top: 14px;
 }
 
 /* ---------- Pop-up ---------- */
 
 .mor-c-dialog {
-	width: min(460px, calc(100vw - 32px));
+	width: min(800px, calc(100vw - 32px));
 	max-width: 100%;
 	max-height: calc(100vh - 32px);
 	max-height: calc(100dvh - 32px);
@@ -314,22 +448,30 @@ body .mor-c-dialog .mor-c .mor-c__done-btn {
 	}
 }
 
+.mor-c-dialog .mor-c {
+	padding: 22px;
+}
+
+body .mor-c-dialog .mor-c h2.mor-c__title {
+	padding-right: 40px; /* Keeps the heading clear of the close button. */
+}
+
 body .mor-c-dialog .mor-c-dialog__close {
 	position: absolute;
-	top: 10px;
-	right: 12px;
+	top: 12px;
+	right: 14px;
 	z-index: 1;
-	width: 36px;
-	height: 36px;
+	width: 38px;
+	height: 38px;
 	margin: 0;
 	padding: 0;
 	border: 0;
 	border-radius: 50%;
-	background: transparent;
-	box-shadow: none;
-	color: #5c5c52;
+	background: #fff;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+	color: #1c1c18;
 	font: inherit;
-	font-size: 28px;
+	font-size: 26px;
 	line-height: 1;
 	text-transform: none;
 	cursor: pointer;
@@ -378,8 +520,26 @@ html.mor-c-lock {
 }
 
 .mor-c-chip > span {
-	color: #d99a00;
+	color: var(--md-olive, #62652b);
 	letter-spacing: 0.05em;
+}
+
+/* ---------- Inline on a page (Order Received, order page) ---------- */
+
+.mor-inline {
+	max-width: 900px;
+	margin: 0 auto 24px;
+	border: 1px solid var(--md-line, #e4dfd1);
+	border-radius: 18px;
+	background: #fffdf8;
+	box-shadow: 0 1px 2px rgba(28, 28, 24, 0.04);
+}
+
+/* On the thank-you page and the order page the review card sits under the order cards and is as wide as they are. */
+.manoush-thankyou .mor-inline,
+.manoush-view .mor-inline {
+	max-width: none;
+	margin: 20px 0;
 }
 
 /* ---------- Small screens: the pop-up becomes a sheet from the bottom ---------- */
@@ -393,12 +553,30 @@ html.mor-c-lock {
 		max-height: 94dvh;
 	}
 
+	.mor-c-dialog .mor-c,
 	.mor-c {
-		padding: 26px 18px 20px;
+		padding: 16px;
 	}
 
 	body .mor-c h2.mor-c__title {
 		font-size: 23px;
+	}
+
+	.mor-c__media {
+		height: 130px;
+	}
+
+	.mor-c__actions {
+		justify-content: space-between;
+	}
+
+	body .mor-c .mor-c__submit {
+		flex: 1 1 auto;
+		text-align: center;
+	}
+
+	.mor-inline {
+		margin-bottom: 18px;
 	}
 }
 
@@ -412,6 +590,15 @@ html.mor-c-lock {
 	}
 }
 
-.mor-c--done .mor-c__title {
-	margin-bottom: 10px;
+/* ---------- Review view opened from the email (no billing details, just the form) ---------- */
+
+.mor-limited__more {
+	margin: 4px 0 0;
+	text-align: center;
+	font-size: 14px;
+}
+
+body .mor-limited__more a {
+	color: var(--md-olive, #62652b);
+	text-decoration: underline;
 }

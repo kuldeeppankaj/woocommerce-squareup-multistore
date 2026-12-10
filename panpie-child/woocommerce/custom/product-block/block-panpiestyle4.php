@@ -83,6 +83,7 @@ if ($product->get_type() == 'variable') {
 					?>
 				</a>
 			</div>
+			<?php if ( class_exists( 'Manoush_OR_Product_Page' ) ) { echo Manoush_OR_Product_Page::card_badge( $product ); /* Escaped in the method. */ } ?>
 			<?php /* Hover add-to-cart overlay removed: button and quantity are printed under the price (manoush_card_actions). */ ?>
 		</div>
 		<div class="item-content">

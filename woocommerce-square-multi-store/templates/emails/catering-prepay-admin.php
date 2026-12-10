@@ -18,7 +18,7 @@ $store = $data['store'];
 
 do_action( 'woocommerce_email_header', $email_heading, $email );
 ?>
-<p><?php esc_html_e( 'A customer has paid the upfront payment for a catering order, so it is confirmed and now Preparing. Nothing needs approving: the store manages it from Square.', 'woocommerce-square-multi-store' ); ?></p>
+<p><?php echo (float) $data['balance'] > 0 ? esc_html__( 'A customer has paid the upfront payment for a catering order, so it is confirmed and now Preparing. Nothing needs approving: the store manages it from Square.', 'woocommerce-square-multi-store' ) : esc_html__( 'A customer has paid a catering order in full (it was under the upfront-payment threshold), so it is confirmed and now Preparing. Nothing needs approving and nothing is left to collect: the store manages it from Square.', 'woocommerce-square-multi-store' ); ?></p>
 
 <p>
 	<strong><?php esc_html_e( 'Order ID:', 'woocommerce-square-multi-store' ); ?></strong> #<?php echo esc_html( $data['number'] ); ?><br />
@@ -41,7 +41,7 @@ do_action( 'woocommerce_email_header', $email_heading, $email );
 	<tr><td colspan="2" style="text-align:right"><strong><?php esc_html_e( 'Order total', 'woocommerce-square-multi-store' ); ?></strong></td><td style="text-align:right"><strong><?php echo esc_html( call_user_func( $m, (float) $data['total'] ) ); ?></strong></td></tr>
 	<tr>
 		<td colspan="2" style="text-align:right">
-			<?php esc_html_e( 'Upfront payment received', 'woocommerce-square-multi-store' ); ?>
+			<?php echo (float) $data['balance'] > 0 ? esc_html__( 'Upfront payment received', 'woocommerce-square-multi-store' ) : esc_html__( 'Payment received in full', 'woocommerce-square-multi-store' ); ?>
 			<?php echo '' !== $data['paid_via'] ? esc_html( '(' . $data['paid_via'] . ')' ) : ''; ?>
 		</td>
 		<td style="text-align:right"><?php echo esc_html( call_user_func( $m, (float) $data['paid'] ) ); ?></td>

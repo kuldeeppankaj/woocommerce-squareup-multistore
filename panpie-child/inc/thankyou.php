@@ -97,7 +97,7 @@ function manoush_ty_subtitle( $order ) {
     $cat = function_exists( 'manoush_cat_status_sentence' ) ? manoush_cat_status_sentence( $order ) : '';
 
     if ( $order->has_status( 'completed' ) ) {
-        return __( 'Your order has been picked up. Enjoy!', 'panpie' );
+        return __( "Thanks for ordering with us. We'd love to hear how it was.", 'panpie' );
     }
 
     if ( $order->has_status( 'prepared' ) ) {
@@ -113,6 +113,40 @@ function manoush_ty_subtitle( $order ) {
     }
 
     return __( "We've received your order and are confirming your payment.", 'panpie' );
+}
+
+/**
+ * The page heading, by the same stages as the progress bar.
+ *
+ * - waiting for payment (pending / on-hold):  "Thanks, we are confirming your order!"
+ * - received, the store has not started yet:  "Thanks, your order has been received!"
+ * - preparing:                                "Thanks, your order is being prepared!"
+ * - ready for pickup:                         "Your order is ready for pickup!"
+ * - completed (picked up):                    "Thank you, your order has been delivered!"
+ *
+ * @param WC_Order $order Order.
+ * @return string
+ */
+function manoush_ty_title( $order ) {
+    if ( $order->has_status( 'completed' ) ) {
+        $title = __( 'Thank you, your order has been delivered!', 'panpie' );
+    } elseif ( $order->has_status( 'prepared' ) ) {
+        $title = __( 'Your order is ready for pickup!', 'panpie' );
+    } elseif ( $order->has_status( 'processing' ) ) {
+        $title = ( function_exists( 'manoush_cat_awaiting_store' ) && manoush_cat_awaiting_store( $order ) )
+            ? __( 'Thanks, your order has been received!', 'panpie' )
+            : __( 'Thanks, your order is being prepared!', 'panpie' );
+    } else {
+        $title = __( 'Thanks, we are confirming your order!', 'panpie' );
+    }
+
+    /**
+     * The page heading of the thank-you page.
+     *
+     * @param string   $title Heading for the order's stage.
+     * @param WC_Order $order Order.
+     */
+    return (string) apply_filters( 'manoush_ty_title', $title, $order );
 }
 
 /**

@@ -13,11 +13,23 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+
+// Opened from the review email (inc/order-reviews/class-manoush-or-link.php): the cart WooCommerce just emptied is put back, and a
+// visitor who is not the signed-in owner gets only the review view: the form and the items, never the billing details.
+$mor_limited = false;
+if ( $order && class_exists( 'Manoush_OR_Link' ) ) {
+    Manoush_OR_Link::restore_cart();
+    $mor_limited = Manoush_OR_Link::is_limited_view( $order );
+}
 ?>
 
 <div class="woocommerce-order">
 
-<?php if ( $order ) : ?>
+<?php if ( $mor_limited ) : ?>
+
+    <?php echo Manoush_OR_Link::limited_html( $order ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+
+<?php elseif ( $order ) : ?>
 
     <?php do_action( 'woocommerce_before_thankyou', $order->get_id() ); ?>
 
@@ -47,6 +59,13 @@ defined( 'ABSPATH' ) || exit;
         // Page subtitle by status (a catering order that still owes its balance says so).
         $subtitle = manoush_ty_subtitle( $order );
         $cat_pay  = function_exists( 'manoush_cat_pay_state' ) ? manoush_cat_pay_state( $order ) : null;
+
+        // Once the order is picked up (completed) the progress bar has nothing left to say: the page thanks the customer and
+        // shows the review section in its place. Before that, the status and the progress bar show as usual.
+        $is_done = $order->has_status( 'completed' ) && class_exists( 'Manoush_OR_Compact' );
+
+        // The heading follows the order's stage, like the progress bar (inc/thankyou.php).
+        $title = manoush_ty_title( $order );
         ?>
 
         <div class="manoush-thankyou-wrapper">
@@ -56,7 +75,7 @@ defined( 'ABSPATH' ) || exit;
                 <div class="manoush-thankyou__title">
                     <span class="manoush-thankyou__check"><?php echo manoush_ty_icon( 'check' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
                     <div>
-                        <h1><?php esc_html_e( 'Thanks, your order is confirmed!', 'panpie' ); ?></h1>
+                        <h1><?php echo esc_html( $title ); ?></h1>
                         <p><?php echo esc_html( $subtitle ); ?></p>
                     </div>
                 </div>
@@ -83,6 +102,16 @@ defined( 'ABSPATH' ) || exit;
                     </li>
                 </ul>
 
+                <?php if ( $is_done ) : ?>
+
+                    <?php
+                    // Order review, right here on the page: the form, or the customer's own review once they have sent one
+                    // (inc/order-reviews).
+                    echo Manoush_OR_Compact::inline( $order ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                    ?>
+
+                <?php else : ?>
+
                 <!-- Status + progress -->
                 <section class="manoush-thankyou__status" aria-label="<?php esc_attr_e( 'Order progress', 'panpie' ); ?>">
 
@@ -106,13 +135,9 @@ defined( 'ABSPATH' ) || exit;
                     </ol>
                 </section>
 
-                <?php
-                // Order review: the customer's own review once they have left one. The invitation to review is the
-                // "Rate Your Order" button under the Billing details card below, so it is not repeated here (inc/order-reviews).
-                if ( class_exists( 'Manoush_OR_Account' ) ) {
-                    echo Manoush_OR_Account::card( $order, false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-                }
+                <?php endif; ?>
 
+                <?php
                 // The order table that fires this hook is replaced by the cards, so
                 // fire it for catering orders awaiting payment: the plugin shows its
                 // Pay Now box there.
@@ -205,14 +230,6 @@ defined( 'ABSPATH' ) || exit;
                             </div>
                         </section>
 
-                        <?php
-                        // "Rate Your Order", under the Billing details card: only once the order is Picked Up (completed) and
-                        // not reviewed yet (inc/order-reviews).
-                        if ( class_exists( 'Manoush_OR_Account' ) ) {
-                            echo Manoush_OR_Account::rate_button( $order ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-                        }
-                        ?>
-
                     </div>
                 </div>
 
@@ -260,8 +277,8 @@ defined( 'ABSPATH' ) || exit;
 
         <?php
         // Order review for orders that do not use the custom layout (inc/order-reviews).
-        if ( class_exists( 'Manoush_OR_Account' ) ) {
-            echo Manoush_OR_Account::card( $order ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        if ( class_exists( 'Manoush_OR_Compact' ) ) {
+            echo Manoush_OR_Compact::inline( $order ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
         }
         ?>
 

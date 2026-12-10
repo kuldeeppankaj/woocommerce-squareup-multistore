@@ -33,16 +33,16 @@ class Manoush_OR_Request {
 	/* -------------------------------------------------------------- URLs */
 
 	/**
-	 * Link in the email that opens the review form (see Manoush_OR_Form).
+	 * Link in the email: the order's own thank-you page with the review form on it (see Manoush_OR_Link). The order key in the
+	 * link is the proof that the order is theirs, the same way WooCommerce protects its own guest order links, so nobody is asked
+	 * to log in.
 	 *
-	 * The order key is the guest's proof that the order is theirs, the same way WooCommerce
-	 * protects its own guest order links.
-	 *
-	 * @param WC_Order $order Order.
+	 * @param WC_Order $order  Order.
+	 * @param int      $rating Star to pre-select (the stars in the email), 0 for none.
 	 * @return string
 	 */
-	public static function review_url( $order ) {
-		return apply_filters( 'manoush_or_review_url', Manoush_OR_Form::review_url( $order, true ), $order );
+	public static function review_url( $order, $rating = 0 ) {
+		return apply_filters( 'manoush_or_review_url', Manoush_OR_Link::url( $order, $rating ), $order, $rating );
 	}
 
 	/* ---------------------------------------------------------- Scheduling */

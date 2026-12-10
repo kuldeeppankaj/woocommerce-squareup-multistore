@@ -19,7 +19,9 @@ $sname = '' !== $data['store']['name'] ? $data['store']['name'] : __( 'your stor
 echo '= ' . esc_html( wp_strip_all_tags( $email_heading ) ) . " =\n\n";
 
 /* translators: %s: upfront amount paid. */
-echo esc_html( sprintf( __( 'Thank you. We have received your upfront payment of %s, so your catering order is confirmed.', 'woocommerce-square-multi-store' ), call_user_func( $m, (float) $data['upfront_paid'] ) ) ) . "\n\n";
+echo esc_html( sprintf( $owed > 0
+	? __( 'Thank you. We have received your upfront payment of %s, so your catering order is confirmed.', 'woocommerce-square-multi-store' )
+	: __( 'Thank you. We have received your payment of %s, so your catering order is confirmed and paid in full.', 'woocommerce-square-multi-store' ), call_user_func( $m, (float) $data['upfront_paid'] ) ) ) . "\n\n";
 
 /* translators: 1: order number, 2: catering reference. */
 echo esc_html( sprintf( __( 'Order #%1$s (%2$s)', 'woocommerce-square-multi-store' ), $data['number'], $data['reference'] ) ) . "\n";
@@ -56,8 +58,12 @@ echo esc_html__( '(Item prices are ex GST.)', 'woocommerce-square-multi-store' )
 echo esc_html( sprintf( '%s: %s', __( 'Subtotal (ex GST)', 'woocommerce-square-multi-store' ), call_user_func( $m, $data['subtotal'] ) ) ) . "\n";
 echo esc_html( sprintf( '%s: %s', $data['gst_label'], call_user_func( $m, $data['tax'] ) ) ) . "\n";
 echo esc_html( sprintf( '%s: %s', __( 'Order total', 'woocommerce-square-multi-store' ), call_user_func( $m, $data['total'] ) ) ) . "\n";
-echo esc_html( sprintf( '%s: %s', __( 'Upfront payment received', 'woocommerce-square-multi-store' ), call_user_func( $m, (float) $data['upfront_paid'] ) ) ) . ( '' !== $data['paid_on'] ? ' (' . esc_html( $data['paid_on'] ) . ')' : '' ) . "\n";
-echo esc_html( sprintf( '%s: %s', __( 'Remaining balance (payable on pickup)', 'woocommerce-square-multi-store' ), call_user_func( $m, $owed ) ) ) . "\n\n";
+echo esc_html( sprintf( '%s: %s', $owed > 0 ? __( 'Upfront payment received', 'woocommerce-square-multi-store' ) : __( 'Payment received in full', 'woocommerce-square-multi-store' ), call_user_func( $m, (float) $data['upfront_paid'] ) ) ) . ( '' !== $data['paid_on'] ? ' (' . esc_html( $data['paid_on'] ) . ')' : '' ) . "\n";
+if ( $owed > 0 ) {
+	echo esc_html( sprintf( '%s: %s', __( 'Remaining balance (payable on pickup)', 'woocommerce-square-multi-store' ), call_user_func( $m, $owed ) ) ) . "\n\n";
+} else {
+	echo "\n";
+}
 
 echo esc_html__( 'Track your order:', 'woocommerce-square-multi-store' ) . ' ' . esc_url_raw( $data['view_url'] ) . "\n";
 echo esc_html__( 'Download invoice (PDF):', 'woocommerce-square-multi-store' ) . ' ' . esc_url_raw( $data['pdf_url'] ) . "\n";

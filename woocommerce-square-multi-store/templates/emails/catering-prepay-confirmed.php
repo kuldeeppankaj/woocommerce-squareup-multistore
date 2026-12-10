@@ -66,7 +66,9 @@ $owed   = (float) $data['balance'];
 		<p style="margin:0">
 			<?php
 			/* translators: %s: upfront amount paid. */
-			echo wp_kses_post( sprintf( __( 'Thank you. We have received your upfront payment of <strong>%s</strong>, so your catering order is confirmed.', 'woocommerce-square-multi-store' ), esc_html( call_user_func( $m, (float) $data['upfront_paid'] ) ) ) );
+			echo wp_kses_post( sprintf( $owed > 0
+					? __( 'Thank you. We have received your upfront payment of <strong>%s</strong>, so your catering order is confirmed.', 'woocommerce-square-multi-store' )
+					: __( 'Thank you. We have received your payment of <strong>%s</strong>, so your catering order is confirmed and paid in full.', 'woocommerce-square-multi-store' ), esc_html( call_user_func( $m, (float) $data['upfront_paid'] ) ) ) );
 			?>
 		</p>
 	</td></tr>
@@ -170,13 +172,15 @@ $owed   = (float) $data['balance'];
 			<tr style="background:<?php echo esc_attr( $soft ); ?>"><td colspan="2" style="padding:10px;font-size:16px;color:<?php echo esc_attr( $dark ); ?>"><strong><?php esc_html_e( 'Order Total', 'woocommerce-square-multi-store' ); ?></strong></td><td align="right" style="padding:10px;font-size:16px"><strong><?php echo esc_html( call_user_func( $m, $data['total'] ) ); ?></strong></td></tr>
 			<tr>
 				<td colspan="2" style="padding:8px 10px">
-					<strong><?php esc_html_e( 'Upfront Payment', 'woocommerce-square-multi-store' ); ?></strong>
+					<strong><?php echo $owed > 0 ? esc_html__( 'Upfront Payment', 'woocommerce-square-multi-store' ) : esc_html__( 'Payment in Full', 'woocommerce-square-multi-store' ); ?></strong>
 					<?php echo esc_html( sprintf( /* translators: %s: payment method. */ __( '(received, %s)', 'woocommerce-square-multi-store' ), '' !== $data['paid_via'] ? $data['paid_via'] : strtolower( $data['payment_method'] ) ) ); ?>
 					<?php if ( '' !== $data['paid_on'] ) : ?><br /><span style="font-size:12px;color:<?php echo esc_attr( $muted ); ?>"><?php echo esc_html( $data['paid_on'] ); ?></span><?php endif; ?>
 				</td>
 				<td align="right" style="padding:8px 10px"><?php echo esc_html( call_user_func( $m, (float) $data['upfront_paid'] ) ); ?></td>
 			</tr>
+			<?php if ( $owed > 0 ) : ?>
 			<tr><td colspan="2" style="padding:8px 10px;border-top:1px solid <?php echo esc_attr( $line ); ?>"><strong><?php esc_html_e( 'Remaining Balance', 'woocommerce-square-multi-store' ); ?></strong> <?php esc_html_e( '(payable on pickup)', 'woocommerce-square-multi-store' ); ?></td><td align="right" style="padding:8px 10px;border-top:1px solid <?php echo esc_attr( $line ); ?>"><strong><?php echo esc_html( call_user_func( $m, $owed ) ); ?></strong></td></tr>
+			<?php endif; ?>
 		</table>
 	</td></tr>
 

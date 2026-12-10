@@ -223,16 +223,19 @@ function manoush_cat_summary_rows( $order ) {
         return $rows;
     }
 
+    // An order under the upfront threshold is paid in full by its first payment: it is not an "upfront" share.
+    $first_label = ( $deposit > 0 && $total > 0 && round( $total - $deposit, 2 ) <= 0 ) ? __( 'Payment', 'panpie' ) : __( 'Upfront payment', 'panpie' );
+
     if ( $deposit_paid > 0 ) {
         $rows[] = array(
             'upfront',
-            __( 'Upfront payment', 'panpie' ),
+            $first_label,
             '<span class="manoush-badge manoush-badge--paid">' . esc_html__( 'Paid', 'panpie' ) . '</span>' . manoush_cat_price( $deposit_paid, $order ),
         );
     } elseif ( $deposit > 0 ) {
         $rows[] = array(
             'upfront',
-            __( 'Upfront payment', 'panpie' ),
+            $first_label,
             '<span class="manoush-badge">' . esc_html__( 'Due', 'panpie' ) . '</span>' . manoush_cat_price( $deposit, $order ),
         );
     }
@@ -244,6 +247,11 @@ function manoush_cat_summary_rows( $order ) {
 
     if ( $pay && $pay['owed'] > $remaining ) {
         $remaining = $pay['owed'];
+    }
+
+    // Nothing remains when the first payment was the whole order (under the threshold): no "Remaining payment" row.
+    if ( $remaining <= 0 && $deposit > 0 && $total > 0 && round( $total - $deposit, 2 ) <= 0 ) {
+        return $rows;
     }
 
     $rows[] = array(

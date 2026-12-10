@@ -69,7 +69,8 @@ class WQMS_Catering_Payment {
 		add_filter( 'woocommerce_order_needs_payment', array( __CLASS__, 'filter_needs_payment' ), 10, 2 );
 		add_filter( 'user_has_cap', array( __CLASS__, 'filter_pay_for_order_cap' ), 20, 3 );
 		add_filter( 'woocommerce_order_email_verification_required', array( __CLASS__, 'filter_email_verification' ), 20, 3 );
-		add_action( 'before_woocommerce_pay_form', array( __CLASS__, 'render_pay_notice' ) );
+		// The note sits between the order summary and the payment section (the hook the pay form fires there).
+		add_action( 'woocommerce_pay_order_before_payment', array( __CLASS__, 'render_pay_notice' ) );
 		add_filter( 'woocommerce_get_order_item_totals', array( __CLASS__, 'filter_pay_totals' ), 10, 2 );
 
 		// Pay at Store: the choices on the order page, and the signed link behind them.
@@ -342,7 +343,7 @@ class WQMS_Catering_Payment {
 				/* translators: 1: amount, 2: deposit or balance, 3: payment method, 4: amount still owed. */
 				__( '%1$s %2$s payment received (%3$s). Still owed: %4$s.', 'woocommerce-square-multi-store' ),
 				wp_strip_all_tags( wc_price( (float) $row['amount'] ) ),
-				'deposit' === $row['kind'] ? __( 'Deposit', 'woocommerce-square-multi-store' ) : __( 'Balance', 'woocommerce-square-multi-store' ),
+				'deposit' === $row['kind'] ? ( self::remaining( $order ) <= 0 ? __( 'Full', 'woocommerce-square-multi-store' ) : __( 'Deposit', 'woocommerce-square-multi-store' ) ) : __( 'Balance', 'woocommerce-square-multi-store' ),
 				self::method_label( $row['method'] ),
 				wp_strip_all_tags( wc_price( self::remaining( $order ) ) )
 			) . $receipt
@@ -488,7 +489,15 @@ class WQMS_Catering_Payment {
 	 * @param WC_Order $order Order being paid.
 	 * @return void
 	 */
-	public static function render_pay_notice( $order ) {
+	public static function render_pay_notice( $order = null ) {
+		// The hook between the summary and the payment section passes no order: take it from the pay page's own URL.
+		if ( ! $order instanceof WC_Order ) {
+			global $wp;
+
+			$order_id = isset( $wp->query_vars['order-pay'] ) ? absint( $wp->query_vars['order-pay'] ) : 0;
+			$order    = $order_id ? wc_get_order( $order_id ) : null;
+		}
+
 		if ( ! function_exists( 'wc_print_notice' ) || ! $order instanceof WC_Order || ! WQMS_Catering::is_catering_order( $order ) ) {
 			return;
 		}
@@ -539,8 +548,19 @@ class WQMS_Catering_Payment {
 		$due = self::amount_due( $order );
 
 		if ( $due > 0 ) {
+			// The upfront payment is named as such when only part of the order is paid now (an order from the threshold up);
+			// when it is the whole order (under the threshold) there is no row. The later balance stays "Due now".
+			if ( ! self::due_is_deposit( $order ) ) {
+				$label = __( 'Due now:', 'woocommerce-square-multi-store' );
+			} elseif ( round( self::remaining( $order ) - $due, wc_get_price_decimals() ) > 0 ) {
+				$label = __( 'Upfront payment:', 'woocommerce-square-multi-store' );
+			} else {
+				// The whole order is paid now: the Total row already says it, so there is no extra row.
+				return $rows;
+			}
+
 			$rows['wqms_due_now'] = array(
-				'label' => __( 'Due now:', 'woocommerce-square-multi-store' ),
+				'label' => $label,
 				'value' => wc_price( $due ),
 			);
 		}
@@ -665,7 +685,9 @@ class WQMS_Catering_Payment {
 			$notes = array(
 				'store'    => __( 'The customer confirmed they will pay at the store.', 'woocommerce-square-multi-store' ),
 				'recorded' => __( 'The upfront deposit was recorded by staff.', 'woocommerce-square-multi-store' ),
-				'deposit'  => __( 'The upfront deposit was paid online.', 'woocommerce-square-multi-store' ),
+				'deposit'  => self::remaining( $order ) <= 0
+					? __( 'The catering order was paid in full online.', 'woocommerce-square-multi-store' )
+					: __( 'The upfront deposit was paid online.', 'woocommerce-square-multi-store' ),
 			);
 
 			$order->update_meta_data( self::META_VIA, $via );
@@ -980,7 +1002,7 @@ class WQMS_Catering_Payment {
 				esc_html(
 					sprintf(
 						/* translators: %s: amount. */
-						$pending ? ( WQMS_Catering_Prepay::is_prepay_order( $order ) ? __( 'Pay upfront payment %s', 'woocommerce-square-multi-store' ) : __( 'Pay Now: upfront deposit %s', 'woocommerce-square-multi-store' ) ) : __( 'Pay Remaining %s', 'woocommerce-square-multi-store' ),
+						$pending ? ( WQMS_Catering_Prepay::is_prepay_order( $order ) ? ( WQMS_Catering_Prepay::is_full_payment_order( $order ) ? __( 'Pay %s', 'woocommerce-square-multi-store' ) : __( 'Pay upfront payment %s', 'woocommerce-square-multi-store' ) ) : __( 'Pay Now: upfront deposit %s', 'woocommerce-square-multi-store' ) ) : __( 'Pay Remaining %s', 'woocommerce-square-multi-store' ),
 						WQMS_Catering_Emails::money( $due )
 					)
 				)
