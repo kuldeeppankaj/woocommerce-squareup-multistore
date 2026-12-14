@@ -1,3 +1,8 @@
+/* One colour for every star rating on the site (badges, stars, bars). */
+:root {
+	--mor-rating: #267e3e;
+}
+
 /* Rating badge on product cards: "4.5 star (3.2K Reviews)" on the photo's top-left corner. Loaded on every front-end page. */
 
 .food-box .img-wrap {
@@ -38,7 +43,7 @@ body[class] .mor-card-badge:focus-visible {
 	gap: 3px;
 	padding: 6px 10px;
 	border-radius: 999px;
-	background: var(--md-olive, #62652b);
+	background: var(--mor-rating, #267e3e);
 	color: #fff;
 	font-size: 14px;
 	font-weight: 700;

@@ -22,7 +22,7 @@
 	--mor-soft: var(--md-olive-soft, #eef0dc);
 	--mor-line: var(--md-line, #e4dfd1);
 	--mor-muted: var(--md-muted, #5c5c52);
-	--mor-star: var(--md-olive, #62652b);
+	--mor-star: #267e3e;
 
 	position: relative;
 	padding: 18px 20px;
@@ -190,7 +190,7 @@ body .mor-c h2.mor-c__title:focus {
 	width: 34px;
 	height: 34px;
 	fill: transparent;
-	stroke: var(--mor-olive);
+	stroke: var(--mor-star);
 	transition: fill 0.12s ease, stroke 0.12s ease, transform 0.12s ease;
 }
 

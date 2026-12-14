@@ -11,7 +11,7 @@
 	--mor-line: var(--md-line, #e4dfd1);
 	--mor-ink: var(--md-ink, #1a1a1a);
 	--mor-muted: var(--md-muted, #5c5c52);
-	--mor-star: #d99a00;
+	--mor-star: #267e3e;
 
 	max-width: 640px;
 	margin: 0 auto;
@@ -211,7 +211,7 @@
 	cursor: pointer;
 	display: block;
 	line-height: 0;
-	color: var(--mor-olive);
+	color: var(--mor-star);
 	padding: 2px;
 	transition: transform 0.12s ease;
 }

@@ -3,6 +3,7 @@
 :root {
 	--mor-olive: var(--md-olive, #62652b);
 	--mor-olive-dark: var(--md-olive-dark, #4b4e20);
+	--mor-rating: #267e3e;
 	--mor-line: var(--md-line, #e4dfd1);
 	--mor-ink: var(--md-ink, #1a1a1a);
 	--mor-soft: var(--md-cream, #f5f1e8);
@@ -27,7 +28,7 @@
 	top: 0;
 	width: var(--mor-pct, 0%);
 	overflow: hidden;
-	color: var(--mor-olive);
+	color: var(--mor-rating);
 }
 
 .mor-rs--lg {
@@ -57,7 +58,7 @@ body[class] .mor-badge:hover .mor-badge__text {
 	gap: 4px;
 	padding: 4px 11px;
 	border-radius: 8px;
-	background: var(--mor-olive);
+	background: var(--mor-rating);
 	color: #fff;
 	font-size: 16px;
 	font-weight: 700;
@@ -168,7 +169,7 @@ body[class] .mor-badge:hover .mor-badge__text {
 	display: block;
 	height: 100%;
 	border-radius: 999px;
-	background: var(--mor-olive);
+	background: var(--mor-rating);
 }
 
 .mor-pdp__pct {

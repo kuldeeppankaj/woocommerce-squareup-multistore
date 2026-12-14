@@ -179,7 +179,7 @@ $col_class = "row-cols-xl-{$data['col_xl']} row-cols-lg-{$data['col_lg']} row-co
 										?>
 									</a>
 								</div>
-								<?php if ( class_exists( 'Manoush_OR_Product_Page' ) ) { echo Manoush_OR_Product_Page::card_badge( $product ); /* Escaped in the method. */ } ?>
+								<?php if ( class_exists( 'Manoush_OR_Product_Page' ) ) { echo \Manoush_OR_Product_Page::card_badge( $product ); /* Escaped in the method. */ } ?>
 								<?php
 									switch ($product->get_type()) {
 										case "variable" :

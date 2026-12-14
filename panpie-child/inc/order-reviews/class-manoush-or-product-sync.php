@@ -116,6 +116,15 @@ class Manoush_OR_Product_Sync {
 
 		self::refresh_products( $touched );
 
+		if ( $touched ) {
+			/**
+			 * The star ratings of some products changed (an order review was approved, edited, removed...).
+			 *
+			 * @param int[] $touched Product IDs.
+			 */
+			do_action( 'manoush_or_product_ratings_changed', array_values( $touched ) );
+		}
+
 		return $result;
 	}
 

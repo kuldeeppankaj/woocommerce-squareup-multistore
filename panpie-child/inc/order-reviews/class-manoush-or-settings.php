@@ -26,6 +26,8 @@ class Manoush_OR_Settings {
 			'delay_hours'     => 0, // Straight away. (It was 1 hour; see maybe_upgrade().)
 			'max_age_days'    => 14,
 			'include_catering' => 'yes',
+			'popularity_sort'  => 'yes', // Most popular products first on the menu and category pages.
+			'popularity_days'  => 90,
 		);
 	}
 
@@ -93,6 +95,8 @@ class Manoush_OR_Settings {
 			'delay_hours'      => max( 0, min( 720, (int) ( $input['delay_hours'] ?? 0 ) ) ),
 			'max_age_days'     => max( 1, min( 365, (int) ( $input['max_age_days'] ?? 14 ) ) ),
 			'include_catering' => ( isset( $input['include_catering'] ) && 'yes' === $input['include_catering'] ) ? 'yes' : 'no',
+			'popularity_sort'  => ( isset( $input['popularity_sort'] ) && 'yes' === $input['popularity_sort'] ) ? 'yes' : 'no',
+			'popularity_days'  => max( 7, min( 365, (int) ( $input['popularity_days'] ?? 90 ) ) ),
 		);
 	}
 
@@ -142,9 +146,32 @@ class Manoush_OR_Settings {
 							</label>
 						</td>
 					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Most popular first', 'panpie' ); ?></th>
+						<td>
+							<label>
+								<input type="checkbox" name="<?php echo esc_attr( $o ); ?>[popularity_sort]" value="yes" <?php checked( 'yes', self::get( 'popularity_sort' ) ); ?>>
+								<?php esc_html_e( 'Show the most popular products first on the menu, the category pages and in Related Products', 'panpie' ); ?>
+							</label>
+							<p class="description"><?php esc_html_e( 'Popular means ordered often in the last days (catering orders are not counted) and rated well by customers. Products with no orders or reviews yet follow in your usual order. Search results and the other sort choices are not changed.', 'panpie' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="mor_pop_days"><?php esc_html_e( 'Count orders from the last', 'panpie' ); ?></label></th>
+						<td>
+							<input type="number" id="mor_pop_days" min="7" max="365" step="1" class="small-text" name="<?php echo esc_attr( $o ); ?>[popularity_days]" value="<?php echo esc_attr( self::get( 'popularity_days' ) ); ?>">
+							<?php esc_html_e( 'days', 'panpie' ); ?>
+						</td>
+					</tr>
 				</table>
 				<?php submit_button(); ?>
 			</form>
+
+			<?php
+			if ( class_exists( 'Manoush_OR_Popularity' ) ) {
+				self::render_popularity();
+			}
+			?>
 
 			<p>
 				<?php
@@ -156,6 +183,66 @@ class Manoush_OR_Settings {
 				?>
 			</p>
 		</div>
+		<?php
+	}
+
+	/** The popularity ranking as it stands: when it was worked out, the top products, and the Recalculate button. */
+	private static function render_popularity() {
+		$last = get_option( Manoush_OR_Popularity::LAST_OPTION, array() );
+		$url  = wp_nonce_url( add_query_arg( 'action', Manoush_OR_Popularity::ACTION, admin_url( 'admin-post.php' ) ), Manoush_OR_Popularity::ACTION );
+		?>
+		<hr>
+		<h2><?php esc_html_e( 'Product ranking', 'panpie' ); ?></h2>
+
+		<?php if ( isset( $_GET['mor_pop'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification ?>
+			<div class="notice notice-success inline"><p><?php esc_html_e( 'The ranking was recalculated.', 'panpie' ); ?></p></div>
+		<?php endif; ?>
+
+		<p>
+			<?php
+			if ( ! empty( $last['time'] ) ) {
+				echo esc_html( sprintf(
+					/* translators: 1: date and time, 2: number of products with a score, 3: number of products, 4: days counted. */
+					__( 'Last worked out %1$s: %2$d of %3$d products have a score (orders from the last %4$d days and reviews).', 'panpie' ),
+					wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $last['time'] ),
+					(int) $last['ranked'],
+					(int) $last['products'],
+					(int) $last['days']
+				) );
+			} else {
+				esc_html_e( 'Not worked out yet. It happens by itself soon, or you can do it now.', 'panpie' );
+			}
+			?>
+			<a class="button" href="<?php echo esc_url( $url ); ?>"><?php esc_html_e( 'Recalculate now', 'panpie' ); ?></a>
+		</p>
+		<p class="description"><?php esc_html_e( 'The ranking updates by itself once a day, and a few minutes after an order is paid or cancelled or a review is approved.', 'panpie' ); ?></p>
+
+		<?php if ( ! empty( $last['top'] ) ) : ?>
+			<table class="widefat striped" style="max-width:760px">
+				<thead>
+					<tr>
+						<th>#</th>
+						<th><?php esc_html_e( 'Product', 'panpie' ); ?></th>
+						<th><?php esc_html_e( 'Orders', 'panpie' ); ?></th>
+						<th><?php esc_html_e( 'Rating', 'panpie' ); ?></th>
+						<th><?php esc_html_e( 'Reviews', 'panpie' ); ?></th>
+						<th><?php esc_html_e( 'Score', 'panpie' ); ?></th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php foreach ( $last['top'] as $i => $row ) : ?>
+						<tr>
+							<td><?php echo esc_html( $i + 1 ); ?></td>
+							<td><a href="<?php echo esc_url( get_edit_post_link( $row['id'] ) ); ?>"><?php echo esc_html( $row['name'] ); ?></a></td>
+							<td><?php echo esc_html( $row['orders'] ); ?></td>
+							<td><?php echo $row['reviews'] ? esc_html( number_format_i18n( $row['rating'], 1 ) ) : '&mdash;'; ?></td>
+							<td><?php echo esc_html( $row['reviews'] ); ?></td>
+							<td><?php echo esc_html( number_format_i18n( $row['score'], 3 ) ); ?></td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
+		<?php endif; ?>
 		<?php
 	}
 }

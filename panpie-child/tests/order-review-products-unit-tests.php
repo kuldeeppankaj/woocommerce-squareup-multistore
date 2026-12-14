@@ -20,6 +20,7 @@ if ( 'cli' !== PHP_SAPI ) {
 }
 
 define( 'WP_USE_THEMES', false );
+define( 'DISABLE_WP_CRON', true ); // A scheduled job must not fire in the middle of a test run.
 $_SERVER['HTTP_HOST']      = getenv( 'WQMS_HOST' ) ? getenv( 'WQMS_HOST' ) : 'manoshandco.test';
 $_SERVER['REQUEST_URI']    = '/';
 $_SERVER['REQUEST_SCHEME'] = 'http';
@@ -97,7 +98,30 @@ function cleanup() {
 	wp_set_current_user( 0 );
 }
 
+// What the run must put back: the popularity scores, the "last worked out" note and the scheduled recalculation.
+global $wpdb;
+$GLOBALS['t_pop_had']  = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key = %s", Manoush_OR_Popularity::META ) );
+$GLOBALS['t_pop_last'] = get_option( Manoush_OR_Popularity::LAST_OPTION, false );
+$GLOBALS['t_pop_cron'] = wp_next_scheduled( Manoush_OR_Popularity::CRON_ONCE );
+
+function cleanup_popularity() {
+	global $wpdb;
+
+	if ( 0 === $GLOBALS['t_pop_had'] ) {
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->postmeta} WHERE meta_key = %s", Manoush_OR_Popularity::META ) );
+	}
+
+	if ( false === $GLOBALS['t_pop_last'] ) {
+		delete_option( Manoush_OR_Popularity::LAST_OPTION );
+	}
+
+	if ( false === $GLOBALS['t_pop_cron'] ) {
+		wp_clear_scheduled_hook( Manoush_OR_Popularity::CRON_ONCE );
+	}
+}
+
 register_shutdown_function( 'cleanup' );
+register_shutdown_function( 'cleanup_popularity' );
 
 /** Simple, published products with a price: $n of them. */
 function some_products( $n ) {
@@ -569,6 +593,335 @@ test( 'P16', 'Reviews come from orders only: no review tab, no review form; the 
 
 	check( 'the block is placed before upsells and related products', has_action( 'woocommerce_after_single_product_summary', array( 'Manoush_OR_Product_Page', 'section' ) ) === 12 );
 	check( 'the badge is placed right after the price', has_action( 'woocommerce_single_product_summary', array( 'Manoush_OR_Product_Page', 'badge' ) ) === 11 );
+} );
+
+test( 'P17', 'The rating badge on product cards: only with ratings, right numbers, a link to the reviews; every card template uses it safely', function () {
+	$products = some_products( 2 );
+	$with     = $products[0];
+	$without  = $products[1];
+
+	check( 'a product with no ratings has no badge', '' === Manoush_OR_Product_Page::card_badge( wc_get_product( $without->get_id() ) ) );
+
+	seed_reviews( $with, array( array( 5, 'a' ), array( 4, 'b' ), array( 4, '' ) ) );
+	$badge = Manoush_OR_Product_Page::card_badge( wc_get_product( $with->get_id() ) );
+
+	check( 'it shows the average (4.3) and a star', false !== strpos( $badge, '4.3' ) && false !== strpos( $badge, '&#9733;' ), $badge );
+	check( 'it shows the count with the word "Reviews" (3 reviews, stars-only ones included)', false !== strpos( $badge, '(3' ) && false !== strpos( $badge, 'Reviews' ), $badge );
+	check( 'it links to the reviews on the product page', false !== strpos( $badge, '#reviews' ) && false !== strpos( $badge, get_permalink( $with->get_id() ) ), $badge );
+	check( 'a screen reader gets a full sentence', false !== strpos( $badge, 'aria-label="Rated 4.3 out of 5, 3 reviews"' ), $badge );
+
+	// A single rating reads "Review", not "Reviews".
+	$GLOBALS['product'] = wc_get_product( $without->get_id() );
+	seed_reviews( $without, array( array( 5, 'only' ) ) );
+	$one = Manoush_OR_Product_Page::card_badge( wc_get_product( $without->get_id() ) );
+	check( 'one rating: "(1 Review)"', false !== strpos( $one, '(1<span class="mor-card-badge__word"> Review</span>)' ), $one );
+
+	// The global product is used when none is passed (that is how the templates call it).
+	$GLOBALS['product'] = wc_get_product( $with->get_id() );
+	check( 'with no argument it uses the current product', false !== strpos( Manoush_OR_Product_Page::card_badge(), '4.3' ) );
+
+	check( 'the compact count is used for big numbers', '22.4K' === Manoush_OR_Product_Page::compact_number( 22400 ) );
+
+	// Every card template prints it, and the namespaced one calls the class from the root namespace.
+	$dir = get_stylesheet_directory() . '/';
+	foreach ( array( 'woocommerce/custom/product-block/block-panpiestyle4.php', 'elementor-custom/views/woo-layout-3.php' ) as $file ) {
+		$src = file_get_contents( $dir . $file );
+		check( $file . ' prints the badge', false !== strpos( $src, 'card_badge( $product )' ) );
+	}
+	$ns = file_get_contents( $dir . 'elementor-custom/views/woo-layout-3.php' );
+	check( 'the namespaced home template calls \Manoush_OR_Product_Page (leading backslash)', false !== strpos( $ns, 'echo \Manoush_OR_Product_Page::card_badge' ) && false === strpos( $ns, 'echo Manoush_OR_Product_Page::card_badge' ) );
+	$out = trim( (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' -l ' . escapeshellarg( $dir . 'elementor-custom/views/woo-layout-3.php' ) . ' 2>&1' ) );
+	check( 'both card templates have no syntax errors', false !== strpos( $out, 'No syntax errors' ) && false !== strpos( (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' -l ' . escapeshellarg( $dir . 'woocommerce/custom/product-block/block-panpiestyle4.php' ) . ' 2>&1' ), 'No syntax errors' ), $out );
+
+	unset( $GLOBALS['product'] );
+} );
+
+/* -----------------------------------------------------------------------------
+ * Phase B: most popular first
+ * -------------------------------------------------------------------------- */
+
+/** Run $fn with the popularity setting forced on or off, then put the saved settings back. */
+function with_popularity( $on, $fn ) {
+	$saved = get_option( Manoush_OR_Settings::OPTION, null );
+	$all   = (array) $saved;
+	$all['popularity_sort'] = $on ? 'yes' : 'no';
+	update_option( Manoush_OR_Settings::OPTION, $all );
+
+	try {
+		return $fn();
+	} finally {
+		if ( null === $saved ) {
+			delete_option( Manoush_OR_Settings::OPTION );
+		} else {
+			update_option( Manoush_OR_Settings::OPTION, $saved );
+		}
+	}
+}
+
+test( 'P18', 'The popularity score: sales and ratings mixed, reviews weighted by how many there are', function () {
+	$s = static function ( $orders, $max, $n, $avg ) {
+		return Manoush_OR_Popularity::score_for( $orders, $max, $n, $avg );
+	};
+
+	check( 'nothing sold, no reviews: 0', 0.0 === $s( 0, 10, 0, 0 ) && 0.0 === $s( 0, 0, 0, 0 ), array( $s( 0, 10, 0, 0 ), $s( 0, 0, 0, 0 ) ) );
+	check( 'the best seller with no reviews: the sales part only (0.6)', abs( $s( 10, 10, 0, 0 ) - 0.6 ) < 0.0001, $s( 10, 10, 0, 0 ) );
+	check( 'one 5-star review is worth little (about 0.085)', abs( $s( 0, 10, 1, 5 ) - 0.085 ) < 0.001, $s( 0, 10, 1, 5 ) );
+	check( 'twelve reviews at 4.67 are worth much more than one 5-star review', $s( 0, 10, 12, 4.67 ) > 3 * $s( 0, 10, 1, 5 ), array( $s( 0, 10, 12, 4.67 ), $s( 0, 10, 1, 5 ) ) );
+	check( 'a 4.7 with 200 reviews beats a 5.0 with 2', $s( 0, 10, 200, 4.7 ) > $s( 0, 10, 2, 5 ) );
+	check( 'a poor rating scores below a good one with the same number of reviews', $s( 0, 10, 20, 2.0 ) < $s( 0, 10, 20, 4.5 ) );
+	check( 'more orders score higher', $s( 8, 10, 0, 0 ) > $s( 2, 10, 0, 0 ) );
+	check( 'sales and ratings add up, and never pass 1', $s( 10, 10, 500, 5 ) > $s( 10, 10, 0, 0 ) && $s( 10, 10, 500, 5 ) <= 1.0, $s( 10, 10, 500, 5 ) );
+	check( 'a few orders still beat nothing even when one product sells a lot (log scale)', $s( 1, 100, 0, 0 ) > 0 );
+
+	add_filter( 'manoush_or_popularity_params', static function ( $p ) { $p['sales_weight'] = 1.0; $p['rating_weight'] = 0.0; return $p; } );
+	check( 'the weights can be changed with a filter', abs( $s( 10, 10, 500, 5 ) - 1.0 ) < 0.0001, $s( 10, 10, 500, 5 ) );
+	remove_all_filters( 'manoush_or_popularity_params' );
+} );
+
+test( 'P19', 'Counting sales: paid orders in the window only, catering and unpaid orders left out', function () {
+	global $wpdb;
+
+	if ( ! ( class_exists( '\Automattic\WooCommerce\Utilities\OrderUtil' ) && \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled() ) ) {
+		echo "      (the orders table is not in use here: skipped)\n";
+		return;
+	}
+
+	$prods = some_products( 4 );
+	list( $a, $b, $c, $d ) = $prods;
+
+	$set = static function ( $order, $status, $date = null ) use ( $wpdb ) {
+		$data = array( 'status' => $status );
+		if ( $date ) {
+			$data['date_created_gmt'] = $date;
+		}
+		$wpdb->update( $wpdb->prefix . 'wc_orders', $data, array( 'id' => $order->get_id() ) );
+	};
+
+	$base90  = Manoush_OR_Popularity::recent_orders( 90 );
+	$base365 = Manoush_OR_Popularity::recent_orders( 365 );
+
+	$o1 = make_order( array( $a ) ); $set( $o1, 'wc-processing' );
+	$o2 = make_order( array( $a, $b ) ); $set( $o2, 'wc-completed' );
+	$o3 = make_order( array( $a ) ); $set( $o3, 'wc-completed', gmdate( 'Y-m-d H:i:s', time() - 200 * DAY_IN_SECONDS ) ); // Too old.
+	$o4 = make_order( array( $c ) ); // Pending: not counted.
+	$o5 = make_order( array( $d ) ); $set( $o5, 'wc-processing' );
+	$o5 = wc_get_order( $o5->get_id() ); $o5->update_meta_data( '_wqms_catering', 'yes' ); $o5->save_meta_data(); // Catering: not counted.
+	$o6 = make_order( array( $b ) ); $set( $o6, 'wc-cancelled' ); // Cancelled: not counted.
+	$o7 = make_order( array( $a ) ); $set( $o7, 'wc-refunded' ); // Refunded: not counted.
+
+	$n = Manoush_OR_Popularity::recent_orders( 90 );
+	// The local products have real orders of their own, so compare with the counts from before.
+	$g = static function ( $p ) use ( $n, $base90 ) { return ( isset( $n[ $p->get_id() ] ) ? $n[ $p->get_id() ] : 0 ) - ( isset( $base90[ $p->get_id() ] ) ? $base90[ $p->get_id() ] : 0 ); };
+
+	check( 'A: two more orders in the window (processing + completed); the old and refunded ones are not counted', 2 === $g( $a ), $g( $a ) );
+	check( 'B: one more order (the completed one); the cancelled one is not counted', 1 === $g( $b ), $g( $b ) );
+	check( 'C: a pending order does not count', 0 === $g( $c ), $g( $c ) );
+	check( 'D: a catering order does not count', 0 === $g( $d ), $g( $d ) );
+
+	$n365 = Manoush_OR_Popularity::recent_orders( 365 );
+	check( 'a longer window brings the old order in', 3 === ( ( $n365[ $a->get_id() ] ?? 0 ) - ( $base365[ $a->get_id() ] ?? 0 ) ), ( $n365[ $a->get_id() ] ?? 0 ) - ( $base365[ $a->get_id() ] ?? 0 ) );
+} );
+
+test( 'P20', 'Ordering: best score first, then the manual order, then the name; products with no score last', function () {
+	$prods = some_products( 4 );
+	$ids   = ids( $prods );
+
+	foreach ( $ids as $i => $id ) {
+		wp_update_post( array( 'ID' => $id, 'menu_order' => 0 ) );
+	}
+
+	update_post_meta( $ids[0], Manoush_OR_Popularity::META, 0.2 );
+	update_post_meta( $ids[1], Manoush_OR_Popularity::META, 0.5 );
+	update_post_meta( $ids[3], Manoush_OR_Popularity::META, 0.5 );
+	delete_post_meta( $ids[2], Manoush_OR_Popularity::META ); // Never scored.
+
+	$run = static function () use ( $ids ) {
+		$q = new WP_Query( array( 'post_type' => 'product', 'post__in' => $ids, 'posts_per_page' => -1, 'mor_popularity' => 1, 'fields' => 'ids' ) );
+		return array_map( 'intval', $q->posts );
+	};
+
+	// The two 0.5 products tie and come first (the database decides between them by title), then 0.2, then the unscored one.
+	$got = $run();
+	check( 'best score first: the two 0.5 products, then 0.2, then the one with no score', array( $ids[1], $ids[3] ) === array_slice( array_intersect( $got, array( $ids[1], $ids[3] ) ), 0, 2 ) || array( $ids[3], $ids[1] ) === array_slice( array_intersect( $got, array( $ids[1], $ids[3] ) ), 0, 2 ), $got );
+	check( '  with the tied pair in the first two places', in_array( $got[0], array( $ids[1], $ids[3] ), true ) && in_array( $got[1], array( $ids[1], $ids[3] ), true ) && $ids[0] === $got[2] && $ids[2] === $got[3], $got );
+	$tied = array( $ids[1], $ids[3] );
+
+	// A manual order breaks a tie before the title does.
+	wp_update_post( array( 'ID' => $tied[1], 'menu_order' => -5 ) );
+	check( 'a lower menu order wins a tie', $run()[0] === $tied[1], $run() );
+
+	// A query that is not marked is left alone.
+	$plain = new WP_Query( array( 'post_type' => 'product', 'post__in' => $ids, 'posts_per_page' => -1, 'fields' => 'ids' ) );
+	check( 'a query without the mark is not touched', false === strpos( $plain->request, 'mor_pop' ), $plain->request );
+
+	foreach ( $ids as $id ) {
+		delete_post_meta( $id, Manoush_OR_Popularity::META );
+		wp_update_post( array( 'ID' => $id, 'menu_order' => 0 ) );
+	}
+} );
+
+test( 'P21', 'Which pages are ranked: the default sorting and popularity, never search or the other sorts', function () {
+	$marked = static function ( $get = array(), $search = false ) {
+		$_GET = $get;
+		$q    = new WP_Query();
+		if ( $search ) {
+			$q->is_search = true;
+		}
+		Manoush_OR_Popularity::on_product_query( $q );
+		$_GET = array();
+		return (bool) $q->get( 'mor_popularity' );
+	};
+
+	with_popularity( true, static function () use ( $marked ) {
+		check( 'default sorting (no choice made): ranked', true === $marked() );
+		check( 'orderby=menu_order: ranked', true === $marked( array( 'orderby' => 'menu_order' ) ) );
+		check( 'orderby=popularity (an old link): ranked', true === $marked( array( 'orderby' => 'popularity' ) ) );
+		check( 'orderby=price: not touched', false === $marked( array( 'orderby' => 'price' ) ) );
+		check( 'orderby=rating: not touched', false === $marked( array( 'orderby' => 'rating' ) ) );
+		check( 'orderby=date: not touched', false === $marked( array( 'orderby' => 'date' ) ) );
+		check( 'a search keeps its relevance order', false === $marked( array(), true ) );
+	} );
+
+	with_popularity( false, static function () use ( $marked ) {
+		check( 'switched off: nothing is ranked', false === $marked() && false === $marked( array( 'orderby' => 'popularity' ) ) );
+		$o = array( 'menu_order' => 'Default sorting', 'popularity' => 'Sort by popularity', 'rating' => 'Sort by average rating' );
+		check( 'switched off: the dropdown is as WooCommerce has it', $o === Manoush_OR_Popularity::orderby_labels( $o ) );
+	} );
+
+	with_popularity( true, static function () {
+		$o = Manoush_OR_Popularity::orderby_labels( array( 'menu_order' => 'Default sorting', 'popularity' => 'Sort by popularity', 'rating' => 'Sort by average rating', 'price' => 'Price' ) );
+		check( 'switched on: the dropdown says "Most popular first" and drops the duplicate popularity choice', 'Most popular first' === $o['menu_order'] && ! isset( $o['popularity'] ) && isset( $o['rating'], $o['price'] ), $o );
+	} );
+} );
+
+test( 'P22', 'Related products: the best of the related ones first, not shuffled (and as before when switched off)', function () {
+	// A category with at least five visible products.
+	$cat = null;
+	foreach ( get_terms( array( 'taxonomy' => 'product_cat', 'hide_empty' => true ) ) as $term ) {
+		$list = array_filter( wc_get_products( array( 'status' => 'publish', 'category' => array( $term->slug ), 'limit' => 12 ) ), static function ( $p ) { return ! WQMS_Catering_Visibility::is_catering_product( $p->get_id() ); } );
+		if ( count( $list ) >= 6 ) {
+			$cat = array( $term, array_values( $list ) );
+			break;
+		}
+	}
+
+	if ( ! $cat ) {
+		echo "      (no category with six products: skipped)\n";
+		return;
+	}
+
+	list( $term, $list ) = $cat;
+	$self    = $list[0];
+	$others  = array_slice( $list, 1, 5 );
+	$scores  = array( 0.9, 0.1, 0.7, 0.3, 0.5 );
+	foreach ( $others as $i => $p ) {
+		update_post_meta( $p->get_id(), Manoush_OR_Popularity::META, $scores[ $i ] );
+		$GLOBALS['t_products'][ $p->get_id() ] = $p->get_id();
+	}
+
+	$store = WC_Data_Store::load( 'product' );
+	$get   = static function () use ( $store, $term, $self, $others ) {
+		$exclude = array_merge( array( $self->get_id() ), array_map( static function ( $p ) { return $p->get_id(); }, array_diff( array_slice( wc_get_products( array( 'status' => 'publish', 'category' => array( $term->slug ), 'limit' => 12 ) ), 0 ), array_merge( array( $self ), $others ) ) ) );
+		return array_map( 'intval', $store->get_related_products( array( $term->term_id ), array(), $exclude, 5, $self->get_id() ) );
+	};
+
+	with_popularity( true, static function () use ( $get, $others ) {
+		$want = array();
+		foreach ( array( 0, 2, 4, 3, 1 ) as $i ) { // By score: 0.9, 0.7, 0.5, 0.3, 0.1.
+			$want[] = $others[ $i ]->get_id();
+		}
+		check( 'the related products come back best score first', $want === array_slice( $get(), 0, 5 ), $get() );
+		check( 'WooCommerce is told not to shuffle them', false === apply_filters( 'woocommerce_product_related_posts_shuffle', true ) );
+	} );
+
+	with_popularity( false, static function () {
+		check( 'switched off: WooCommerce shuffles as before', true === apply_filters( 'woocommerce_product_related_posts_shuffle', true ) );
+	} );
+
+	foreach ( $others as $p ) {
+		delete_post_meta( $p->get_id(), Manoush_OR_Popularity::META );
+	}
+} );
+
+test( 'P23', 'Keeping it fresh: one recalculation is scheduled however many changes happen; settings stay in bounds', function () {
+	wp_clear_scheduled_hook( Manoush_OR_Popularity::CRON_ONCE );
+
+	with_popularity( true, static function () {
+		Manoush_OR_Popularity::schedule();
+		Manoush_OR_Popularity::schedule();
+		Manoush_OR_Popularity::schedule();
+		check( 'three changes schedule one run', 1 === count( array_filter( _get_cron_array(), static function ( $hooks ) { return isset( $hooks[ Manoush_OR_Popularity::CRON_ONCE ] ); } ) ) );
+		wp_clear_scheduled_hook( Manoush_OR_Popularity::CRON_ONCE );
+
+		Manoush_OR_Popularity::on_order_status( 1, 'pending', 'processing' );
+		check( 'an order becoming paid schedules a run', false !== wp_next_scheduled( Manoush_OR_Popularity::CRON_ONCE ) );
+		wp_clear_scheduled_hook( Manoush_OR_Popularity::CRON_ONCE );
+
+		Manoush_OR_Popularity::on_order_status( 1, 'completed', 'cancelled' );
+		check( 'a paid order being cancelled schedules a run', false !== wp_next_scheduled( Manoush_OR_Popularity::CRON_ONCE ) );
+		wp_clear_scheduled_hook( Manoush_OR_Popularity::CRON_ONCE );
+
+		Manoush_OR_Popularity::on_order_status( 1, 'processing', 'completed' );
+		Manoush_OR_Popularity::on_order_status( 1, 'pending', 'on-hold' );
+		check( 'moves between statuses that do not change what counts schedule nothing', false === wp_next_scheduled( Manoush_OR_Popularity::CRON_ONCE ) );
+
+		do_action( 'manoush_or_product_ratings_changed', array( 1 ) );
+		check( 'a review being approved schedules a run', false !== wp_next_scheduled( Manoush_OR_Popularity::CRON_ONCE ) );
+		wp_clear_scheduled_hook( Manoush_OR_Popularity::CRON_ONCE );
+	} );
+
+	with_popularity( false, static function () {
+		Manoush_OR_Popularity::schedule();
+		check( 'switched off: nothing is scheduled', false === wp_next_scheduled( Manoush_OR_Popularity::CRON_ONCE ) );
+	} );
+
+	$s = Manoush_OR_Settings::sanitize( array( 'popularity_sort' => 'yes', 'popularity_days' => 3 ) );
+	check( 'the window is kept between 7 and 365 days', 7 === $s['popularity_days'] && 365 === Manoush_OR_Settings::sanitize( array( 'popularity_days' => 9999 ) )['popularity_days'] );
+	check( 'the checkbox saves yes / no, and the older settings are kept', 'yes' === $s['popularity_sort'] && 'no' === Manoush_OR_Settings::sanitize( array() )['popularity_sort'] && isset( $s['send_requests'], $s['max_age_days'] ) );
+} );
+
+test( 'P24', 'Recalculating stores the scores, shows the top products, and changes nothing the second time', function () {
+	global $wpdb;
+	$prev    = get_option( Manoush_OR_Popularity::LAST_OPTION, false );
+	$had     = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key = %s", Manoush_OR_Popularity::META ) );
+	$prods = some_products( 2 );
+	seed_reviews( $prods[0], array( array( 5, 'a' ), array( 5, 'b' ), array( 4, 'c' ) ) );
+
+	$r = Manoush_OR_Popularity::recalculate();
+	$id = $prods[0]->get_id();
+
+	check( 'the reviewed product has a score', (float) get_post_meta( $id, Manoush_OR_Popularity::META, true ) > 0, get_post_meta( $id, Manoush_OR_Popularity::META, true ) );
+	check( 'the other one (no orders in the window, no reviews) has 0 or the sales it really has', is_numeric( get_post_meta( $prods[1]->get_id(), Manoush_OR_Popularity::META, true ) ) );
+	check( 'every published product got a score value', $r['products'] > 0 && 0 === (int) ( new WP_Query( array( 'post_type' => 'product', 'post_status' => 'publish', 'posts_per_page' => 1, 'fields' => 'ids', 'meta_query' => array( array( 'key' => Manoush_OR_Popularity::META, 'compare' => 'NOT EXISTS' ) ) ) ) )->found_posts );
+	check( 'the result lists the top products with their numbers', ! empty( $r['top'] ) && isset( $r['top'][0]['name'], $r['top'][0]['score'], $r['top'][0]['orders'], $r['top'][0]['reviews'] ) );
+	check( 'it is remembered for the settings screen', ! empty( get_option( Manoush_OR_Popularity::LAST_OPTION )['time'] ) );
+
+	$before = get_post_meta( $id, Manoush_OR_Popularity::META, true );
+	Manoush_OR_Popularity::recalculate();
+	check( 'a second run gives the same score', $before === get_post_meta( $id, Manoush_OR_Popularity::META, true ) );
+
+	// Approving more reviews lifts the score after the next run.
+	seed_reviews( $prods[0], array( array( 5, 'd' ), array( 5, 'e' ), array( 5, 'f' ) ) );
+	Manoush_OR_Popularity::recalculate();
+	check( 'more good reviews raise the score', (float) get_post_meta( $id, Manoush_OR_Popularity::META, true ) > (float) $before );
+
+	// The settings screen renders without errors.
+	ob_start();
+	$m = new ReflectionMethod( 'Manoush_OR_Settings', 'render_popularity' );
+	$m->setAccessible( true );
+	$m->invoke( null );
+	$html = (string) ob_get_clean();
+	check( 'the settings section shows the button and the table', false !== strpos( $html, 'Recalculate now' ) && false !== strpos( $html, '<table' ), substr( wp_strip_all_tags( $html ), 0, 120 ) );
+
+	// Put things back: a recalculation scores every product, so if there were no scores before, remove them all again.
+	if ( 0 === $had ) {
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->postmeta} WHERE meta_key = %s", Manoush_OR_Popularity::META ) );
+	}
+	if ( false === $prev ) {
+		delete_option( Manoush_OR_Popularity::LAST_OPTION );
+	} else {
+		update_option( Manoush_OR_Popularity::LAST_OPTION, $prev, false );
+	}
 } );
 
 /* =============================================================================
