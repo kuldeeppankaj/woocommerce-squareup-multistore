@@ -28,8 +28,8 @@ echo "\n\n";
 printf( esc_html__( 'Thank you for your order #%s. We hope you enjoy it, and we look forward to seeing you again soon.', 'woocommerce-square-multi-store' ), esc_html( $order->get_order_number() ) );
 echo "\n\n";
 
-// A catering order that went through the prepay journey: say it is paid in full, and how.
-if ( class_exists( 'WQMS_Catering_Prepay' ) && WQMS_Catering_Prepay::is_prepay_order( $order ) && WQMS_Catering_Payment::remaining( $order ) <= 0 ) {
+// A catering order that went through the prepay journey, or whose balance was on a Square invoice: say it is paid in full, and how.
+if ( ( ( class_exists( 'WQMS_Catering_Prepay' ) && WQMS_Catering_Prepay::is_prepay_order( $order ) ) || ( class_exists( 'WQMS_Square_Invoice' ) && WQMS_Square_Invoice::has_invoice( $order ) ) ) && WQMS_Catering_Payment::remaining( $order ) <= 0 ) {
 	echo esc_html__( 'Your catering order is paid in full. Nothing more is owed.', 'woocommerce-square-multi-store' ) . "\n";
 
 	foreach ( WQMS_Catering_Payment::payments( $order ) as $wqms_row ) {

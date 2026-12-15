@@ -491,4 +491,83 @@ class WQMS_Square_API {
 	public static function get_refund( $access_token, $refund_id ) {
 		return self::request( 'GET', '/v2/refunds/' . rawurlencode( $refund_id ), null, $access_token );
 	}
+
+	/* ---------------------------------------------------------------------
+	 * Invoices (catering balance invoices; see WQMS_Invoice_Lab)
+	 * ------------------------------------------------------------------ */
+
+	/**
+	 * Create an invoice for an open order. Needs the INVOICES_WRITE and ORDERS_WRITE permissions.
+	 *
+	 * @param string $access_token Seller-scoped access token.
+	 * @param array  $body         Create-invoice request body (idempotency_key, invoice).
+	 * @param int    $timeout      Seconds.
+	 * @return array|WP_Error
+	 */
+	public static function create_invoice( $access_token, array $body, $timeout = null ) {
+		return self::request( 'POST', '/v2/invoices', $body, $access_token, array(), $timeout );
+	}
+
+	/**
+	 * Retrieve an invoice.
+	 *
+	 * @param string $access_token Seller-scoped access token.
+	 * @param string $invoice_id   Square invoice ID.
+	 * @param int    $timeout      Seconds.
+	 * @return array|WP_Error
+	 */
+	public static function get_invoice( $access_token, $invoice_id, $timeout = null ) {
+		return self::request( 'GET', '/v2/invoices/' . rawurlencode( $invoice_id ), null, $access_token, array(), $timeout );
+	}
+
+	/**
+	 * Publish a draft invoice (body: version, idempotency_key).
+	 *
+	 * @param string $access_token Seller-scoped access token.
+	 * @param string $invoice_id   Square invoice ID.
+	 * @param array  $body         Publish request body.
+	 * @param int    $timeout      Seconds.
+	 * @return array|WP_Error
+	 */
+	public static function publish_invoice( $access_token, $invoice_id, array $body, $timeout = null ) {
+		return self::request( 'POST', '/v2/invoices/' . rawurlencode( $invoice_id ) . '/publish', $body, $access_token, array(), $timeout );
+	}
+
+	/**
+	 * Cancel a published invoice (body: version). Square also cancels the invoice's order.
+	 *
+	 * @param string $access_token Seller-scoped access token.
+	 * @param string $invoice_id   Square invoice ID.
+	 * @param array  $body         Cancel request body.
+	 * @param int    $timeout      Seconds.
+	 * @return array|WP_Error
+	 */
+	public static function cancel_invoice( $access_token, $invoice_id, array $body, $timeout = null ) {
+		return self::request( 'POST', '/v2/invoices/' . rawurlencode( $invoice_id ) . '/cancel', $body, $access_token, array(), $timeout );
+	}
+
+	/**
+	 * Delete a draft invoice.
+	 *
+	 * @param string $access_token Seller-scoped access token.
+	 * @param string $invoice_id   Square invoice ID.
+	 * @param int    $version      The invoice's current version.
+	 * @param int    $timeout      Seconds.
+	 * @return array|WP_Error
+	 */
+	public static function delete_invoice( $access_token, $invoice_id, $version, $timeout = null ) {
+		return self::request( 'DELETE', '/v2/invoices/' . rawurlencode( $invoice_id ) . '?version=' . (int) $version, null, $access_token, array(), $timeout );
+	}
+
+	/**
+	 * Search invoices at a location.
+	 *
+	 * @param string $access_token Seller-scoped access token.
+	 * @param array  $body         Search-invoices request body.
+	 * @param int    $timeout      Seconds.
+	 * @return array|WP_Error
+	 */
+	public static function search_invoices( $access_token, array $body, $timeout = null ) {
+		return self::request( 'POST', '/v2/invoices/search', $body, $access_token, array(), $timeout );
+	}
 }

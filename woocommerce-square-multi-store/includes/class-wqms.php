@@ -116,6 +116,9 @@ final class WQMS {
 		require_once WQMS_PLUGIN_DIR . 'includes/class-wqms-catering-admin.php';
 		require_once WQMS_PLUGIN_DIR . 'includes/class-wqms-catering-emails.php';
 		require_once WQMS_PLUGIN_DIR . 'includes/class-wqms-catering-invoice.php';
+		require_once WQMS_PLUGIN_DIR . 'includes/class-wqms-square-invoice.php';
+		require_once WQMS_PLUGIN_DIR . 'includes/class-wqms-invoice-admin.php';
+		require_once WQMS_PLUGIN_DIR . 'includes/class-wqms-invoice-lab.php';
 		require_once WQMS_PLUGIN_DIR . 'includes/class-wqms-catering-payment.php';
 		require_once WQMS_PLUGIN_DIR . 'includes/class-wqms-catering-actions.php';
 		require_once WQMS_PLUGIN_DIR . 'includes/class-wqms-catering-screen.php';
@@ -177,6 +180,9 @@ final class WQMS {
 		WQMS_Catering_Admin::init();
 		WQMS_Catering_Emails::init();
 		WQMS_Catering_Invoice::init();
+		WQMS_Square_Invoice::init();
+		WQMS_Invoice_Admin::init();
+		WQMS_Invoice_Lab::init();
 		WQMS_Catering_Payment::init();
 		WQMS_Catering_Actions::init();
 		WQMS_Catering_Screen::init();

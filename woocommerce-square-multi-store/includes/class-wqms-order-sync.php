@@ -42,6 +42,9 @@ class WQMS_Order_Sync {
 	const META_CANCELLED   = '_wqms_cancelled_by_square';
 	const META_PRE_CANCEL  = '_wqms_pre_cancel_status';
 
+	/** How many Square orders this order has already replaced (a re-issued catering invoice needs a fresh Square order). */
+	const META_GENERATION  = '_wqms_square_generation';
+
 	/** Settings key: create the Square order before the payment and link them. */
 	const SETTING_LINK = 'order_sync_link';
 
@@ -318,7 +321,7 @@ class WQMS_Order_Sync {
 	 * @param int    $delay Seconds from now; 0 runs it as soon as possible.
 	 * @return void
 	 */
-	private static function enqueue( $hook, array $args, $delay = 0 ) {
+	public static function enqueue( $hook, array $args, $delay = 0 ) {
 		if ( $delay <= 0 && function_exists( 'as_enqueue_async_action' ) ) {
 			as_enqueue_async_action( $hook, $args, self::GROUP, true );
 
@@ -340,7 +343,7 @@ class WQMS_Order_Sync {
 	 * @param string $name Lock name.
 	 * @return bool False when someone else holds it.
 	 */
-	private static function lock( $name ) {
+	public static function lock( $name ) {
 		$key = 'wqms_sync_lock_' . md5( $name );
 
 		if ( false !== get_transient( $key ) ) {
@@ -358,7 +361,7 @@ class WQMS_Order_Sync {
 	 * @param string $name Lock name.
 	 * @return void
 	 */
-	private static function unlock( $name ) {
+	public static function unlock( $name ) {
 		delete_transient( 'wqms_sync_lock_' . md5( $name ) );
 	}
 
@@ -372,7 +375,7 @@ class WQMS_Order_Sync {
 	 * @param string $reference A Square ID to show beside the event.
 	 * @return void
 	 */
-	private static function track( $message, $level, $event, $direction = WQMS_Sync_Log::OUT, $reference = '' ) {
+	public static function track( $message, $level, $event, $direction = WQMS_Sync_Log::OUT, $reference = '' ) {
 		WQMS::log( $message, $level );
 		WQMS_Debug_Log::write( $event, strtoupper( $level ) . ' ' . $message . ( '' !== $reference ? ' (square ref ' . $reference . ')' : '' ) );
 		WQMS_Sync_Log::record( WQMS_Sync_Log::TYPE_ORDER, $direction, $level, $event, $message, array( 'reference' => $reference ) );
@@ -461,7 +464,7 @@ class WQMS_Order_Sync {
 	 * @param WP_Error $error Error from the API client.
 	 * @return string retry | blocked | fail
 	 */
-	private static function classify( $error ) {
+	public static function classify( $error ) {
 		$data   = is_wp_error( $error ) ? $error->get_error_data() : array();
 		$status = is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 0;
 
@@ -516,7 +519,7 @@ class WQMS_Order_Sync {
 	 * @param WP_Error $error Error.
 	 * @return string
 	 */
-	private static function describe( $error ) {
+	public static function describe( $error ) {
 		$summary = WQMS_Square_API::summarize_errors( WQMS_Square_API::get_error_entries( $error ) );
 
 		return '' !== $summary ? $summary : (string) $error->get_error_message();
@@ -762,6 +765,10 @@ class WQMS_Order_Sync {
 			$fresh = wc_get_order( $order_id );
 
 			if ( self::is_synced( $fresh ) ) {
+				// A catering order that owes a balance gets its Square invoice now too, in this same request:
+				// the invoice job queued by the push waits for the background runner, which may not run for a while.
+				WQMS_Square_Invoice::create_now( $order_id );
+
 				return true;
 			}
 
@@ -954,6 +961,9 @@ class WQMS_Order_Sync {
 		if ( WQMS_Catering::is_catering_order( $order ) ) {
 			WQMS_Debug_Log::write( 'mark_paid', 'do_push: order created in Square; checking whether to mark it paid.', $order );
 			self::maybe_mark_catering_paid( $order, $context, (string) $square_order['id'] );
+
+			// A catering order that still owes a balance gets a Square invoice (off unless switched on; never throws).
+			WQMS_Square_Invoice::maybe_queue( $order->get_id() );
 		}
 	}
 
@@ -963,7 +973,7 @@ class WQMS_Order_Sync {
 	 * @param WC_Order $order Order.
 	 * @return array|WP_Error
 	 */
-	private static function get_context( WC_Order $order ) {
+	public static function get_context( WC_Order $order ) {
 		$store = WQMS_Store::get_store( (string) $order->get_meta( '_wqms_store_id', true ) );
 
 		if ( ! $store ) {
@@ -1014,7 +1024,34 @@ class WQMS_Order_Sync {
 	 * @return string At most 45 characters.
 	 */
 	public static function order_idempotency_key( WC_Order $order ) {
-		return substr( hash( 'sha256', implode( '|', array( 'order', $order->get_id(), $order->get_order_key() ) ) ), 0, 45 );
+		$parts      = array( 'order', $order->get_id(), $order->get_order_key() );
+		$generation = (int) $order->get_meta( self::META_GENERATION, true );
+
+		if ( $generation > 0 ) {
+			$parts[] = 'g' . $generation; // A replacement Square order: the key of the first one would return the cancelled order.
+		}
+
+		return substr( hash( 'sha256', implode( '|', $parts ) ), 0, 45 );
+	}
+
+	/**
+	 * Let go of the order's Square order, so a fresh one is made by the next push.
+	 *
+	 * Once the order no longer holds the old Square order's id, anything Square later says about the old one (its
+	 * cancellation, for instance) matches no website order and changes nothing here. That is what keeps a replaced
+	 * order from cancelling the website order. The caller is responsible for cancelling the old Square order.
+	 *
+	 * @param WC_Order $order Order.
+	 * @return void
+	 */
+	public static function replace_square_order( WC_Order $order ) {
+		foreach ( array( self::META_ORDER_ID, self::META_VERSION, self::META_FULFILLMENT, self::META_STATE ) as $key ) {
+			$order->delete_meta_data( $key );
+		}
+
+		$order->update_meta_data( self::META_GENERATION, (int) $order->get_meta( self::META_GENERATION, true ) + 1 );
+		$order->update_meta_data( self::META_SYNC_STATE, 'pending' );
+		$order->save_meta_data();
 	}
 
 	/**
@@ -1384,7 +1421,12 @@ class WQMS_Order_Sync {
 
 		$text = $remaining <= 0
 			? sprintf( 'PAID IN FULL (%s). ', $money( $paid ) )
-			: sprintf( 'PAID %s. COLLECT %s AT PICKUP. ', $money( $paid ), $money( $remaining ) );
+			: sprintf( 'PAID %s. ', $money( $paid ) );
+
+		// What is still owed, as a paragraph of its own at the end of the note (and the invoice to collect it on, when there is one).
+		$owing = $remaining <= 0
+			? ''
+			: "\n\n" . sprintf( 'COLLECT %s AT PICKUP%s.', $money( $remaining ), class_exists( 'WQMS_Square_Invoice' ) ? WQMS_Square_Invoice::pickup_note_hint( $order ) : '' );
 
 		// The pickup the customer booked, so staff see it at the counter whatever Square's apps show.
 		$pickup = class_exists( 'WQMS_Catering_Pickup' ) ? WQMS_Catering_Pickup::label( $order, false ) : '';
@@ -1398,7 +1440,7 @@ class WQMS_Order_Sync {
 		$receipts = WQMS_Catering_Payment::receipt_numbers( $order );
 		$receipt  = $receipts ? sprintf( 'SQUARE RECEIPT%1$s %2$s. ', count( $receipts ) > 1 ? 'S' : '', implode( ', ', $receipts ) ) : '';
 
-		return self::with_customer_note( '[CATERING] ' . $when . $text . $receipt . 'Website order ' . $order->get_order_number() . '.', $order );
+		return self::with_customer_note( '[CATERING] ' . $when . $text . $receipt . 'Website order ' . $order->get_order_number() . '.' . $owing, $order );
 	}
 
 	/**
@@ -1645,6 +1687,13 @@ class WQMS_Order_Sync {
 
 			if ( '' !== (string) $order->get_meta( '_wqms_sq_marked_paid', true ) ) {
 				WQMS_Debug_Log::write( 'mark_paid', 'mark_paid: stopped, this order was already marked paid in Square.', $order );
+
+				return;
+			}
+
+			// An order with a Square invoice is settled on the invoice in Square, which an app may not pay.
+			if ( WQMS_Square_Invoice::has_invoice( $order ) ) {
+				WQMS_Debug_Log::write( 'mark_paid', 'mark_paid: stopped, the order has a Square invoice; its payment is recorded on the invoice in Square.', $order );
 
 				return;
 			}
@@ -2704,7 +2753,7 @@ class WQMS_Order_Sync {
 	 * @param int|null $timeout   Seconds.
 	 * @return bool
 	 */
-	private static function cancel_square_order( array $context, $square_id, $version, $timeout = null ) {
+	public static function cancel_square_order( array $context, $square_id, $version, $timeout = null ) {
 		if ( '' === $square_id || $version < 1 ) {
 			return false;
 		}
@@ -3362,12 +3411,50 @@ class WQMS_Order_Sync {
 			WQMS_Debug_Log::write( 'pull_no_change', sprintf( 'Square shows the pickup as "%s" and the order is "%s": it is already there or further on, so nothing changed.', $f_state, $status ), $order );
 		}
 
+		/**
+		 * Whether to keep a website order from being completed although Square shows the pickup as picked up.
+		 * Used for a catering order whose balance invoice is still unpaid: it completes when the invoice is paid.
+		 *
+		 * @param bool     $hold  Whether to hold the completion.
+		 * @param WC_Order $order Order.
+		 */
+		if ( $have && $want > $have && 'completed' === $desired[ $f_state ] && apply_filters( 'wqms_square_hold_completion', false, $order ) ) {
+			WQMS_Debug_Log::write( 'pull_no_change', sprintf( 'Square shows the pickup as "%s" but the order still owes a balance, so it stays "%s" until that is paid.', $f_state, $status ), $order );
+
+			/**
+			 * Fires when a completion shown in Square is held back (see the filter above).
+			 *
+			 * @param WC_Order $order Order.
+			 */
+			do_action( 'wqms_square_completion_held', $order );
+
+			return;
+		}
+
 		// Forward only: a stale or out-of-order update can never undo progress.
 		if ( $have && $want > $have ) {
 			$order->update_status(
 				$desired[ $f_state ],
 				__( 'Status updated from Square.', 'woocommerce-square-multi-store' )
 			);
+		}
+	}
+
+	/**
+	 * Complete an order whose completion was held back, now that nothing is owed. The customer's emails follow the same
+	 * once-only rules as a completion that came from Square.
+	 *
+	 * @param WC_Order $order Order.
+	 * @param string   $note  Order note.
+	 * @return void
+	 */
+	public static function complete_held( WC_Order $order, $note ) {
+		self::$applying = true;
+
+		try {
+			$order->update_status( 'completed', $note );
+		} finally {
+			self::$applying = false;
 		}
 	}
 

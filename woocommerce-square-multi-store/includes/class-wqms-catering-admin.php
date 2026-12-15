@@ -173,6 +173,11 @@ class WQMS_Catering_Admin {
 			return array( __( 'A payment can be recorded once the order is Pending Payment, Preparing or Prepared.', 'woocommerce-square-multi-store' ), $amount );
 		}
 
+		// The balance of an invoiced order is taken in Square (on the invoice); it comes back here on its own.
+		if ( WQMS_Square_Invoice::awaiting_invoice_payment( $order ) ) {
+			return array( __( 'This balance is on a Square invoice. Take the payment in Square (Invoices, then "Take a payment" or "Mark as paid"); it appears here by itself.', 'woocommerce-square-multi-store' ), $amount );
+		}
+
 		$amount    = (float) wc_format_decimal( $raw, wc_get_price_decimals() );
 		$remaining = WQMS_Catering_Payment::remaining( $order );
 

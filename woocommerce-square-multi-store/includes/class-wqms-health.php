@@ -323,6 +323,24 @@ class WQMS_Health {
 			);
 		}
 
+		// Catering invoices need two more permissions, checked only for a store that has them switched on.
+		if ( ! is_wp_error( $scopes ) && WQMS_Square_Invoice::is_enabled() && WQMS_Square_Invoice::store_enabled( $store ) ) {
+			$missing_invoice = array_values( array_diff( WQMS_OAuth::invoice_scopes(), $scopes ) );
+
+			$rows[] = array(
+				'key'   => 'invoice_permissions',
+				'label' => __( 'Invoice permissions', 'woocommerce-square-multi-store' ),
+				'level' => empty( $missing_invoice ) ? 'ok' : 'warn',
+				'text'  => empty( $missing_invoice )
+					? __( 'Square has granted the permissions catering invoices need.', 'woocommerce-square-multi-store' )
+					: sprintf(
+						/* translators: %s: permission names. */
+						__( 'Catering invoices are on for this store but Square has not granted: %s. Press Reconnect and approve every permission. Until then no invoice is made and orders carry on as before.', 'woocommerce-square-multi-store' ),
+						implode( ', ', $missing_invoice )
+					),
+			);
+		}
+
 		$location = WQMS_Hours_Sync::fetch_location( $store );
 
 		if ( is_wp_error( $location ) ) {

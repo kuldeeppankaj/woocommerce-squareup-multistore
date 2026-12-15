@@ -36,8 +36,8 @@ do_action( 'woocommerce_email_header', $email_heading, $email );
 </p>
 
 <?php
-// A catering order that went through the prepay journey: say it is paid in full, and how.
-if ( class_exists( 'WQMS_Catering_Prepay' ) && WQMS_Catering_Prepay::is_prepay_order( $order ) && WQMS_Catering_Payment::remaining( $order ) <= 0 ) :
+// A catering order that went through the prepay journey, or whose balance was on a Square invoice: say it is paid in full, and how.
+if ( ( ( class_exists( 'WQMS_Catering_Prepay' ) && WQMS_Catering_Prepay::is_prepay_order( $order ) ) || ( class_exists( 'WQMS_Square_Invoice' ) && WQMS_Square_Invoice::has_invoice( $order ) ) ) && WQMS_Catering_Payment::remaining( $order ) <= 0 ) :
 	?>
 	<p>
 		<strong><?php esc_html_e( 'Your catering order is paid in full. Nothing more is owed.', 'woocommerce-square-multi-store' ); ?></strong><br />

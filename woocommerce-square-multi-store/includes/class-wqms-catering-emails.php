@@ -60,6 +60,7 @@ class WQMS_Catering_Emails {
 		require_once WQMS_PLUGIN_DIR . 'includes/emails/class-wqms-email-catering-prepay-cancelled.php';
 		require_once WQMS_PLUGIN_DIR . 'includes/emails/class-wqms-email-catering-prepay-admin.php';
 		require_once WQMS_PLUGIN_DIR . 'includes/emails/class-wqms-email-catering-pickup-reminder.php';
+		require_once WQMS_PLUGIN_DIR . 'includes/emails/class-wqms-email-catering-unpaid-pickup.php';
 
 		$emails['WQMS_Email_Catering_Ack']     = new WQMS_Email_Catering_Ack();
 		$emails['WQMS_Email_Catering_Admin']   = new WQMS_Email_Catering_Admin();
@@ -72,6 +73,7 @@ class WQMS_Catering_Emails {
 		$emails['WQMS_Email_Catering_Prepay_Cancelled'] = new WQMS_Email_Catering_Prepay_Cancelled();
 		$emails['WQMS_Email_Catering_Prepay_Admin'] = new WQMS_Email_Catering_Prepay_Admin();
 		$emails['WQMS_Email_Catering_Pickup_Reminder'] = new WQMS_Email_Catering_Pickup_Reminder();
+		$emails['WQMS_Email_Catering_Unpaid_Pickup'] = new WQMS_Email_Catering_Unpaid_Pickup();
 
 		return $emails;
 	}
@@ -166,6 +168,25 @@ class WQMS_Catering_Emails {
 			}
 		} catch ( Throwable $e ) {
 			wc_get_logger()->error( 'Catering store email failed: ' . $e->getMessage(), array( 'source' => 'wqms-catering' ) );
+		}
+	}
+
+	/**
+	 * Tell the store and the admin a catering order was picked up in Square while its balance is unpaid.
+	 * The caller sends it once per order.
+	 *
+	 * @param WC_Order $order Order.
+	 * @return bool Whether it was sent.
+	 */
+	public static function send_unpaid_pickup( $order ) {
+		try {
+			$email = self::email( 'WQMS_Email_Catering_Unpaid_Pickup' );
+
+			return $email ? (bool) $email->trigger( $order->get_id(), $order ) : false;
+		} catch ( Throwable $e ) {
+			wc_get_logger()->error( 'Catering unpaid pickup email failed: ' . $e->getMessage(), array( 'source' => 'wqms-catering' ) );
+
+			return false;
 		}
 	}
 

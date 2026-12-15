@@ -122,6 +122,8 @@ class WQMS_Store {
 			'hours_sync_error' => '',
 			// Closures set on this site (public holidays, emergencies): see get_closures(). Square's own hours are never touched by them.
 			'closures'     => array(),
+			// Whether this store's catering orders get a Square invoice for the balance (see WQMS_Square_Invoice).
+			'catering_invoices' => false,
 			// The Square account (business and application) this store belongs to, see WQMS_Account. Empty means the default account.
 			'account_id'   => '',
 			// Retained only to drive the one-time migration off the old
@@ -463,6 +465,12 @@ class WQMS_Store {
 
 		$store['category_id'] = $category_id;
 		$store['enabled']     = ! empty( $data['enabled'] );
+
+		// Written only when the caller sends it, so a partial save never switches it off.
+		if ( array_key_exists( 'catering_invoices', $data ) ) {
+			$store['catering_invoices'] = ! empty( $data['catering_invoices'] );
+		}
+
 		$store['created_at']  = $store['created_at'] ? (int) $store['created_at'] : $now;
 		$store['updated_at']  = $now;
 

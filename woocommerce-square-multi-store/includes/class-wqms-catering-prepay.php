@@ -873,6 +873,11 @@ class WQMS_Catering_Prepay {
 				return;
 			}
 
+			// Picked up in Square and held for this payment: the order completes next, and its Picked Up email says paid in full.
+			if ( '1' === (string) $order->get_meta( WQMS_Square_Invoice::META_HELD, true ) ) {
+				return;
+			}
+
 			if ( ! is_array( $row ) || ! isset( $row['kind'] ) || 'balance' !== $row['kind'] ) {
 				return;
 			}
@@ -909,6 +914,14 @@ class WQMS_Catering_Prepay {
 			}
 
 			if ( ! in_array( $order->get_status(), array( 'processing', WQMS_Order_Status::PREPARED, 'completed' ), true ) ) {
+				return;
+			}
+
+			// A balance on a Square invoice is settled on the invoice: the payment comes back from there (never guessed
+			// from the pickup). Look at the invoice again now, in case the payment has just been made.
+			if ( WQMS_Square_Invoice::has_invoice( $order ) && 'PAID' !== WQMS_Square_Invoice::status( $order ) ) {
+				WQMS_Square_Invoice::queue_sync( $order );
+
 				return;
 			}
 

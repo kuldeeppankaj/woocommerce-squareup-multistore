@@ -89,7 +89,8 @@ if ($product->get_type() == 'variable') {
 		<div class="item-content">
 
 			<?php if ( PanpieTheme::$options['wc_show_title'] == '1' ) { ?><h3 class="item-title"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3><?php } ?>
-			
+			<?php if ( class_exists( 'Manoush_Product_Tags' ) ) { echo Manoush_Product_Tags::chips( get_the_ID() ); /* Escaped in the method; only on shop, menu, tag and search pages. */ } ?>
+
 			<?php if ( PanpieTheme::$options['wc_show_excerpt'] ) { ?><p><?php echo wp_kses( $excerpt , 'alltext_allow' ); ?></p><?php } ?>
 
 			<?php if ( PanpieTheme::$options['wc_show_price'] == '1' ) { ?>

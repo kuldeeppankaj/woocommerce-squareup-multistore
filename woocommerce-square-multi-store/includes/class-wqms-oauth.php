@@ -59,6 +59,38 @@ class WQMS_OAuth {
 	}
 
 	/**
+	 * The permissions Square's Invoices API needs. Kept apart from get_scopes() on purpose: that list is also the
+	 * "permissions granted" health check, and an invoice permission must not make every existing store look
+	 * under-permissioned.
+	 *
+	 * @return array
+	 */
+	public static function invoice_scopes() {
+		return array( 'INVOICES_READ', 'INVOICES_WRITE' );
+	}
+
+	/**
+	 * The permissions asked for when a store connects: the usual set, plus the invoice permissions only while the
+	 * Square invoice test tool is switched on (WQMS_INVOICE_LAB in wp-config.php) or a filter asks for them.
+	 *
+	 * @return array
+	 */
+	public static function authorization_scopes() {
+		$scopes = self::get_scopes();
+
+		/**
+		 * Filter whether the invoice permissions are requested when a store connects.
+		 *
+		 * @param bool $request Default: true while the invoice test tool is on, or catering invoices are switched on.
+		 */
+		if ( apply_filters( 'wqms_request_invoice_scopes', ( defined( 'WQMS_INVOICE_LAB' ) && WQMS_INVOICE_LAB ) || ( class_exists( 'WQMS_Square_Invoice' ) && WQMS_Square_Invoice::is_enabled() ) ) ) {
+			$scopes = array_values( array_unique( array_merge( $scopes, self::invoice_scopes() ) ) );
+		}
+
+		return $scopes;
+	}
+
+	/**
 	 * Register hooks.
 	 *
 	 * @return void
@@ -170,7 +202,7 @@ class WQMS_OAuth {
 		$args = array(
 			// The application of the Square account this store belongs to (the site-wide one for a store with no account).
 			'client_id'    => WQMS_Account::for_store( $store_id )['app_id'],
-			'scope'        => implode( ' ', self::get_scopes() ),
+			'scope'        => implode( ' ', self::authorization_scopes() ),
 			'state'        => self::create_state( $store_id ),
 			/*
 			 * Sent explicitly rather than relying on the application's configured

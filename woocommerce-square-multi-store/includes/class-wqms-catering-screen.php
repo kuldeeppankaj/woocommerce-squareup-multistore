@@ -402,6 +402,7 @@ class WQMS_Catering_Screen {
 		$rows      = WQMS_Catering_Payment::payments( $order );
 		$can_take  = $started && $remaining > 0 && in_array( $order->get_status(), array( 'pending', 'processing', WQMS_Order_Status::PREPARED ), true );
 		$prepay    = self::is_prepay( $order ); // No payment is recorded by hand on a prepay order: the store settles it in Square.
+		$invoiced  = WQMS_Square_Invoice::awaiting_invoice_payment( $order ); // Nor on an order whose balance is on a Square invoice.
 		?>
 		<div class="wqms-cs-msg" role="status" aria-live="polite"></div>
 		<div class="wqms-cs-split">
@@ -412,7 +413,11 @@ class WQMS_Catering_Screen {
 				<div class="<?php echo $remaining > 0 ? 'wqms-cs-owed' : 'wqms-cs-clear'; ?>"><dt><?php esc_html_e( 'Remaining', 'woocommerce-square-multi-store' ); ?></dt><dd><?php echo wp_kses_post( wc_price( $remaining ) ); ?></dd></div>
 			</dl>
 
-			<?php if ( ! $prepay ) : ?>
+			<?php if ( $invoiced ) : ?>
+			<div class="wqms-cs-record">
+				<p class="wqms-cs-hint"><?php esc_html_e( 'The balance is on a Square invoice. Take the payment in Square (Invoices, then "Take a payment" or "Mark as paid"); it appears here by itself.', 'woocommerce-square-multi-store' ); ?></p>
+			</div>
+			<?php elseif ( ! $prepay ) : ?>
 			<div class="wqms-cs-record">
 				<?php if ( $can_take ) : ?>
 					<label for="wqms_catering_record_amount"><?php esc_html_e( 'Record a payment taken at the store:', 'woocommerce-square-multi-store' ); ?></label>
@@ -547,6 +552,7 @@ class WQMS_Catering_Screen {
 					<dt><?php esc_html_e( 'Square customer ID:', 'woocommerce-square-multi-store' ); ?></dt>
 					<dd><?php echo '' !== $customer ? '<code>' . esc_html( $customer ) . '</code>' : '&mdash;'; ?></dd>
 				</div>
+				<?php WQMS_Square_Invoice::render_card_rows( $order ); ?>
 				<div>
 					<dt><?php esc_html_e( 'Square environment:', 'woocommerce-square-multi-store' ); ?></dt>
 					<dd>

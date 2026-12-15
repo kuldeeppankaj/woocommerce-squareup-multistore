@@ -200,6 +200,11 @@ class WQMS_Catering_Payment {
 			return 0.0;
 		}
 
+		// A balance that is waiting on a live Square invoice is paid there, never on the website's own pay page.
+		if ( WQMS_Square_Invoice::awaiting_invoice_payment( $order ) ) {
+			return 0.0;
+		}
+
 		if ( 'pending' === $order->get_status() && '' !== (string) $order->get_meta( WQMS_Catering_Admin::META_APPROVED_AT, true ) ) {
 			$still = round( self::deposit_amount( $order ) - self::paid_total( $order ), wc_get_price_decimals() );
 
@@ -649,6 +654,13 @@ class WQMS_Catering_Payment {
 	 * @return string Empty when nothing can be paid online right now.
 	 */
 	public static function pay_now_url( WC_Order $order ) {
+		// An order that gets (or has) a Square invoice: one link that leads to the invoice's payment page once it exists.
+		$balance = WQMS_Square_Invoice::balance_url( $order );
+
+		if ( '' !== $balance ) {
+			return $balance;
+		}
+
 		if ( self::amount_due( $order ) <= 0 ) {
 			return '';
 		}

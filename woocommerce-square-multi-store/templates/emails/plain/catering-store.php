@@ -52,7 +52,11 @@ if ( 'store' === $data['via'] ) {
 	echo esc_html__( 'Collect the remaining payment from the customer at the store.', 'woocommerce-square-multi-store' ) . "\n\n";
 }
 
-if ( class_exists( 'WQMS_Catering_Prepay' ) && WQMS_Catering_Prepay::is_prepay_order( $order ) ) {
+$wqms_invoice_help = class_exists( 'WQMS_Square_Invoice' ) ? WQMS_Square_Invoice::store_instruction( $order ) : '';
+
+if ( '' !== $wqms_invoice_help ) {
+	echo esc_html__( 'Manage this order in Square:', 'woocommerce-square-multi-store' ) . ' ' . esc_html( $wqms_invoice_help ) . "\n\n";
+} elseif ( class_exists( 'WQMS_Catering_Prepay' ) && WQMS_Catering_Prepay::is_prepay_order( $order ) ) {
 	echo esc_html__( 'Manage this order in Square: set it to In progress, Ready and Picked up there, and take the remaining payment at the counter. The website follows automatically.', 'woocommerce-square-multi-store' ) . "\n\n";
 }
 

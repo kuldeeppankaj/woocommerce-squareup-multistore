@@ -85,3 +85,9 @@ if ( PanpieTheme::$options['wc_archive_layouts'] == 'regular' ) { ?>
 		</div>
 </div>
 <?php } ?>
+<?php
+// "Filter by" tag row (both top-bar layouts). Escaped in the method; empty when no product on the page has a tag.
+if ( class_exists( 'Manoush_Product_Tags' ) ) {
+	echo Manoush_Product_Tags::filter_bar();
+}
+?>

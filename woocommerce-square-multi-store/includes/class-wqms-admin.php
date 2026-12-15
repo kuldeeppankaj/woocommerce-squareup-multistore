@@ -708,7 +708,7 @@ class WQMS_Admin {
 			__( 'Square order sync', 'woocommerce-square-multi-store' ),
 			__( 'Send paid orders to Square and bring status changes back. Off by default.', 'woocommerce-square-multi-store' )
 		);
-		echo $gateway->render_fields( array( WQMS_Order_Sync::SETTING, WQMS_Order_Sync::SETTING_LINK,WQMS_Order_Sync::SETTING_POLL, WQMS_Square_Customers::SETTING ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo $gateway->render_fields( array( WQMS_Order_Sync::SETTING, WQMS_Order_Sync::SETTING_LINK,WQMS_Order_Sync::SETTING_POLL, WQMS_Square_Customers::SETTING, WQMS_Square_Invoice::SETTING ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		self::close_card();
 	}
 
@@ -1490,6 +1490,20 @@ class WQMS_Admin {
 					 * @param array $store The store being rendered.
 					 */
 					do_action( 'wqms_store_card_fields', $store );
+
+					// Catering invoices: a switch for this store, shown only while the site-wide setting is on.
+					if ( WQMS_Square_Invoice::is_enabled() ) :
+						?>
+						<div class="<?php echo esc_attr( WQMS_UI::CARD ); ?> tw-px-5 tw-py-4">
+							<input type="hidden" name="<?php echo esc_attr( $name . '[catering_invoices_shown]' ); ?>" value="1" />
+							<label class="tw-flex tw-items-center tw-gap-2 tw-text-sm tw-text-ink-900">
+								<input type="checkbox" name="<?php echo esc_attr( $name . '[catering_invoices]' ); ?>" value="1" <?php checked( WQMS_Square_Invoice::store_enabled( $store ) ); ?> />
+								<?php esc_html_e( 'Give this store\'s catering orders a Square invoice for the balance', 'woocommerce-square-multi-store' ); ?>
+							</label>
+							<p class="tw-mb-0 tw-mt-1 tw-text-xs tw-text-ink-500"><?php esc_html_e( 'Reconnect this store once after switching it on, so Square grants the invoice permissions.', 'woocommerce-square-multi-store' ); ?></p>
+						</div>
+						<?php
+					endif;
 					?>
 
 					<div class="<?php echo esc_attr( WQMS_UI::CARD ); ?> tw-px-5 tw-py-4">
@@ -2069,6 +2083,10 @@ class WQMS_Admin {
 				'enabled'     => ! empty( $fields['enabled'] ),
 			);
 
+			// The catering-invoice switch is only on the card while the site-wide setting is on: leave it alone otherwise.
+			if ( isset( $fields['catering_invoices_shown'] ) ) {
+				$payload['catering_invoices'] = ! empty( $fields['catering_invoices'] );
+			}
 
 			/*
 			 * Location, contact and presentation fields are always rendered, so

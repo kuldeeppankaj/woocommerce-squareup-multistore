@@ -32,6 +32,7 @@ panpie-child/
     typography.css           Barlow (headings) + Inter (body)
     checkout.css             Checkout, order summary, Pay Now page, logged-out pay sign-in
     checkout-loader.css      Checkout loader: the site logo flips instead of WooCommerce's grey spinner
+    product-tags.css         Product tag chips on the cards and the "Filter by" row
     my-account.css           Whole logged-in My Account redesign + login-page bits
     my-account.js            Mobile Account drawer
     thankyou.css             Order Received page
@@ -49,7 +50,7 @@ panpie-child/
 
 ## 3. How it loads
 
-`functions.php` requires, in order: the Elementor widgets, `inc/thankyou.php`, `inc/my-account.php`, `inc/catering.php`, `inc/checkout.php`, `inc/order-reviews/order-reviews.php`, and (at the very end) `dev-dependencies.php`.
+`functions.php` requires, in order: the Elementor widgets, `inc/thankyou.php`, `inc/my-account.php`, `inc/catering.php`, `inc/checkout.php`, `inc/order-reviews/order-reviews.php`, `inc/product-tags.php`, and (at the very end) `dev-dependencies.php`.
 
 Stylesheets, in the order they win:
 
@@ -279,3 +280,13 @@ Reviews come from `Manoush_OR_Review::approved()`, cached in a transient keyed b
 - No reply from the store to a review.
 - No review schema (structured data) is output. The `review-schema` plugins are installed but were not touched.
 - No automated test suite in the theme (the theme is not under git). The checks were run as throwaway scripts.
+
+## 13. Product tags (`inc/product-tags.php`, `assets/product-tags.css`)
+
+Uses WooCommerce's own product tags (Products > Tags; the Tags box and Bulk edit on the product list). No new data. A tagged product (for example Cheese, Sujuk, Veg) gets three things, all additive:
+
+- **Chips on the cards** (`woocommerce/custom/product-block/block-panpiestyle4.php`, after the title): at most 3 per card, alphabetical, each a link to the tag page. Only on shop, menu, tag, category and search pages (`Manoush_Product_Tags::is_listing()`), so Elementor product widgets elsewhere are unchanged.
+- **"Filter by" row** (`wc-template-parts/content-shop-top.php`, below the sort bar): every tag that a product in the current list has, with a count. Each chip is a plain link to that tag's page, so store availability, hidden catering items, sorting and pagination all apply by themselves (the menu is paginated, so a hide-the-cards filter would only cover one page). The active tag is highlighted with a "Clear filter" link. The list is built by re-running the page's own query without paging or the tag restriction (`tags_in_list()`); it forces `post_type` to product and `nopaging` on, because the copied query vars otherwise give `LIMIT 0, -1` or fall back to posts.
+- **Search**: a search word also matches a product's tag name (`posts_search` filter, frontend only). It adds `OR a tag has a name like the word` next to WordPress's content test, per word; excluded words (-word) and wp-admin searches are left alone, and if the clause is not in the expected shape the search is untouched. Works for the header search (`?s=`) and `post_type=product` searches. WordPress caches query results per request: tag changes made in the same request as a search will not show until the next one.
+
+Nothing is shown if no product has a tag. Tag first-pass suggestions (from product titles) are in `product-tags/` next to wp-config.php: `product-tags-review.csv` to review, `product-tags-import.csv` (columns ID, Tags) for WooCommerce > Products > Import with "Update existing products" ticked.

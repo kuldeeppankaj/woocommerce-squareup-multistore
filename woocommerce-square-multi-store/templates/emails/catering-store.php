@@ -67,7 +67,10 @@ do_action( 'woocommerce_email_header', $email_heading, $email );
 	?>
 </em></p>
 
-<?php if ( class_exists( 'WQMS_Catering_Prepay' ) && WQMS_Catering_Prepay::is_prepay_order( $order ) ) : ?>
+<?php $wqms_invoice_help = class_exists( 'WQMS_Square_Invoice' ) ? WQMS_Square_Invoice::store_instruction( $order ) : ''; ?>
+<?php if ( '' !== $wqms_invoice_help ) : ?>
+	<p><strong><?php esc_html_e( 'Manage this order in Square:', 'woocommerce-square-multi-store' ); ?></strong> <?php echo esc_html( $wqms_invoice_help ); ?></p>
+<?php elseif ( class_exists( 'WQMS_Catering_Prepay' ) && WQMS_Catering_Prepay::is_prepay_order( $order ) ) : ?>
 	<p><strong><?php esc_html_e( 'Manage this order in Square:', 'woocommerce-square-multi-store' ); ?></strong> <?php esc_html_e( 'set it to In progress, Ready and Picked up there, and take the remaining payment at the counter. The website follows automatically.', 'woocommerce-square-multi-store' ); ?></p>
 <?php endif; ?>
 

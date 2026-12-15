@@ -119,7 +119,7 @@ class WQMS_Gateway extends WC_Payment_Gateway {
 			'stores_panel'          => array(
 				'type' => 'wqms_stores',
 			),
-		) + WQMS_Auth::get_consent_form_fields() + WQMS_Test_Mode::get_form_fields() + WQMS_Hours::get_form_fields() + WQMS_Order_Sync::get_form_fields() + WQMS_Square_Customers::get_form_fields() + WQMS_Sync_Log::get_form_fields() + WQMS_Catering::get_form_fields() + WQMS_Catering_Prepay::get_form_fields();
+		) + WQMS_Auth::get_consent_form_fields() + WQMS_Test_Mode::get_form_fields() + WQMS_Hours::get_form_fields() + WQMS_Order_Sync::get_form_fields() + WQMS_Square_Customers::get_form_fields() + WQMS_Sync_Log::get_form_fields() + WQMS_Catering::get_form_fields() + WQMS_Catering_Prepay::get_form_fields() + WQMS_Square_Invoice::get_form_fields();
 	}
 
 	/**

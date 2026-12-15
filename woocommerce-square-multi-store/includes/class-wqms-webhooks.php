@@ -115,6 +115,18 @@ class WQMS_Webhooks {
 				self::handle_revocation_event( $merchant_id );
 				break;
 
+			case 'invoice.created':
+			case 'invoice.published':
+			case 'invoice.updated':
+			case 'invoice.payment_made':
+			case 'invoice.scheduled_charge_failed':
+			case 'invoice.canceled':
+			case 'invoice.refunded':
+			case 'invoice.deleted':
+				// Catering invoices: acknowledged and logged; nothing is applied to an order yet.
+				WQMS_Square_Invoice::handle_event( $type, $object, $merchant_id );
+				break;
+
 			default:
 				// Unhandled event types are acknowledged so Square stops retrying.
 				break;
@@ -159,7 +171,7 @@ class WQMS_Webhooks {
 	 * @return array Event type => purpose.
 	 */
 	public static function get_events() {
-		return array(
+		$events = array(
 			'payment.created'                => __( 'Payments', 'woocommerce-square-multi-store' ),
 			'payment.updated'                => __( 'Payments', 'woocommerce-square-multi-store' ),
 			'refund.created'                 => __( 'Refunds', 'woocommerce-square-multi-store' ),
@@ -171,6 +183,13 @@ class WQMS_Webhooks {
 			'location.updated'               => __( 'Opening hours', 'woocommerce-square-multi-store' ),
 			'oauth.authorization.revoked'    => __( 'Connection status', 'woocommerce-square-multi-store' ),
 		);
+
+		// The invoice events are only worth subscribing to while catering invoices are switched on.
+		if ( WQMS_Square_Invoice::is_enabled() ) {
+			$events += WQMS_Square_Invoice::webhook_events();
+		}
+
+		return $events;
 	}
 
 	/**

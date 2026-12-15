@@ -22,6 +22,8 @@ require_once get_stylesheet_directory() . '/inc/checkout.php';
 
 // Order Reviews: customers review an order; admin moderates; approved ones feed an Elementor slider.
 require_once get_stylesheet_directory() . '/inc/order-reviews/order-reviews.php';
+// Product tags: chips on the menu cards, a "Filter by" row, and tag names in search.
+require_once get_stylesheet_directory() . '/inc/product-tags.php';
 
 add_action( 'wp_enqueue_scripts', 'panpie_child_styles', 18 );
 
